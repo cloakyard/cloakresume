@@ -8,27 +8,25 @@ see [the portable workflow](air/social-previews.md).
 
 ## Sources and consumers
 
-| Asset                                         |     Size | Consumer                                |
-| --------------------------------------------- | -------: | --------------------------------------- |
-| `public/cloakresume-mark.svg`                 |    64×64 | Header and social card                  |
-| `public/icons/cloakresume-app-icon.svg`       |    64×64 | Full-bleed launcher source              |
-| `public/icons/og-image.png`                   | 1200×630 | Open Graph and X/Twitter metadata       |
-| `public/screenshots/landing-narrow-light.png` | 860×1864 | Narrow PWA screenshot, light            |
-| `public/screenshots/landing-narrow-dark.png`  | 860×1864 | Narrow PWA screenshot, dark             |
-| `public/screenshots/editor-wide-light.png`    | 1440×900 | Wide PWA and README fallback            |
-| `public/screenshots/editor-wide-dark.png`     | 1440×900 | Wide PWA and dark README picture source |
-| `public/icons/pwa-64x64.png`                  |    64×64 | Small PWA launcher                      |
-| `public/icons/pwa-192x192.png`                |  192×192 | Standard PWA launcher                   |
-| `public/icons/pwa-512x512.png`                |  512×512 | High-resolution PWA launcher            |
-| `public/icons/maskable-icon-512x512.png`      |  512×512 | Maskable launcher                       |
-| `public/icons/apple-touch-icon.png`           |  180×180 | iOS launcher                            |
-| `public/icons/safari-pinned-tab.svg`          |      SVG | Monochrome Safari pinned tab            |
+| Asset                                         |      Size | Consumer                                   |
+| --------------------------------------------- | --------: | ------------------------------------------ |
+| `public/cloakresume-mark.svg`                 |   256×256 | Adaptive circular web mark and social card |
+| `public/icons/cloakresume-app-icon.svg`       | 1024×1024 | Full-bleed launcher source                 |
+| `public/icons/og-image.png`                   |  1200×630 | Open Graph and X/Twitter metadata          |
+| `public/screenshots/landing-narrow-light.png` |  860×1864 | Narrow PWA screenshot, light               |
+| `public/screenshots/landing-narrow-dark.png`  |  860×1864 | Narrow PWA screenshot, dark                |
+| `public/screenshots/editor-wide-light.png`    |  1440×900 | Wide PWA and README fallback               |
+| `public/screenshots/editor-wide-dark.png`     |  1440×900 | Wide PWA and dark README picture source    |
+| `public/icons/pwa-64x64.png`                  |     64×64 | Small PWA launcher                         |
+| `public/icons/pwa-192x192.png`                |   192×192 | Standard PWA launcher                      |
+| `public/icons/pwa-512x512.png`                |   512×512 | High-resolution PWA launcher               |
+| `public/icons/maskable-icon-512x512.png`      |   512×512 | Maskable launcher                          |
+| `public/icons/apple-touch-icon.png`           |   180×180 | iOS launcher                               |
+| `public/icons/safari-pinned-tab.svg`          |       SVG | Monochrome Safari pinned tab               |
 
-The 64×64 circular mark shows a white portrait card with three equal index tabs on green enamel.
-The 16×16 drawing in `public/icons/favicon.svg` serves browser tabs. The full-bleed launcher keeps the complete
-glyph inside the central 80% maskable safe circle. Launcher PNGs remain RGB;
-`logo.svg` is a compatibility copy of the launcher master.
-These asset compatibility names do not define current application styling.
+The Air mark depicts one upright résumé file with a green profile header and a frosted paper body. The header uses `#26936A` in light and `#26694F` in dark on Air’s neutral gray and graphite surfaces. Header pictures select `public/cloakresume-mark-light.svg` or `public/cloakresume-mark-dark.svg` with the system appearance. Browser tabs use the circular drawing in `public/icons/favicon.svg` and the 48px fallback in `public/icons/favicon.ico`.
+
+The editable `public/icons/cloakresume-square.svg` supplies the square artwork. Install generation extends its neutral field to the platform mask and fits the complete sheet inside the central 80% safe circle. Launcher PNGs remain RGB. `logo.svg` is a compatibility copy of the full-bleed launcher master.
 
 ## Reproduce the captures
 
@@ -64,10 +62,12 @@ The PWA manifest describes all four screenshots by content and appearance; it
 cannot select images by theme. README’s picture element selects the dark editor
 image when requested, with a light fallback. Install theme/background use Air’s
 light page `#fafbfc`; HTML declares `#fafbfc` / `#101216` system-theme chrome.
-The emerald disc belongs to the app identity. Résumé exports use the document colour selected in the editor.
+The green header belongs to the app identity. Résumé exports use the document colour selected in the editor.
 Social and store images stay outside the offline application-shell precache.
 
 ## Verification
+
+The December Air icon update was checked on the production landing, editor, privacy and recovery views at 390×844, 820×1180, 1280×800 and 1440×900 in both appearances. Each rendered 36px mark contained its exact header and Air field colors. A live system appearance change in WebKit selected the matching image without a reload.
 
 Inspect all five generated images at native and card scale. Check text, mark,
 real controls, document rendering and image edges. Confirm dimensions and labels

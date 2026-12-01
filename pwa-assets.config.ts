@@ -17,7 +17,7 @@ export default defineConfig({
       palette: false,
       force: true,
     },
-    transparent: { ...minimal2023Preset.transparent, ...noPadding },
+    transparent: { ...minimal2023Preset.transparent, favicons: [], ...noPadding },
     maskable: { ...minimal2023Preset.maskable, ...noPadding },
     apple: { ...minimal2023Preset.apple, ...noPadding },
   },

@@ -1,0 +1,95 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128" role="img" aria-labelledby="name description">
+  <title id="name">CloakResume · Round · Portrait résumé</title>
+  <desc id="description">One upright résumé sheet. A pearl portrait sits in an emerald header, with its shoulders visible through the edge of the frosted page.</desc>
+  <defs>
+    <clipPath id="tile-clip">
+      <circle cx="64" cy="64" r="64" />
+    </clipPath>
+    <linearGradient id="glass-edge" x1="0.12" y1="0" x2="0.62" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="1" />
+      <stop offset="0.35" stop-color="#ffffff" stop-opacity="0.94" />
+      <stop offset="0.67" stop-color="#d7edef" stop-opacity="0.52" />
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.9" />
+    </linearGradient>
+    <filter id="shade" filterUnits="userSpaceOnUse" x="-50" y="-50" width="228" height="228" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="1.45" />
+    </filter>
+    <filter id="soft" filterUnits="userSpaceOnUse" x="-50" y="-50" width="228" height="228" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="2.9" />
+    </filter>
+    <rect id="sheet" x="31" y="18.5" width="66" height="91" rx="4.5" />
+    <clipPath id="sheet-clip">
+      <use href="#sheet" />
+    </clipPath>
+    <linearGradient id="emerald" x1="0" y1="0" x2=".92" y2="1">
+      <stop offset="0" stop-color="#5C987B" stop-opacity="1" />
+      <stop offset="0.32" stop-color="#26694F" stop-opacity="1" />
+      <stop offset="0.7" stop-color="#26694F" stop-opacity="1" />
+      <stop offset="1" stop-color="#154B3F" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2=".78" y2="1">
+      <stop stop-color="#fffef7" />
+      <stop offset=".55" stop-color="#edf8ee" />
+      <stop offset="1" stop-color="#d3e4d7" />
+    </linearGradient>
+    <linearGradient id="milk" x1=".04" y1="0" x2=".52" y2="1">
+      <stop stop-color="#ecfff0" stop-opacity=".36" />
+      <stop offset=".24" stop-color="#defff0" stop-opacity=".67" />
+      <stop offset=".72" stop-color="#f0f8ec" stop-opacity=".84" />
+      <stop offset="1" stop-color="#fffdf5" stop-opacity=".95" />
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2=".72" y2="1">
+      <stop stop-color="#d1f3e2" />
+      <stop offset=".47" stop-color="#85bda5" />
+      <stop offset="1" stop-color="#a6bdb0" />
+    </linearGradient>
+    <linearGradient id="pearl" x1=".17" y1="0" x2=".76" y2="1">
+      <stop stop-color="#fffff9" />
+      <stop offset=".7" stop-color="#ddf6e5" />
+      <stop offset="1" stop-color="#bce9d4" />
+    </linearGradient>
+    <g id="portrait">
+      <circle cx="51.5" cy="37.1" r="7.5" />
+      <path d="M38.7 59.2c.5-7.2 5.3-12.1 12.8-12.1 7.4 0 12.3 4.9 12.8 12.1-.4 3.6-25.2 3.6-25.6 0Z" />
+    </g>
+    <g id="header">
+      <rect x="30" y="17.5" width="68" height="46" fill="url(#emerald)" />
+      <use href="#portrait" fill="url(#pearl)" />
+      <path d="M69.8 41.8H85" stroke="#fcffef" stroke-width="3.4" stroke-linecap="round" />
+      <path d="M69.8 49.3H80" stroke="#d3f2de" stroke-width="2.4" stroke-linecap="round" />
+    </g>
+    <path id="frosted-body" d="M30 54.1C46 52.4 64.3 56 80.1 54.6c5.6-.5 11.1-1.45 17.9-2.6V111H30Z" />
+    <clipPath id="frosted-body-clip">
+      <use href="#frosted-body" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#tile-clip)">
+    <g id="field">
+      <rect width="128" height="128" fill="#232830" class="air-icon-field" />
+      <circle cx="64" cy="64" r="64" class="air-icon-contour" fill="none" stroke="#363D48" stroke-width="1.65" />
+    </g>
+    <g id="motif">
+      <use href="#sheet" transform="translate(.5 2)" fill="#334d3c" opacity=".28" filter="url(#shade)" />
+      <use href="#sheet" fill="url(#paper)" stroke="url(#edge)" stroke-width="1.4" />
+      <g clip-path="url(#sheet-clip)">
+        <use href="#header" />
+        <use href="#frosted-body" fill="url(#paper)" />
+        <g clip-path="url(#frosted-body-clip)">
+          <g opacity=".88" transform="translate(0 1.5)" filter="url(#soft)">
+            <use href="#header" />
+          </g>
+          <use href="#frosted-body" fill="url(#milk)" />
+        </g>
+        <path d="M30 54.1C46 52.4 64.3 56 80.1 54.6c5.6-.5 11.1-1.45 17.9-2.6" fill="none" stroke="#f1fff1" stroke-width=".9" opacity=".87" />
+        <g fill="none" stroke-linecap="round">
+          <path d="M42.5 71H70" stroke="#154B3F" stroke-width="3.6" />
+          <path d="M42.5 78.5H84.5" stroke="#476F61" stroke-width="2.2" />
+          <path d="M42.5 89.2H64" stroke="#154B3F" stroke-width="3.1" />
+          <path d="M42.5 96.3H76" stroke="#476F61" stroke-width="2.2" />
+        </g>
+      </g>
+      <use href="#sheet" fill="none" stroke="url(#glass-edge)" stroke-width=".85" />
+    </g>
+  </g>
+</svg>

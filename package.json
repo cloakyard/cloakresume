@@ -8,7 +8,7 @@
     "build": "tsc && vp build && node docs/air/check-social.mjs",
     "preview": "vp preview",
     "prepare": "vp config",
-    "generate-icons": "pwa-assets-generator && mv public/icons/apple-touch-icon-180x180.png public/icons/apple-touch-icon.png && node scripts/finalize-pwa-icons.mjs",
+    "generate-icons": "node scripts/prepare-launcher.mjs && pwa-assets-generator && mv public/icons/apple-touch-icon-180x180.png public/icons/apple-touch-icon.png && node scripts/finalize-pwa-icons.mjs",
     "generate-og": "node docs/air/render-social.mjs",
     "generate-screenshots": "node scripts/build-pwa-screenshots.mjs",
     "design:check": "node scripts/check-air-design.mjs",

@@ -1,3 +1,4 @@
+import { BrandMark } from "./BrandLogo.tsx";
 import { mountLandingReveals } from "../../docs/air/landing-reveal.mjs";
 import "../../docs/air/landing-reveal.css";
 import { useEffect, useMemo, useRef } from "react";
@@ -140,13 +141,7 @@ export function CloakWorkbenchLanding({
           href={import.meta.env.BASE_URL}
           aria-label="CloakResume home"
         >
-          <img
-            src={`${import.meta.env.BASE_URL}cloakresume-mark.svg`}
-            alt=""
-            className="air-page-mark"
-            width="36"
-            height="36"
-          />
+          <BrandMark />
           <span translate="no">CloakResume</span>
         </a>
         <nav className="air-page-nav resume-nav" aria-label="Primary navigation">

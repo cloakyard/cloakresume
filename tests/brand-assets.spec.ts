@@ -142,16 +142,22 @@ describe("brand, social, and install asset contracts", () => {
       source("docs/brand-assets.md"),
     ]);
 
-    expect(mark).toContain('viewBox="0 0 64 64"');
-    expect(favicon).toContain('viewBox="0 0 16 16"');
-    for (const svg of [mark, favicon]) expect(svg).toContain('data-logo-spec="cloakyard-mark-v2"');
-    expect(appIcon).toContain('data-logo-spec="cloakyard-app-icon-v2"');
+    expect(mark).toContain('viewBox="0 0 128 128"');
+    expect(favicon).toBe(mark);
     expect(legacyLogo).toBe(appIcon);
-    expect(appIcon).toContain('data-maskable-safe-zone="circle(32 32 25.6)"');
-    for (const svg of [mark, favicon, appIcon, pinnedTab]) {
-      expect(svg.match(/href="#index-tab"/g)).toHaveLength(3);
+    for (const svg of [mark, appIcon]) {
+      expect(svg).toContain('id="sheet"');
+      expect(svg).toContain('id="frosted-body"');
+      expect(svg).toContain("#26936A");
+      expect(svg).toContain("#26694F");
     }
-    expect(mark).toContain('id="profile-cut"');
+    expect(pinnedTab).toContain('id="resume-cut"');
+    for (const theme of ["dark", "light"]) {
+      expect(brandLogo).toContain(`cloakresume-mark-${theme}.svg`);
+      expect(await source(`public/cloakresume-mark-${theme}.svg`)).toContain(
+        theme === "light" ? "#F0F2F6" : "#232830",
+      );
+    }
     expect(brandLogo).toContain("src={`${import.meta.env.BASE_URL}cloakresume-mark.svg`}");
     expect(html).toContain('href="/icons/favicon.svg"');
     expect(notFound.match(/src="\/cloakresume-mark\.svg"/g)).toHaveLength(1);
@@ -165,7 +171,7 @@ describe("brand, social, and install asset contracts", () => {
 
   it("keeps the Android launcher glyph inside the complete maskable safe zone", async () => {
     const appIcon = await source("public/icons/cloakresume-app-icon.svg");
-    const backdrop = appIcon.replace(/<g id="artwork"[\s\S]*<\/g>\s*<\/svg>/, "</svg>");
+    const backdrop = appIcon.replace('<g id="motif"', '<g display="none" id="motif"');
     expect(backdrop).not.toBe(appIcon);
     const size = 512;
     const [full, background] = await Promise.all(

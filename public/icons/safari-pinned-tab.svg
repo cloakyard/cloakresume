@@ -1,16 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
-  <title>CloakResume</title>
-  <defs>
-    <path id="index-tab" d="M0 1.95V1.6L.42.33Q.52 0 .87 0h1.38q.35 0 .45.33l.425 1.27v.35Z"/>
-  </defs>
-  <g id="artwork">
-    <g id="ground" transform="translate(1.6 1.6) scale(.8)">
-      <use href="#index-tab" x="10.25" y="3.36" fill="black"/>
-      <use href="#index-tab" x="6.5" y="3.36" fill="black"/>
-    </g>
-    <g id="card" transform="translate(1.6 1.6) scale(.8)">
-      <use href="#index-tab" x="2.75" y="3.36" fill="black"/>
-      <path fill="black" fill-rule="evenodd" d="M2.14 4.96h11.77v7.89H2.14ZM5.44 5.97a.88.88 0 1 0 .01 0Zm-1.65 3.27q.18-1.29 1.62-1.29t1.64 1.29Zm4.42-2.71v.9h3.85v-.9Zm0 1.83v.89h2.63v-.89Zm-4.3 2.21v.92h8.15v-.92Z"/>
-    </g>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><title>CloakResume</title>
+  <mask id="resume-cut"><rect width="128" height="128" fill="white"/>
+    <g fill="black"><circle cx="50" cy="38" r="7"/><path d="M39 54q1-12 11-12t11 12Z"/></g>
+    <path d="M68 37h16m-16 9h10M43 72h27M43 81h40M43 91h23" fill="none" stroke="black" stroke-width="4" stroke-linecap="round"/>
+  </mask><rect x="32" y="19" width="64" height="91" rx="5" mask="url(#resume-cut)"/></svg>

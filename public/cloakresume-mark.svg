@@ -1,73 +1,109 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title description" data-logo-spec="cloakyard-mark-v2">
-  <title id="title">CloakResume</title>
-  <desc id="description">A white portrait card with three equal index tabs sits on a green enamel disc.</desc>
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128" role="img" aria-labelledby="name description">
+  <title id="name">CloakResume · Round · Portrait résumé</title>
+  <desc id="description">One upright résumé sheet. A pearl portrait sits in an emerald header, with its shoulders visible through the edge of the frosted page.</desc>
   <defs>
-    <linearGradient id="enamel" x1=".19" y1="0" x2=".75" y2="1">
-      <stop offset="0" stop-color="#84d8ae"/>
-      <stop offset=".47" stop-color="#26936a"/>
-      <stop offset="1" stop-color="#126349"/>
-    </linearGradient>
-    <linearGradient id="rim" x1=".24" y1="0" x2=".76" y2="1">
-      <stop stop-color="#fff" stop-opacity=".88"/>
-      <stop offset=".39" stop-color="#fff" stop-opacity=".08"/>
-      <stop offset=".7" stop-color="#0a1540" stop-opacity=".24"/>
-      <stop offset="1" stop-color="#fff" stop-opacity=".46"/>
-    </linearGradient>
-    <radialGradient id="bloom" cx=".24" cy=".16" r=".8">
-      <stop stop-color="#fff" stop-opacity=".27"/>
-      <stop offset=".68" stop-color="#fff" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="paper" gradientUnits="userSpaceOnUse" x1="19.4" y1="14.7" x2="44.6" y2="50.1">
-      <stop stop-color="#fff"/>
-      <stop offset=".68" stop-color="#fff"/>
-      <stop offset="1" stop-color="#e9ecef"/>
-    </linearGradient>
-    <mask id="profile-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
-      <rect width="64" height="64" fill="white"/>
-      <circle cx="22" cy="27" r="3.3"/>
-      <path d="M16.45 34.5q.75-4.1 5.55-4.1t5.55 4.1q-5.55 1.45-11.1 0Z"/>
-      <path d="M32.5 27h12m-12 5.5h8.8m-23.8 7.3h27m-27 4.2h18.1" fill="none" stroke="black" stroke-width="2.15" stroke-linecap="round"/>
-    </mask>
-    <path id="index-tab" d="M0 5.5v-.7l1.12-3.55Q1.51 0 2.78 0h7.94q1.27 0 1.66 1.25L13.5 4.8v.7Z"/>
-    <path id="card-body" mask="url(#profile-cut)" d="M9.5 19.95Q9.5 19 10.45 19h43.1q.95 0 .95 .95v28.7q0 1.45-1.45 1.45h-42.1q-1.45 0-1.45-1.45Z"/>
-    <clipPath id="below-tabs">
-      <rect x="0" y="19" width="64" height="45"/>
+    <clipPath id="tile-clip">
+      <circle cx="64" cy="64" r="64" />
     </clipPath>
-    <filter id="contact" x="-15%" y="-15%" width="135%" height="140%">
-      <feGaussianBlur stdDeviation=".85"/>
+    <linearGradient id="glass-edge" x1="0.12" y1="0" x2="0.62" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="1" />
+      <stop offset="0.35" stop-color="#ffffff" stop-opacity="0.94" />
+      <stop offset="0.67" stop-color="#d7edef" stop-opacity="0.52" />
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.9" />
+    </linearGradient>
+    <filter id="shade" filterUnits="userSpaceOnUse" x="-50" y="-50" width="228" height="228" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="1.45" />
     </filter>
+    <filter id="soft" filterUnits="userSpaceOnUse" x="-50" y="-50" width="228" height="228" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="2.9" />
+    </filter>
+    <rect id="sheet" x="31" y="18.5" width="66" height="91" rx="4.5" />
+    <clipPath id="sheet-clip">
+      <use href="#sheet" />
+    </clipPath>
+    <linearGradient id="emerald" x1="0" y1="0" x2=".92" y2="1">
+      <stop offset="0" stop-color="#61B98E" stop-opacity="1" class="air-tone-19" />
+      <stop offset="0.32" stop-color="#26936A" stop-opacity="1" class="air-tone-20" />
+      <stop offset="0.7" stop-color="#26936A" stop-opacity="1" class="air-tone-21" />
+      <stop offset="1" stop-color="#126349" stop-opacity="1" class="air-tone-22" />
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2=".78" y2="1">
+      <stop stop-color="#fffef7" />
+      <stop offset=".55" stop-color="#edf8ee" />
+      <stop offset="1" stop-color="#d3e4d7" />
+    </linearGradient>
+    <linearGradient id="milk" x1=".04" y1="0" x2=".52" y2="1">
+      <stop stop-color="#ecfff0" stop-opacity=".36" />
+      <stop offset=".24" stop-color="#defff0" stop-opacity=".67" />
+      <stop offset=".72" stop-color="#f0f8ec" stop-opacity=".84" />
+      <stop offset="1" stop-color="#fffdf5" stop-opacity=".95" />
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2=".72" y2="1">
+      <stop stop-color="#d1f3e2" />
+      <stop offset=".47" stop-color="#85bda5" />
+      <stop offset="1" stop-color="#a6bdb0" />
+    </linearGradient>
+    <linearGradient id="pearl" x1=".17" y1="0" x2=".76" y2="1">
+      <stop stop-color="#fffff9" />
+      <stop offset=".7" stop-color="#ddf6e5" />
+      <stop offset="1" stop-color="#bce9d4" />
+    </linearGradient>
+    <g id="portrait">
+      <circle cx="51.5" cy="37.1" r="7.5" />
+      <path d="M38.7 59.2c.5-7.2 5.3-12.1 12.8-12.1 7.4 0 12.3 4.9 12.8 12.1-.4 3.6-25.2 3.6-25.6 0Z" />
+    </g>
+    <g id="header">
+      <rect x="30" y="17.5" width="68" height="46" fill="url(#emerald)" />
+      <use href="#portrait" fill="url(#pearl)" />
+      <path d="M69.8 41.8H85" stroke="#fcffef" stroke-width="3.4" stroke-linecap="round" />
+      <path d="M69.8 49.3H80" stroke="#d3f2de" stroke-width="2.4" stroke-linecap="round" />
+    </g>
+    <path id="frosted-body" d="M30 54.1C46 52.4 64.3 56 80.1 54.6c5.6-.5 11.1-1.45 17.9-2.6V111H30Z" />
+    <clipPath id="frosted-body-clip">
+      <use href="#frosted-body" />
+    </clipPath>
     <style>
       @media (prefers-color-scheme: dark) {
-        [stop-color="#84d8ae"] { stop-color: #5c987b }
-        [stop-color="#26936a"] { stop-color: #26694f }
-        [stop-color="#126349"] { stop-color: #154b3f }
+        .air-tone-19 { stop-color: #5C987B; }
+        .air-tone-20 { stop-color: #26694F; }
+        .air-tone-21 { stop-color: #26694F; }
+        .air-tone-22 { stop-color: #154B3F; }
+        .air-tone-53 { fill: #232830; }
+        .air-tone-54 { stroke: #363D48; }
+        .air-tone-67 { stroke: #154B3F; }
+        .air-tone-68 { stroke: #476F61; }
+        .air-tone-69 { stroke: #154B3F; }
+        .air-tone-70 { stroke: #476F61; }
       }
     </style>
   </defs>
-  <g id="disc">
-    <circle id="disc-base" cx="32" cy="32" r="30" fill="url(#enamel)"/>
-    <circle id="disc-rim" cx="32" cy="32" r="29.5" fill="url(#bloom)" stroke="url(#rim)" stroke-width="1"/>
-  </g>
-  <g id="artwork">
-    <g id="ground" transform="translate(5.12 5.12) scale(.84)">
-      <g transform="rotate(-5 32 32)">
-        <use href="#index-tab" x="40" y="14.2" fill="#b8c3c9"/>
-      </g>
+  <g clip-path="url(#tile-clip)">
+    <g id="field">
+      <rect width="128" height="128" fill="#F0F2F6" class="air-icon-field air-tone-53" />
+      <circle cx="64" cy="64" r="64" class="air-icon-contour air-tone-54" fill="none" stroke="#E1E5EB" stroke-width="1.65" />
     </g>
-    <g id="divider" transform="translate(5.12 5.12) scale(.84)">
-      <g transform="rotate(-5 32 32)">
-        <use href="#index-tab" x="25.25" y="14.2" fill="#d9dfe3"/>
-      </g>
-    </g>
-    <g id="face" transform="translate(5.12 5.12) scale(.84)">
-      <g transform="rotate(-5 32 32)">
-        <use href="#index-tab" x="10.5" y="14.2" fill="#fff"/>
-        <g clip-path="url(#below-tabs)">
-          <use href="#card-body" transform="translate(.45 1.6)" fill="#104b37" opacity=".48" filter="url(#contact)"/>
-          <use href="#card-body" transform="translate(.18 .68)" fill="#b6bec4" stroke="#b6bec4" stroke-width=".65"/>
-          <use href="#card-body" fill="url(#paper)" stroke="#fff" stroke-width=".55" stroke-linejoin="round"/>
+    <g id="motif">
+      <use href="#sheet" transform="translate(.5 2)" fill="#334d3c" opacity=".28" filter="url(#shade)" />
+      <use href="#sheet" fill="url(#paper)" stroke="url(#edge)" stroke-width="1.4" />
+      <g clip-path="url(#sheet-clip)">
+        <use href="#header" />
+        <use href="#frosted-body" fill="url(#paper)" />
+        <g clip-path="url(#frosted-body-clip)">
+          <g opacity=".88" transform="translate(0 1.5)" filter="url(#soft)">
+            <use href="#header" />
+          </g>
+          <use href="#frosted-body" fill="url(#milk)" />
+        </g>
+        <path d="M30 54.1C46 52.4 64.3 56 80.1 54.6c5.6-.5 11.1-1.45 17.9-2.6" fill="none" stroke="#f1fff1" stroke-width=".9" opacity=".87" />
+        <g fill="none" stroke-linecap="round">
+          <path d="M42.5 71H70" stroke="#126349" stroke-width="3.6" class="air-tone-67" />
+          <path d="M42.5 78.5H84.5" stroke="#4D8B72" stroke-width="2.2" class="air-tone-68" />
+          <path d="M42.5 89.2H64" stroke="#126349" stroke-width="3.1" class="air-tone-69" />
+          <path d="M42.5 96.3H76" stroke="#4D8B72" stroke-width="2.2" class="air-tone-70" />
         </g>
       </g>
+      <use href="#sheet" fill="none" stroke="url(#glass-edge)" stroke-width=".85" />
     </g>
   </g>
 </svg>

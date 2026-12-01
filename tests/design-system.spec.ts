@@ -146,7 +146,7 @@ describe("CloakResume family contract", () => {
     ])
       expect(footer).toContain(content);
     expect(main).toContain('import "./styles/air.css"');
-    expect(landing).toContain('width="36"');
+    expect(landing).toContain("<BrandMark />");
     expect(landing).toContain('className="resume-menu"');
     expect(landing).toContain("<Storyline />");
     expect(landing).not.toContain("mountAirLight");

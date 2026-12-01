@@ -39,6 +39,8 @@ export default defineConfig({
       registerType: "prompt",
       includeAssets: [
         "cloakresume-mark.svg",
+        "cloakresume-mark-light.svg",
+        "cloakresume-mark-dark.svg",
         "icons/favicon.ico",
         "icons/apple-touch-icon.png",
         "icons/safari-pinned-tab.svg",
