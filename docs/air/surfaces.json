@@ -199,6 +199,7 @@
         "native Firefox 200% / Safari"
       ],
       "evidence": [
+        "docs/air/evidence/header-mark-2026-12-01.png",
         "docs/air/evidence/editor-shell-2026-10-19.json",
         "evidence/storyline-family-2026-10-26/chrome.json.gz"
       ],
@@ -231,6 +232,7 @@
         "16/32px text"
       ],
       "evidence": [
+        "docs/air/evidence/header-mark-2026-12-01.png",
         "docs/air/landing-reveals-2026-11-24.md",
         "evidence/entry-recovery-2026-10-19.json",
         "docs/air/evidence/brand-horizons-2026-10-19/checks.json",
