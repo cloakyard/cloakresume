@@ -1,6 +1,6 @@
 export function BrandMark() {
   return (
-    <picture style={{ display: "contents" }}>
+    <picture className="shrink-0">
       <source
         media="(prefers-color-scheme: dark)"
         srcSet={`${import.meta.env.BASE_URL}cloakresume-mark-dark.svg`}

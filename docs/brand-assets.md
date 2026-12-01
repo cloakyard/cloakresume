@@ -28,6 +28,14 @@ The Air mark depicts one upright résumé file with a green profile header and a
 
 The editable `public/icons/cloakresume-square.svg` supplies the square artwork. Install generation extends its neutral field to the platform mask and fits the complete sheet inside the central 80% safe circle. Launcher PNGs remain RGB. `logo.svg` is a compatibility copy of the full-bleed launcher master.
 
+## Header alignment
+
+The light and dark sources share a single 36 × 36 px picture in the header. The home link aligns the picture with the wordmark. When the phone editor hides the wordmark, it centers the picture inside the 44 × 44 px link.
+
+On 1 December 2026, a comparison with the pre-refresh build at `b1ccf9c` verified the mark, wordmark, home link and header bounds on the landing, privacy, recovery and editor screens. All 176 combinations matched across eleven sizes, light and dark, in Chromium and WebKit. At 390 px wide, the mark starts 16 px from the left in both the public header and the editor. The editor-shell browser check exercises the mark’s dimensions and alignment as sections, preview modes and paper settings change. [Header comparison](air/evidence/header-mark-2026-12-01.png)
+
+The corresponding page widths also matched. At viewport widths of 390, 768 and 1440 px the public content measured 358, 720 and 1200 px respectively. The editor used the full viewport at each size. At 1440 px, its navigation rail, form panel and preview measured 72, 420 and 948 px. At 390 px the form and preview each measured 390 px. The fitted A4 page measured approximately 349 px in both the split editor and full-preview modes.
+
 ## Reproduce the captures
 
 ```bash

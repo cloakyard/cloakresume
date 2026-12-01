@@ -120,6 +120,17 @@ async function measure(state, w, h, theme, text) {
     const compact = matchMedia("(max-width:1023px)").matches,
       coarse = matchMedia("(pointer:coarse)").matches;
     const failures = [];
+    const home = document.querySelector(".resume-editor-brand");
+    const mark = rect(home.querySelector("img"));
+    const target = rect(home);
+    const leadingInset = visible(home.querySelector("span")) ? 0 : (target.width - 36) / 2;
+    if (
+      mark.width !== 36 ||
+      mark.height !== 36 ||
+      Math.abs(mark.left - target.left - leadingInset) > 0.5 ||
+      Math.abs(mark.top - target.top - (target.height - 36) / 2) > 0.5
+    )
+      failures.push(`home mark size or alignment: ${JSON.stringify(mark.toJSON())}`);
     for (const e of controls) {
       const r = rect(e),
         name = e.ariaLabel || e.textContent.trim();
