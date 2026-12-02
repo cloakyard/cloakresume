@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contractVersion": "1.8.4",
+  "contractVersion": "1.8.5",
   "note": "Presence in this inventory is not audit or validation. Preserve evidence when updating.",
   "surfaces": [
     {
@@ -307,7 +307,8 @@
       ],
       "evidence": [
         "docs/air/evidence/colour-controls-2026-10-21.json",
-        "docs/air/surface-motion-2026-11-03.md"
+        "docs/air/surface-motion-2026-11-03.md",
+        "docs/air/editor-audit-2026-12-02.md"
       ],
       "notes": "Air software acceptance passes. Physical touch/software keyboard, OS IME and spoken assistive gates remain open. Other widget/overflow/review/PWA interiors remain separate. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
     },
@@ -504,7 +505,8 @@
         "docs/air/editor-audit.md",
         "docs/air/editor-conditional-audit.json",
         "docs/air/evidence/logo-photo-2026-10-19.json",
-        "docs/air/surface-motion-2026-11-03.md"
+        "docs/air/surface-motion-2026-11-03.md",
+        "docs/air/editor-audit-2026-12-02.md"
       ],
       "notes": "Air logo/photo controls and shared Profile/Skills field and entry composition are implemented. Stable icon names, 80-result cap, exact photo bytes, JPG/PNG 2MB decoding and cancellation remain intact. Search stays geometrically stable during quick touch selection; keyboard opens search, touch opens the surface. Unknown imported names remain visible and clearable. Shared hint-popup interiors and physical keyboard/IME/touch/assistive acceptance remain separate gates. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
     },
@@ -528,7 +530,8 @@
         "docs/air/editor-conditional-audit.json",
         "docs/air/evidence/date-controls-2026-10-19.json",
         "docs/air/evidence/logo-photo-2026-10-19.json",
-        "docs/air/surface-motion-2026-11-03.md"
+        "docs/air/surface-motion-2026-11-03.md",
+        "docs/air/editor-audit-2026-12-02.md"
       ],
       "notes": "Air writing/date controls and entry actions are implemented. Raw imported dates, partial dates, Present, current-job previous-end restoration and output are preserved. Date clear/year choice return focus to surviving controls; nested Escape and non-modal Tab exit work. Writing-hint popup software acceptance is recorded separately; physical/software-keyboard/assistive acceptance remains open. Logo and date portals share viewport placement; all 256 date layouts pass after extraction. Logo/photo styles use Air; the unused cr-control skin is removed. Forced-colour selection uses a visible border. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
     },
@@ -2141,7 +2144,8 @@
         "docs/air/editor-conditional-audit.json",
         "docs/air/evidence/writing-fields-2026-10-19.json",
         "docs/air/evidence/writing-hints-2026-10-21.json",
-        "docs/air/surface-motion-2026-11-03.md"
+        "docs/air/surface-motion-2026-11-03.md",
+        "docs/air/editor-audit-2026-12-02.md"
       ],
       "notes": "Air hint trigger and readable non-modal popup share viewport placement with the date/logo/colour portals. Native and automated software acceptance passed; physical touch/software keyboard/IME and spoken assistive gates remain open. Report source/ranking/replacement semantics and all output are preserved. Full review and section interiors remain separate gates. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
     },
