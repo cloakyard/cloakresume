@@ -71,19 +71,29 @@ export function usePickerPosition(
 
   useEffect(() => {
     if (!open) return;
-    // Capture-phase scroll listener catches any ancestor scroll container.
     const visualViewport = window.visualViewport;
-    window.addEventListener("scroll", updateCoords, true);
-    window.addEventListener("resize", updateCoords);
-    visualViewport?.addEventListener("scroll", updateCoords);
-    visualViewport?.addEventListener("resize", updateCoords);
-    return () => {
-      window.removeEventListener("scroll", updateCoords, true);
-      window.removeEventListener("resize", updateCoords);
-      visualViewport?.removeEventListener("scroll", updateCoords);
-      visualViewport?.removeEventListener("resize", updateCoords);
+    let frame: number | null = null;
+    const schedule = (event: Event) => {
+      // Scrolling the picker itself leaves the trigger and viewport in place.
+      if (event.target instanceof Node && surfaceRef.current?.contains(event.target)) return;
+      if (frame !== null) return;
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        updateCoords();
+      });
     };
-  }, [open, updateCoords]);
+    window.addEventListener("scroll", schedule, true);
+    window.addEventListener("resize", schedule);
+    visualViewport?.addEventListener("scroll", schedule);
+    visualViewport?.addEventListener("resize", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("resize", schedule);
+      visualViewport?.removeEventListener("scroll", schedule);
+      visualViewport?.removeEventListener("resize", schedule);
+      if (frame !== null) cancelAnimationFrame(frame);
+    };
+  }, [open, updateCoords, surfaceRef]);
 
   return coords;
 }

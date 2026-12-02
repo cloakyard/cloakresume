@@ -64,7 +64,7 @@ describe("CloakResume family contract", () => {
 
     expect(pkg.devDependencies.typescript).toBe("^7.0.2");
     expect(pkg.devDependencies["vite-plus"]).toBe("catalog:");
-    expect(pkg.packageManager).toBe("pnpm@12.23.0");
+    expect(pkg.packageManager).toBe("pnpm@12.25.1");
     expect(workspace).toContain("vite-plus: 1.8.0");
     expect(workspace).toContain("vite: npm:@voidzero-dev/vite-plus-core@8.3.8001");
     expect(pkg.devDependencies).not.toHaveProperty("vitest");
@@ -194,8 +194,8 @@ describe("CloakResume family contract", () => {
       "usePickerPosition(open && !disabled, buttonRef, popoverRef, showYearPicker)",
     );
     expect(pickerPosition).toContain("window.visualViewport");
-    expect(pickerPosition).toContain('visualViewport?.addEventListener("resize", updateCoords)');
-    expect(pickerPosition).toContain('visualViewport?.addEventListener("scroll", updateCoords)');
+    expect(pickerPosition).toContain('visualViewport?.addEventListener("resize", schedule)');
+    expect(pickerPosition).toContain('visualViewport?.addEventListener("scroll", schedule)');
     expect(pickerPosition).toContain("const spaceAbove");
     expect(pickerPosition).toContain("const spaceBelow");
   });
