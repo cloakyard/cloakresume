@@ -13,8 +13,6 @@ export type PaperSize = "a4" | "letter";
 export interface PaperDimensions {
   widthMm: number;
   heightMm: number;
-  /** jsPDF format argument ("a4" is built-in; letter passes explicit mm). */
-  pdfFormat: string | [number, number];
   label: string;
 }
 
@@ -22,14 +20,12 @@ export const PAPER_SIZES: Record<PaperSize, PaperDimensions> = {
   a4: {
     widthMm: 210,
     heightMm: 297,
-    pdfFormat: "a4",
     label: "A4",
   },
   letter: {
     // 8.5 × 11 inches → 215.9 × 279.4 mm.
     widthMm: 215.9,
     heightMm: 279.4,
-    pdfFormat: "letter",
     label: "Letter",
   },
 };

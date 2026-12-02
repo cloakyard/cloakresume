@@ -1,15 +1,24 @@
 /** Target JD: privacy notice + textarea + analyze CTA. */
 
 import { EyeOff, Sparkles } from "lucide-react";
+import { ReviewLanguageField } from "../ReviewLanguageField.tsx";
 import { TextArea } from "../fields.tsx";
 
 interface Props {
   jobDescription: string;
   onJobDescriptionChange: (v: string) => void;
   onAnalyze?: () => void;
+  language?: string;
+  onLanguageChange: (language: string) => void;
 }
 
-export function JdSection({ jobDescription, onJobDescriptionChange, onAnalyze }: Props) {
+export function JdSection({
+  jobDescription,
+  onJobDescriptionChange,
+  onAnalyze,
+  language = "en-US",
+  onLanguageChange,
+}: Props) {
   return (
     <div className="cr-stack">
       <p className="resume-section-note">
@@ -19,13 +28,14 @@ export function JdSection({ jobDescription, onJobDescriptionChange, onAnalyze }:
           leaves your device.
         </span>
       </p>
+      <ReviewLanguageField language={language} onChange={onLanguageChange} />
       <TextArea
         label="Paste target job description"
         name="target-job-description"
         value={jobDescription}
         onChange={onJobDescriptionChange}
         rows={12}
-        placeholder="Paste the JD here to see keyword coverage and ATS match on the preview…"
+        placeholder="Paste the posting to check its requirements against your résumé…"
       />
       {onAnalyze && (
         <button
@@ -37,7 +47,7 @@ export function JdSection({ jobDescription, onJobDescriptionChange, onAnalyze }:
           className="air-button air-button--primary w-full"
         >
           <Sparkles size={18} strokeWidth={1.6} aria-hidden="true" />
-          Analyze keyword coverage
+          Review job requirements
         </button>
       )}
     </div>

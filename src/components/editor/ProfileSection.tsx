@@ -151,6 +151,7 @@ export function ProfileSection({ resume, onChange }: SectionProps) {
         <TextField
           label="Full name"
           name="profile-name"
+          placeholder="Your name"
           autoComplete="name"
           value={resume.profile.name}
           onChange={(v) => updateProfile({ name: v })}
@@ -158,6 +159,7 @@ export function ProfileSection({ resume, onChange }: SectionProps) {
         <TextArea
           label="Title / headline"
           name="profile-headline"
+          placeholder="Your headline"
           autoComplete="organization-title"
           value={resume.profile.title}
           onChange={(v) => updateProfile({ title: v })}

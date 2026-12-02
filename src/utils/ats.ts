@@ -12,6 +12,7 @@
  */
 
 import type { AtsIssue, AtsReport, GrammarIssue, GrammarReport, ResumeData } from "../types.ts";
+import { hasWritingReview, reviewRequirements } from "./requirements.ts";
 import { plainText } from "./richText.tsx";
 
 const ACTION_VERBS = new Set([
@@ -57,9 +58,14 @@ const ACTION_VERBS = new Set([
   "implemented",
 ]);
 
-/** Regex covering metric-like strings: percentages, money, multipliers, counts. */
-const METRIC_RE =
-  /(\d+[\d,.]*\s*(?:%|x|×|k|m|b|\+|\/)|\$\s*\d+[\d,.]*|\d+[\d,.]*\s*(?:years?|months?|markets?|customers?|users?|teams?|projects?|apps?|solutions?))/i;
+/** Numeric outcome cues in achievements. Ignore isolated calendar years. */
+function containsMetric(text: string) {
+  return (
+    plainText(text)
+      .normalize("NFKC")
+      .match(/\p{N}+(?:[.,]\p{N}+)*\s*[%×+]?/gu) ?? []
+  ).some((number) => !/^(?:19|20)\d{2}$/u.test(number.trim()));
+}
 
 /**
  * Lorem-ipsum vocabulary. A single occurrence is meaningless (Latin shows up
@@ -119,82 +125,13 @@ const LOREM_WORDS = new Set([
   "est",
 ]);
 
-/**
- * Distinctively-English function words. Real English prose contains these at
- * ~15-30% density; lorem ipsum and most non-English gibberish land far below
- * that. Intentionally excludes short words that collide with Latin ("in", "a",
- * "ut", "et") so the check isn't fooled by lorem.
- */
-const ENGLISH_MARKERS = new Set([
-  "the",
-  "and",
-  "of",
-  "for",
-  "with",
-  "to",
-  "that",
-  "this",
-  "from",
-  "was",
-  "were",
-  "been",
-  "have",
-  "has",
-  "had",
-  "will",
-  "our",
-  "we",
-  "my",
-  "your",
-  "their",
-  "they",
-  "are",
-  "is",
-  "not",
-  "which",
-  "who",
-  "while",
-  "across",
-  "over",
-  "into",
-  "through",
-  "using",
-  "built",
-  "led",
-]);
-
 /** Tokenise a blob of resume text, lower-cased and stripped of punctuation. */
 function tokenize(text: string): string[] {
   return plainText(text)
     .toLowerCase()
-    .replace(/[^a-z0-9+#.\-/\s]/g, " ")
+    .replace(/[^\p{L}\p{M}\p{N}+#.\-/\s]/gu, " ")
     .split(/\s+/)
-    .filter(Boolean);
-}
-
-/** Collapse the whole resume into a single searchable lowercase string. */
-export function flattenResumeText(resume: ResumeData): string {
-  const parts: string[] = [];
-  parts.push(resume.profile.name, resume.profile.title, resume.profile.summary);
-  for (const c of resume.contact) parts.push(c.value);
-  for (const s of resume.skills) parts.push(s.label, s.items);
-  for (const e of resume.experience) {
-    parts.push(e.title, e.company, e.location, e.start, e.end);
-    parts.push(...e.bullets);
-  }
-  for (const ed of resume.education) {
-    parts.push(ed.degree, ed.school, ed.location, ed.detail);
-  }
-  for (const p of resume.projects) {
-    parts.push(p.name, p.description, ...(p.roles ?? []), ...p.stack);
-  }
-  for (const ct of resume.certifications) parts.push(ct.issuer, ct.name);
-  for (const a of resume.awards) parts.push(a.title, a.detail);
-  for (const l of resume.languages) parts.push(l.name, l.level);
-  parts.push(...resume.interests, ...resume.tools);
-  for (const section of resume.custom) parts.push(section.header, ...section.bullets);
-  for (const item of [...resume.quickStats, ...resume.extras]) parts.push(item.label, item.value);
-  return parts.map(plainText).join(" ").toLowerCase();
+    .filter((word) => /[\p{L}\p{N}]/u.test(word));
 }
 
 /** Count all words in the resume body (summary, bullets, project descriptions). */
@@ -206,83 +143,6 @@ function wordCount(resume: ResumeData): number {
     ...resume.projects.map((p) => `${p.description} ${(p.roles ?? []).join(" ")}`),
   ].join(" ");
   return tokenize(text).length;
-}
-
-/** Extract distinctive keywords from a free-form job description blob. */
-function extractKeywords(jd: string): string[] {
-  if (!jd.trim()) return [];
-  const stop = new Set([
-    "the",
-    "a",
-    "an",
-    "and",
-    "or",
-    "but",
-    "of",
-    "in",
-    "on",
-    "for",
-    "to",
-    "with",
-    "by",
-    "at",
-    "from",
-    "as",
-    "is",
-    "are",
-    "be",
-    "been",
-    "being",
-    "will",
-    "shall",
-    "this",
-    "that",
-    "these",
-    "those",
-    "you",
-    "your",
-    "we",
-    "our",
-    "their",
-    "they",
-    "it",
-    "its",
-    "have",
-    "has",
-    "had",
-    "do",
-    "does",
-    "did",
-    "can",
-    "could",
-    "should",
-    "would",
-    "may",
-    "might",
-    "must",
-    "not",
-    "no",
-    "yes",
-    "into",
-    "over",
-    "under",
-    "about",
-    "within",
-    "across",
-    "per",
-  ]);
-  const freq = new Map<string, number>();
-  const tokens = tokenize(jd);
-  for (const t of tokens) {
-    if (t.length < 3) continue;
-    if (stop.has(t)) continue;
-    if (/^\d+$/.test(t)) continue;
-    freq.set(t, (freq.get(t) ?? 0) + 1);
-  }
-  return [...freq.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 25)
-    .map(([word]) => word);
 }
 
 function startsWithActionVerb(bullet: string): boolean {
@@ -300,51 +160,14 @@ function isSubstantiveBullet(bullet: string): boolean {
   return tokenize(bullet).length >= 6;
 }
 
-interface ContentAuthenticity {
-  loremRatio: number;
-  englishRatio: number;
-  proseTokenCount: number;
-  isPlaceholder: boolean;
-  isLowEnglish: boolean;
-}
-
-/**
- * Inspect the free-form prose of the resume (summary, bullets, project
- * descriptions) to flag placeholder or non-English content. Presence-only
- * sections (contact, education dates) are intentionally excluded — the check
- * is about whether the words the reader will actually read are real writing.
- */
-function inspectAuthenticity(
-  summary: string,
-  bullets: string[],
-  projectDescriptions: string[],
-): ContentAuthenticity {
-  const proseTokens = tokenize([summary, ...bullets, ...projectDescriptions].join(" "));
-  const n = proseTokens.length;
-  if (n === 0) {
-    return {
-      loremRatio: 0,
-      englishRatio: 0,
-      proseTokenCount: 0,
-      isPlaceholder: false,
-      isLowEnglish: false,
-    };
-  }
-  let loremHits = 0;
-  let englishHits = 0;
-  for (const t of proseTokens) {
-    if (LOREM_WORDS.has(t)) loremHits++;
-    if (ENGLISH_MARKERS.has(t)) englishHits++;
-  }
-  const loremRatio = loremHits / n;
-  const englishRatio = englishHits / n;
-  // Any meaningful lorem density (>=8%) is placeholder — real resumes don't
-  // contain "ipsum" or "consectetur" by accident.
-  const isPlaceholder = loremRatio >= 0.08;
-  // Below ~6% English markers in 40+ words of prose signals non-English or
-  // gibberish. Needs a minimum sample so we don't penalise short resumes.
-  const isLowEnglish = !isPlaceholder && n >= 40 && englishRatio < 0.06;
-  return { loremRatio, englishRatio, proseTokenCount: n, isPlaceholder, isLowEnglish };
+/** Placeholder detection requires a distinctive lorem-ipsum sequence as well as density.
+ * Common Latin words also occur in genuine French and Spanish writing. */
+function hasPlaceholderProse(text: string) {
+  const words = tokenize(text);
+  return (
+    /\blorem\s+ipsum\b/i.test(words.join(" ")) &&
+    words.filter((w) => LOREM_WORDS.has(w)).length >= words.length * 0.08
+  );
 }
 
 /**
@@ -478,36 +301,29 @@ export function computeAts(
   // Computed once up-front so every prose-driven category can honour it.
   // Structural categories (contact, education presence) are exempt — missing
   // contacts shouldn't be masked by a lorem ipsum penalty, and vice-versa.
-  const proseBullets = resume.experience.flatMap((e) => e.bullets);
-  const projectProse = resume.projects.map((p) => `${p.description} ${(p.roles ?? []).join(" ")}`);
-  const authenticity = inspectAuthenticity(resume.profile.summary, proseBullets, projectProse);
-  if (authenticity.isPlaceholder) {
+  const english = hasWritingReview(resume.review?.language);
+  const proseBullets = [
+    ...resume.experience.flatMap((e) => e.bullets),
+    ...resume.projects.flatMap((p) => p.roles ?? []),
+    ...resume.custom.flatMap((s) => s.bullets),
+  ].filter((b) => plainText(b).trim());
+  const placeholder = hasPlaceholderProse(
+    [resume.profile.summary, ...proseBullets, ...resume.projects.map((p) => p.description)].join(
+      " ",
+    ),
+  );
+  if (placeholder)
     issues.push({
       severity: "fail",
       message: "Résumé body contains placeholder (lorem ipsum) text.",
-      suggestion:
-        "Replace the sample copy with real summary, bullets, and project descriptions before exporting.",
+      suggestion: "Replace placeholder copy with your own work before exporting.",
     });
-  } else if (authenticity.isLowEnglish) {
-    issues.push({
-      severity: "fail",
-      message: "Prose doesn't read like natural English.",
-      suggestion:
-        "ATS keyword models expect plain-English sentences. Rewrite summary and bullets in full sentences.",
-    });
-  }
-  const contentMultiplier = authenticity.isPlaceholder ? 0 : authenticity.isLowEnglish ? 0.3 : 1;
-
+  const contentMultiplier = placeholder ? 0 : 1;
   // ── Contact completeness (max 10) ───────────────────────────────
-  const kinds = new Set(resume.contact.map((c) => c.kind));
-  const essential: ("email" | "phone" | "location" | "linkedin")[] = [
-    "email",
-    "phone",
-    "location",
-    "linkedin",
-  ];
+  const kinds = new Set(resume.contact.filter((c) => c.value.trim()).map((c) => c.kind));
+  const essential = ["email", "phone"] as const;
   const missingContacts = essential.filter((k) => !kinds.has(k));
-  const contactEarned = Math.max(0, 10 - missingContacts.length * 3);
+  const contactEarned = (essential.length - missingContacts.length) * 5;
   breakdown.push({
     category: "Contact details",
     earned: contactEarned,
@@ -521,10 +337,10 @@ export function computeAts(
     issues.push({
       severity: "warn",
       message: `Missing ${missingContacts.join(", ")} in contact block.`,
-      suggestion: "Most ATS parsers expect email, phone, location, and LinkedIn.",
+      suggestion: "Include a contact method the hiring team can use to reach you.",
     });
   } else {
-    wins.push("Contact block has email, phone, location, and LinkedIn.");
+    wins.push("Contact block has email and phone.");
   }
 
   // ── Summary length (max 10) ─────────────────────────────────────
@@ -538,6 +354,9 @@ export function computeAts(
       message: "Professional summary is empty.",
       suggestion: "Add a 50–100 word summary that leads with your role and impact.",
     });
+  } else if (!english) {
+    summaryEarned = 10;
+    summaryNote = "Summary provided.";
   } else if (summaryWords < 30) {
     summaryEarned = 4;
     summaryNote = `Summary is only ${summaryWords} words — a little thin.`;
@@ -573,7 +392,7 @@ export function computeAts(
   // placeholder fragments like "Lorem ipsum." shouldn't earn credit.
   const allBullets = proseBullets;
   const totalBullets = allBullets.length;
-  const substantiveBullets = allBullets.filter(isSubstantiveBullet);
+  const substantiveBullets = english ? allBullets.filter(isSubstantiveBullet) : allBullets;
   const substantiveCount = substantiveBullets.length;
   let bulletEarned = 0;
   if (substantiveCount >= 10) bulletEarned = 8;
@@ -582,34 +401,36 @@ export function computeAts(
   else if (substantiveCount >= 1) bulletEarned = 2;
   const actionCount = substantiveBullets.filter(startsWithActionVerb).length;
   const actionRatio = substantiveCount === 0 ? 0 : actionCount / substantiveCount;
-  const actionEarned = Math.round(actionRatio * 7);
+  const actionEarned = english ? Math.round(actionRatio * 7) : 0;
   const bulletTotal = Math.round((bulletEarned + actionEarned) * contentMultiplier);
   breakdown.push({
-    category: "Experience bullets",
+    category: "Achievement bullets",
     earned: bulletTotal,
-    max: 15,
-    note: `${totalBullets} bullets · ${actionCount} start with strong action verbs`,
+    max: english ? 15 : 8,
+    note: english
+      ? `${totalBullets} bullets · ${actionCount} start with strong action verbs`
+      : `${totalBullets} achievement bullets`,
   });
-  if (substantiveCount < 6) {
+  if (english && substantiveCount < 6) {
     issues.push({
       severity: "warn",
-      message: "Too few substantive experience bullets.",
-      suggestion: "Aim for 3–5 full-sentence bullets per role, focused on outcomes.",
+      message: "Add detail to your achievements.",
+      suggestion: "Describe a contribution from a role, project, or community activity.",
     });
   }
-  if (substantiveCount > 0 && actionRatio < 0.6) {
+  if (english && substantiveCount > 0 && actionRatio < 0.6) {
     issues.push({
       severity: "warn",
       message: "Many bullets don't start with strong action verbs.",
       suggestion:
         "Lead every bullet with a verb like 'Architected', 'Delivered', 'Reduced', 'Shipped'.",
     });
-  } else if (substantiveCount > 0 && contentMultiplier === 1) {
+  } else if (english && substantiveCount > 0 && contentMultiplier === 1) {
     wins.push("Most bullets lead with strong action verbs.");
   }
 
   // ── Quantifiable impact (max 15) ────────────────────────────────
-  const metricBullets = substantiveBullets.filter((b) => METRIC_RE.test(b));
+  const metricBullets = substantiveBullets.filter((b) => containsMetric(b));
   const metricRatio = substantiveCount === 0 ? 0 : metricBullets.length / substantiveCount;
   const metricEarned = Math.round(metricRatio * 15 * contentMultiplier);
   breakdown.push({
@@ -620,10 +441,9 @@ export function computeAts(
   });
   if (substantiveCount > 0 && metricBullets.length === 0) {
     issues.push({
-      severity: "fail",
-      message: "No bullets contain measurable outcomes.",
-      suggestion:
-        "Recruiters skim for numbers. Add at least one metric per role — e.g. 'reduced X by 40%', 'scaled to 5M users'.",
+      severity: "info",
+      message: "Achievement bullets have no numeric detail.",
+      suggestion: "If you know the scale or result, include it in the relevant achievement.",
     });
   } else if (substantiveCount > 0 && metricRatio < 0.4) {
     issues.push({
@@ -633,7 +453,7 @@ export function computeAts(
         "Add numbers where possible — e.g. 'reduced EMI collection time by 40%', '5× award winner'.",
     });
   } else if (substantiveCount > 0 && contentMultiplier === 1) {
-    wins.push("Several bullets contain measurable metrics.");
+    wins.push("Achievement bullets include numeric detail.");
   }
 
   // ── Skills coverage (max 10) ────────────────────────────────────
@@ -670,7 +490,7 @@ export function computeAts(
   }
 
   // ── Education present (max 5) ───────────────────────────────────
-  const hasEducation = resume.education.length > 0;
+  const hasEducation = resume.education.some((e) => e.degree.trim() || e.school.trim());
   breakdown.push({
     category: "Education",
     earned: hasEducation ? 5 : 0,
@@ -686,7 +506,9 @@ export function computeAts(
   }
 
   // ── Projects (max 5) ────────────────────────────────────────────
-  const projCount = resume.projects.length;
+  const projCount = resume.projects.filter(
+    (p) => p.name.trim() || p.description.trim() || p.roles?.some((role) => role.trim()),
+  ).length;
   const baseProjEarned = projCount >= 3 ? 5 : projCount >= 1 ? 3 : 0;
   const projEarned = Math.round(baseProjEarned * contentMultiplier);
   breakdown.push({
@@ -699,7 +521,11 @@ export function computeAts(
   // ── Overall length (max 10) ─────────────────────────────────────
   const words = wordCount(resume);
   let baseLengthEarned = 0;
-  const lengthNote = `${words} words across summary + bullets + projects`;
+  const lengthNote = english
+    ? `${words} words across summary + bullets + projects`
+    : words
+      ? "Résumé body contains text."
+      : "Résumé body is empty.";
   if (words === 0) {
     baseLengthEarned = 0;
     issues.push({
@@ -707,6 +533,8 @@ export function computeAts(
       message: "Resume body is empty.",
       suggestion: "Add a summary, experience bullets, or project descriptions before exporting.",
     });
+  } else if (!english) {
+    baseLengthEarned = 10;
   } else if (words < 250) {
     baseLengthEarned = 4;
     issues.push({
@@ -731,8 +559,13 @@ export function computeAts(
   breakdown.push({ category: "Overall length", earned: lengthEarned, max: 10, note: lengthNote });
 
   // ── Keyword match (max 20 when JD provided; 0 otherwise) ────────
-  const matched: string[] = [];
-  const missing: string[] = [];
+  const { requirements, evidence } = reviewRequirements(resume, jobDescription);
+  const matched = requirements
+    .filter((r) => r.status === "matched" || r.status === "linked")
+    .map((r) => r.requirement);
+  const missing = requirements
+    .filter((r) => r.status !== "matched" && r.status !== "linked")
+    .map((r) => r.requirement);
   if (!jobDescription.trim()) {
     breakdown.push({
       category: "Keyword match",
@@ -741,12 +574,7 @@ export function computeAts(
       note: "Paste a target job description to score keyword coverage.",
     });
   } else {
-    const keywords = extractKeywords(jobDescription);
-    const haystack = flattenResumeText(resume);
-    for (const kw of keywords) {
-      if (haystack.includes(kw)) matched.push(kw);
-      else missing.push(kw);
-    }
+    const keywords = requirements;
     if (keywords.length === 0) {
       // JD was non-empty but resolved to zero distinctive keywords (e.g. only
       // stop-words or numbers). Don't let that silently cost 20 points.
@@ -762,16 +590,16 @@ export function computeAts(
         category: "Keyword match",
         earned: Math.round(ratio * 20),
         max: 20,
-        note: `${matched.length} of ${keywords.length} JD keywords found in resume`,
+        note: `${matched.length} of ${keywords.length} requirements have supporting text.`,
       });
       if (ratio < 0.5) {
         issues.push({
           severity: "warn",
-          message: "Less than half of the job description keywords appear in the resume.",
-          suggestion: "Naturally weave the missing terms into summary, skills, or bullets.",
+          message: "Less than half of the job requirements have supporting text.",
+          suggestion: "Review the evidence, link a relevant example, or mark a gap.",
         });
       } else if (ratio >= 0.75) {
-        wins.push("Strong keyword alignment with the provided job description.");
+        wins.push("The draft has supporting text for most reviewed job requirements.");
       }
     }
   }
@@ -783,16 +611,12 @@ export function computeAts(
 
   // Hard ceiling when content is unusable — even perfect structure shouldn't
   // masquerade as an "Excellent" résumé if the words are placeholder text.
-  if (authenticity.isPlaceholder) {
-    atsScore = Math.min(atsScore, 15);
-  } else if (authenticity.isLowEnglish) {
-    atsScore = Math.min(atsScore, 35);
-  }
+  if (placeholder) atsScore = Math.min(atsScore, 15);
 
   // ── Assemble Writing score ──────────────────────────────────────
   let writingScore = 0;
   let writingBreakdown: AtsReport["writingBreakdown"] = [];
-  const writingReady = Boolean(grammar && grammar.wordsChecked >= 20);
+  const writingReady = Boolean(english && grammar && grammar.wordsChecked >= 20);
   if (writingReady && grammar) {
     const { breakdown: wb, issues: wIssues, wins: wWins } = computeWritingBreakdown(grammar);
     writingBreakdown = wb;
@@ -805,7 +629,7 @@ export function computeAts(
 
   // Drop inherited wins when content integrity failed — a positive note next
   // to a "placeholder text detected" issue would read as contradictory.
-  const finalWins = authenticity.isPlaceholder || authenticity.isLowEnglish ? [] : wins;
+  const finalWins = placeholder ? [] : wins;
 
   return {
     atsScore,
@@ -815,8 +639,10 @@ export function computeAts(
     writingReady,
     issues,
     wins: finalWins,
+    requirements,
+    evidence,
     keywords: { matched, missing },
-    grammar: grammar ?? undefined,
+    grammar: english ? (grammar ?? undefined) : undefined,
   };
 }
 

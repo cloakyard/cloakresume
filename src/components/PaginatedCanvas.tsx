@@ -24,6 +24,8 @@ import { DEFAULT_PAPER_SIZE, PAPER_SIZES, type PaperSize } from "../utils/paperS
  * dimensions without each template having to thread the prop manually.
  */
 export const PaperSizeContext = createContext<PaperSize>(DEFAULT_PAPER_SIZE);
+/** Optional observer for offscreen what-if measurements using exactly the template's own packing. */
+export const MeasuredPagesContext = createContext<((pages: number) => void) | undefined>(undefined);
 
 type SidebarRenderer =
   | ReactNode
@@ -125,6 +127,7 @@ export function PaginatedCanvas({
   children,
 }: PaginatedCanvasProps) {
   const paperSize = useContext(PaperSizeContext);
+  const reportPages = useContext(MeasuredPagesContext);
   const { widthMm: pageWidthMm, heightMm: pageHeightMm } = PAPER_SIZES[paperSize];
   const pageWidthPx = pageWidthMm * PX_PER_MM;
   const pageHeightPx = pageHeightMm * PX_PER_MM;
@@ -196,16 +199,26 @@ export function PaginatedCanvas({
     void sidebarMeasureWidthPx;
     measure();
     measureSidebar();
-    if (typeof document !== "undefined" && "fonts" in document) {
-      const fonts = document.fonts as unknown as { ready: Promise<void> };
-      fonts.ready
-        .then(() => {
-          measure();
-          measureSidebar();
-        })
-        .catch(() => undefined);
-    }
-  }, [measure, measureSidebar, blocks, mainWidthPx, sidebarBlocks, sidebarMeasureWidthPx]);
+    let current = true;
+    const fontsReady = document.fonts?.ready ?? Promise.resolve();
+    void fontsReady.then(() => {
+      if (!current) return;
+      measure();
+      measureSidebar();
+      reportPages?.(Math.max(pageGroupsRef.current.length, sidebarGroupsRef.current.length, 1));
+    });
+    return () => {
+      current = false;
+    };
+  }, [
+    measure,
+    measureSidebar,
+    blocks,
+    mainWidthPx,
+    sidebarBlocks,
+    sidebarMeasureWidthPx,
+    reportPages,
+  ]);
 
   useEffect(() => {
     const ro = new ResizeObserver(() => {

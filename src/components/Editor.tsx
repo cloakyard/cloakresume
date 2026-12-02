@@ -69,6 +69,10 @@ export function Editor({
         <JdSection
           jobDescription={jobDescription}
           onJobDescriptionChange={onJobDescriptionChange}
+          language={resume.review?.language}
+          onLanguageChange={(language) =>
+            onChange({ ...resume, review: { ...resume.review, language } })
+          }
           onAnalyze={onAnalyze}
         />
       );

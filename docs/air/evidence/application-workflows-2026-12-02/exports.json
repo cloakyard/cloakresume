@@ -1,0 +1,515 @@
+{
+  "results": [
+    {
+      "template": "classic-sidebar",
+      "paperSize": "a4",
+      "width": 320,
+      "height": 568,
+      "theme": "light",
+      "original": {
+        "pages": 1,
+        "bytes": 118616
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 46195
+      }
+    },
+    {
+      "template": "classic-sidebar",
+      "paperSize": "letter",
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "original": {
+        "pages": 1,
+        "bytes": 111340
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 45208
+      }
+    },
+    {
+      "template": "classic-impact",
+      "paperSize": "a4",
+      "width": 844,
+      "height": 390,
+      "theme": "light",
+      "original": {
+        "pages": 1,
+        "bytes": 118158
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 46896
+      }
+    },
+    {
+      "template": "classic-impact",
+      "paperSize": "letter",
+      "width": 768,
+      "height": 1024,
+      "theme": "dark",
+      "original": {
+        "pages": 1,
+        "bytes": 115073
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 45511
+      }
+    },
+    {
+      "template": "ledger",
+      "paperSize": "a4",
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "original": {
+        "pages": 1,
+        "bytes": 93714
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 51521
+      }
+    },
+    {
+      "template": "ledger",
+      "paperSize": "letter",
+      "width": 1366,
+      "height": 768,
+      "theme": "dark",
+      "original": {
+        "pages": 1,
+        "bytes": 92603
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 50663
+      }
+    },
+    {
+      "template": "executive-serif",
+      "paperSize": "a4",
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "original": {
+        "pages": 1,
+        "bytes": 87888
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 43880
+      }
+    },
+    {
+      "template": "executive-serif",
+      "paperSize": "letter",
+      "width": 1920,
+      "height": 1080,
+      "theme": "dark",
+      "original": {
+        "pages": 1,
+        "bytes": 87366
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 42565
+      }
+    },
+    {
+      "template": "monograph",
+      "paperSize": "a4",
+      "width": 320,
+      "height": 568,
+      "theme": "light",
+      "original": {
+        "pages": 1,
+        "bytes": 117383
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 43211
+      }
+    },
+    {
+      "template": "monograph",
+      "paperSize": "letter",
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "original": {
+        "pages": 1,
+        "bytes": 116120
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 41702
+      }
+    },
+    {
+      "template": "ats-professional",
+      "paperSize": "a4",
+      "width": 844,
+      "height": 390,
+      "theme": "light",
+      "original": {
+        "pages": 1,
+        "bytes": 95436
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 50061
+      }
+    },
+    {
+      "template": "ats-professional",
+      "paperSize": "letter",
+      "width": 768,
+      "height": 1024,
+      "theme": "dark",
+      "original": {
+        "pages": 1,
+        "bytes": 94690
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 48596
+      }
+    },
+    {
+      "template": "ats-plain",
+      "paperSize": "a4",
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "original": {
+        "pages": 1,
+        "bytes": 87747
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 47309
+      }
+    },
+    {
+      "template": "ats-plain",
+      "paperSize": "letter",
+      "width": 1366,
+      "height": 768,
+      "theme": "dark",
+      "original": {
+        "pages": 1,
+        "bytes": 86603
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 45771
+      }
+    },
+    {
+      "template": "modern-minimal",
+      "paperSize": "a4",
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "original": {
+        "pages": 1,
+        "bytes": 83541
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 43745
+      }
+    },
+    {
+      "template": "modern-minimal",
+      "paperSize": "letter",
+      "width": 1920,
+      "height": 1080,
+      "theme": "dark",
+      "original": {
+        "pages": 1,
+        "bytes": 82611
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 42570
+      }
+    },
+    {
+      "template": "aurora",
+      "paperSize": "a4",
+      "width": 320,
+      "height": 568,
+      "theme": "light",
+      "original": {
+        "pages": 1,
+        "bytes": 434624
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 46708
+      }
+    },
+    {
+      "template": "aurora",
+      "paperSize": "letter",
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "original": {
+        "pages": 1,
+        "bytes": 437142
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 45781
+      }
+    },
+    {
+      "template": "prism",
+      "paperSize": "a4",
+      "width": 844,
+      "height": 390,
+      "theme": "light",
+      "original": {
+        "pages": 1,
+        "bytes": 108787
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 45476
+      }
+    },
+    {
+      "template": "prism",
+      "paperSize": "letter",
+      "width": 768,
+      "height": 1024,
+      "theme": "dark",
+      "original": {
+        "pages": 1,
+        "bytes": 106395
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 43663
+      }
+    },
+    {
+      "template": "horizon",
+      "paperSize": "a4",
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "original": {
+        "pages": 1,
+        "bytes": 137438
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 45282
+      }
+    },
+    {
+      "template": "horizon",
+      "paperSize": "letter",
+      "width": 1366,
+      "height": 768,
+      "theme": "dark",
+      "original": {
+        "pages": 1,
+        "bytes": 135714
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 43994
+      }
+    },
+    {
+      "template": "minimalist",
+      "paperSize": "a4",
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "original": {
+        "pages": 1,
+        "bytes": 81198
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 37695
+      }
+    },
+    {
+      "template": "minimalist",
+      "paperSize": "letter",
+      "width": 1920,
+      "height": 1080,
+      "theme": "dark",
+      "original": {
+        "pages": 1,
+        "bytes": 80445
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 36674
+      }
+    },
+    {
+      "template": "compact-timeline",
+      "paperSize": "a4",
+      "width": 320,
+      "height": 568,
+      "theme": "light",
+      "original": {
+        "pages": 1,
+        "bytes": 77855
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 41971
+      }
+    },
+    {
+      "template": "compact-timeline",
+      "paperSize": "letter",
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "original": {
+        "pages": 1,
+        "bytes": 78700
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 41214
+      }
+    },
+    {
+      "template": "typographic",
+      "paperSize": "a4",
+      "width": 844,
+      "height": 390,
+      "theme": "light",
+      "original": {
+        "pages": 1,
+        "bytes": 92477
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 48559
+      }
+    },
+    {
+      "template": "typographic",
+      "paperSize": "letter",
+      "width": 768,
+      "height": 1024,
+      "theme": "dark",
+      "original": {
+        "pages": 1,
+        "bytes": 91637
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 46997
+      }
+    },
+    {
+      "template": "bauhaus",
+      "paperSize": "a4",
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "original": {
+        "pages": 1,
+        "bytes": 92001
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 60780
+      }
+    },
+    {
+      "template": "bauhaus",
+      "paperSize": "letter",
+      "width": 1366,
+      "height": 768,
+      "theme": "dark",
+      "original": {
+        "pages": 1,
+        "bytes": 91899
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 59814
+      }
+    },
+    {
+      "template": "gradient-header",
+      "paperSize": "a4",
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "original": {
+        "pages": 1,
+        "bytes": 239420
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 42800
+      }
+    },
+    {
+      "template": "gradient-header",
+      "paperSize": "letter",
+      "width": 1920,
+      "height": 1080,
+      "theme": "dark",
+      "original": {
+        "pages": 1,
+        "bytes": 242640
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 41333
+      }
+    },
+    {
+      "template": "academic",
+      "paperSize": "a4",
+      "width": 320,
+      "height": 568,
+      "theme": "light",
+      "original": {
+        "pages": 1,
+        "bytes": 100309
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 54971
+      }
+    },
+    {
+      "template": "academic",
+      "paperSize": "letter",
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "original": {
+        "pages": 1,
+        "bytes": 99751
+      },
+      "compact": {
+        "pages": 1,
+        "bytes": 53312
+      }
+    }
+  ],
+  "errors": []
+}

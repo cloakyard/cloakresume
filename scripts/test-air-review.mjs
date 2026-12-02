@@ -206,19 +206,31 @@ try {
               }
               // Every pane's final row must be reachable by its own scroll container.
               if (state !== "summary") {
-                await p.evaluate(() => {
-                  const body = document.querySelector(".resume-review-body");
-                  body.scrollTop = body.scrollHeight;
-                });
-                await frame(p);
-                const reachable = await p.evaluate(() => {
+                const reach = await p.evaluate(async () => {
                   const body = document.querySelector(".resume-review-body");
                   const panel = document.querySelector('[role="tabpanel"]:not([hidden])');
-                  return (
-                    panel.getBoundingClientRect().bottom <= body.getBoundingClientRect().bottom + 1
-                  );
+                  // The writing worker can add findings after the first scroll. Check
+                  // reachability once the content height used for scrolling is current.
+                  let height;
+                  for (let attempt = 0; attempt < 5; attempt++) {
+                    height = body.scrollHeight;
+                    body.scrollTop = height;
+                    await new Promise((resolve) =>
+                      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+                    );
+                    if (height === body.scrollHeight) break;
+                  }
+                  return {
+                    stable: height === body.scrollHeight,
+                    distance:
+                      panel.getBoundingClientRect().bottom - body.getBoundingClientRect().bottom,
+                  };
                 });
-                if (!reachable) info.problems.push("pane end unreachable");
+                if (!reach.stable || reach.distance > 1) {
+                  info.problems.push(
+                    `pane end unreachable (distance ${reach.distance}, stable ${reach.stable})`,
+                  );
+                }
               }
             }
           }

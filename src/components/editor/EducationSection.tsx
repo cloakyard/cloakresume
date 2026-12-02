@@ -2,6 +2,7 @@
 
 import { GraduationCap } from "lucide-react";
 import { TextField } from "../fields.tsx";
+import { CopyEntry } from "./CopyEntry.tsx";
 import { DragList, DragItem } from "../DragList.tsx";
 import { MonthYearField } from "../MonthYearField.tsx";
 import {
@@ -67,6 +68,7 @@ export function EducationSection({ resume, onChange }: SectionProps) {
                   deleteButton={deleteBtn}
                 />
                 <div className="cr-stack">
+                  <CopyEntry entry={ed} index={i} />
                   <TextField
                     label="Degree"
                     value={ed.degree}

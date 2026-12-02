@@ -8,6 +8,8 @@
  * validates the minimum fields, and hands it to the caller.
  */
 
+import { normalizePageFit } from "./pageFit.ts";
+import { normalizeReviewSettings } from "./requirements.ts";
 import { blankResume } from "../data/blankResume.ts";
 import type { ContactLink, ResumeData, TemplateId } from "../types.ts";
 import { resolvePaperSize, type PaperSize } from "./paperSize.ts";
@@ -65,6 +67,7 @@ export interface ResumeSaveFile {
   primary: string;
   paperSize: PaperSize;
   jobDescription: string;
+  applicationLabel?: string;
 }
 
 /** Normalize file/storage data at the boundary so every editor and template gets a safe shape. */
@@ -82,7 +85,11 @@ export function normalizeResumeData(data: unknown): ResumeData {
     "medium",
     "other",
   ]);
+  const review = normalizeReviewSettings(src.review);
+  const pageFit = normalizePageFit(src.pageFit);
   return {
+    ...(review && { review }),
+    ...(pageFit && { pageFit }),
     profile: {
       name: text(profile.name, blankResume.profile.name),
       title: text(profile.title, blankResume.profile.title),
@@ -180,7 +187,7 @@ export function normalizeResumeData(data: unknown): ResumeData {
 function safeFilename(input: string): string {
   const cleaned = input
     .trim()
-    .replace(/[^\w\s.-]/g, "")
+    .replace(/[^\p{L}\p{M}\p{N}\s._-]/gu, "")
     .replace(/\s+/g, "-")
     .toLowerCase();
   return cleaned || "resume";
@@ -191,10 +198,15 @@ function safeFilename(input: string): string {
  * Extension is passed without a leading dot and may contain dots itself
  * (e.g. `cloakresume.json`).
  */
-export function buildDownloadFilename(displayName: string, extension: string): string {
+export function buildDownloadFilename(
+  displayName: string,
+  extension: string,
+  applicationLabel = "",
+): string {
   const name = safeFilename(displayName || "resume");
   const date = new Date().toISOString().slice(0, 10);
-  return `${name}-${date}.${extension}`;
+  const role = applicationLabel.trim() ? `-${safeFilename(applicationLabel)}` : "";
+  return `${name}${role}-${date}.${extension}`;
 }
 
 /** Trigger a download of the resume state as a JSON file. */
@@ -208,7 +220,11 @@ export function downloadResumeFile(payload: Omit<ResumeSaveFile, "kind" | "saved
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = buildDownloadFilename(payload.resume.profile.name, "cloakresume.json");
+  a.download = buildDownloadFilename(
+    payload.resume.profile.name,
+    "cloakresume.json",
+    payload.applicationLabel,
+  );
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -245,5 +261,6 @@ export async function readResumeFile(file: File): Promise<ResumeSaveFile> {
     primary: normalizePrimaryColor(obj.primary),
     paperSize: resolvePaperSize(obj.paperSize),
     jobDescription: typeof obj.jobDescription === "string" ? obj.jobDescription : "",
+    applicationLabel: typeof obj.applicationLabel === "string" ? obj.applicationLabel : undefined,
   };
 }

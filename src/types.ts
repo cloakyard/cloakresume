@@ -90,7 +90,42 @@ interface CustomSection {
   bullets: string[];
 }
 
+export interface EvidencePassage {
+  source: string;
+  text: string;
+  label: string;
+}
+
+export interface RequirementDecision {
+  requirement: string;
+  /** A missing passage records a gap the author explicitly acknowledged. */
+  passage?: Pick<EvidencePassage, "source" | "text">;
+}
+
+export interface ReviewSettings {
+  language?: string;
+  /** Decisions apply only to this exact posting. */
+  jobDescription?: string;
+  decisions?: RequirementDecision[];
+}
+
+export interface RequirementResult {
+  requirement: string;
+  label: string;
+  status: "matched" | "linked" | "absent" | "gap" | "changed";
+  count: number;
+  evidence?: EvidencePassage;
+}
+
+export interface PageFitSettings {
+  limit: 1 | 2;
+  excluded: string[];
+  pinned: string[];
+}
+
 export interface ResumeData {
+  pageFit?: PageFitSettings;
+  review?: ReviewSettings;
   /** Top-of-resume identity block. */
   profile: {
     name: string;
@@ -188,6 +223,8 @@ export interface AtsReport {
   writingReady: boolean;
   issues: AtsIssue[];
   wins: string[];
+  requirements: RequirementResult[];
+  evidence: EvidencePassage[];
   keywords: { matched: string[]; missing: string[] };
   /** Per-word / per-phrase grammar findings. Present once the scan has run. */
   grammar?: GrammarReport;

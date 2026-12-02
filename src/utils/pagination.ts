@@ -63,7 +63,26 @@ function textOffsetAt(text: Text, bottom: number): number {
 export function renderedTextLines(text: Text): { text: string; rect: DOMRect }[] {
   const range = document.createRange();
   range.selectNodeContents(text);
-  const rects = Array.from(range.getClientRects());
+  const rects: DOMRect[] = [];
+  // Bidi text can produce separate rectangles for visual runs on one line.
+  // The logical string for that line spans the union of those rectangles.
+  for (const rect of range.getClientRects()) {
+    const previous = rects.at(-1);
+    if (
+      previous &&
+      Math.abs(rect.top + rect.bottom - (previous.top + previous.bottom)) <
+        Math.min(rect.height, previous.height) * 0.6
+    ) {
+      const left = Math.min(previous.left, rect.left);
+      const top = Math.min(previous.top, rect.top);
+      rects[rects.length - 1] = new DOMRect(
+        left,
+        top,
+        Math.max(previous.right, rect.right) - left,
+        Math.max(previous.bottom, rect.bottom) - top,
+      );
+    } else rects.push(rect);
+  }
   let offset = 0;
   return rects.flatMap((rect) => {
     const end = textOffsetAt(text, rect.bottom + 0.01);

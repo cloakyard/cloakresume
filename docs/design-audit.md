@@ -39,7 +39,7 @@ Air bundle owns application design. See `air/code-cleanup.md` for remaining work
 
 ## Result
 
-All 77 TSX files in `src/` were examined. No application route, common component,
+All 86 TSX files in `src/` were examined. No application route, common component,
 editor section, review pane, résumé output, or TSX support module was omitted.
 
 The September product chrome followed the CloakPDF-family language with CloakResume
@@ -178,6 +178,15 @@ Status key:
 
 | 76 | `src/components/AtsReviewDialog.tsx` | Support | Air follow-up: persistent accessible shell through lazy loading, inert background, responsive focus return and swipe dismissal. |
 | 77 | `src/components/PrivacyPolicy.tsx` | Aligned | Air public reading page with real home link, contents and unchanged policy body shared with the editor dialog. |
+| 78 | `src/components/DraftLibrary.tsx` | Aligned | Local draft list, copying for a job, storage errors, and confirmed removal. |
+| 79 | `src/components/PdfExportReport.tsx` | Aligned | Final file size, extracted text, identity checks, and smaller PDF download. |
+| 80 | `src/components/ReviewLanguageField.tsx` | Aligned | Labeled document language selection. |
+| 81 | `src/components/editor/CopyEntry.tsx` | Aligned | Role and education copy actions, keyboard feedback, and selectable fallback text. |
+| 82 | `src/components/AnonymousExportDialog.tsx` | Aligned | Anonymous preview, redaction settings, checked download, failure and retry. |
+| 83 | `src/components/CopyTextButton.tsx` | Aligned | Reusable clipboard action, focus feedback and selectable fallback. |
+| 84 | `src/components/FactCorrections.tsx` | Aligned | Review a changed base fact and explicitly select matching local application copies. |
+| 85 | `src/components/PageFitDialog.tsx` | Aligned | Measure template pagination, pin and hide bullets, and review job evidence. |
+| 86 | `src/components/ScreeningAnswerBank.tsx` | Aligned | Application-specific answers, counting, editing, reuse, copy and removal. |
 
 ## Non-TSX surfaces
 

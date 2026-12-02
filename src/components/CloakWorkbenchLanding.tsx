@@ -22,6 +22,8 @@ interface Props {
   onLoadFile: (file: File) => void;
   onDismiss?: () => void;
   onResumeEditing?: () => void;
+  onDrafts?: () => void;
+  applicationLabel?: string;
   lastSavedAt?: string;
   loading?: boolean;
 }
@@ -47,6 +49,8 @@ export function CloakWorkbenchLanding({
   onLoadFile,
   onDismiss,
   onResumeEditing,
+  onDrafts,
+  applicationLabel,
   lastSavedAt,
   loading = false,
 }: Props) {
@@ -195,7 +199,19 @@ export function CloakWorkbenchLanding({
                   >
                     Resume editing <ArrowRight aria-hidden="true" />
                   </button>
-                  <span>{savedLabel}</span>
+                  <span>
+                    {applicationLabel ? `${applicationLabel} · ${savedLabel}` : savedLabel}
+                  </span>
+                  {onDrafts && (
+                    <button
+                      type="button"
+                      className="air-button air-button--quiet"
+                      disabled={loading}
+                      onClick={(event) => activate(event, onDrafts)}
+                    >
+                      Local drafts
+                    </button>
+                  )}
                 </div>
               )}
               {!onResumeEditing && (
@@ -268,6 +284,16 @@ export function CloakWorkbenchLanding({
                   >
                     {loading ? "Opening file…" : "Load saved file"}
                   </button>
+                  {!onResumeEditing && onDrafts && (
+                    <button
+                      type="button"
+                      className="air-button air-button--quiet"
+                      disabled={loading}
+                      onClick={(event) => activate(event, onDrafts)}
+                    >
+                      Local drafts
+                    </button>
+                  )}
                   <span className="air-reveal-veil" aria-hidden="true" />
                 </div>
               </div>

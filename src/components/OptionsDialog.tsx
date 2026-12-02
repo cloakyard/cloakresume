@@ -1,7 +1,7 @@
 import { useAirPresence } from "../../docs/air/presence.tsx";
 /** Air sheet for the compact toolbar's frequent commands. */
 import { X } from "lucide-react";
-import { useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useModalDialog } from "../utils/useModalDialog.ts";
 import { useSwipeToDismiss } from "../utils/useSwipeToDismiss.ts";
@@ -9,14 +9,22 @@ import { useSwipeToDismiss } from "../utils/useSwipeToDismiss.ts";
 export function OptionsDialog({
   open,
   instant = false,
+  title = "Actions",
+  wide = false,
+  closeLabel = "Close actions",
   id,
   onClose,
+  onAfterClose,
   children,
 }: {
   open: boolean;
   instant?: boolean;
+  title?: string;
+  wide?: boolean;
+  closeLabel?: string;
   id: string;
   onClose: () => void;
+  onAfterClose?: () => void;
   children: ReactNode;
 }) {
   const titleId = useId();
@@ -33,6 +41,9 @@ export function OptionsDialog({
       ),
   });
   const swipe = useSwipeToDismiss(dialogRef, onClose);
+  useEffect(() => {
+    if (!open && !presence.mounted) onAfterClose?.();
+  }, [open, presence.mounted, onAfterClose]);
   if (!presence.mounted) return null;
   return createPortal(
     <div
@@ -55,6 +66,7 @@ export function OptionsDialog({
         ref={dialogRef}
         id={id}
         className="air-modal resume-options"
+        data-wide={wide || undefined}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -69,13 +81,13 @@ export function OptionsDialog({
           <span />
         </div>
         <div className="resume-dialog-heading">
-          <h2 id={titleId}>Actions</h2>
+          <h2 id={titleId}>{title}</h2>
           <button
             ref={closeRef}
             type="button"
             className="air-icon-button air-button--quiet air-dismiss"
             onClick={onClose}
-            aria-label="Close actions"
+            aria-label={closeLabel}
           >
             <X size={18} strokeWidth={1.6} aria-hidden="true" />
           </button>

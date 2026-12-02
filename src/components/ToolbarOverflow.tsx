@@ -10,6 +10,10 @@ import {
   Download,
   FileText,
   FilePlus2,
+  Folders,
+  NotebookPen,
+  ScanLine,
+  UserRoundMinus,
   LayoutTemplate,
   MoreVertical,
   Palette,
@@ -32,10 +36,14 @@ interface ToolbarOverflowProps {
   paperSize: PaperSize;
   onPaperSizeChange: (size: PaperSize) => void;
   onExportPdf: () => void;
+  onAnonymousExport: () => void;
+  onPageFit: () => void;
+  onAnswers: () => void;
   exporting?: boolean;
   exportStatus: string;
   loadingFile: boolean;
   onNewResume: () => void;
+  onDrafts: () => void;
   onSaveFile: () => void;
   onLoadFile: (file: File) => void;
 }
@@ -47,15 +55,20 @@ export function ToolbarOverflow({
   paperSize,
   onPaperSizeChange,
   onExportPdf,
+  onAnonymousExport,
+  onPageFit,
+  onAnswers,
   exporting = false,
   exportStatus,
   loadingFile,
   onNewResume,
+  onDrafts,
   onSaveFile,
   onLoadFile,
 }: ToolbarOverflowProps) {
   const isMobile = useMediaQuery(BP.mobile);
   const [open, setOpen] = useState(false);
+  const [desktopTools, setDesktopTools] = useState(false);
   const [handoff, setHandoff] = useState(false);
   const [colorOpen, setColorOpen] = useState(false);
   const colorId = useId();
@@ -96,6 +109,7 @@ export function ToolbarOverflow({
           type="button"
           onClick={(event) => {
             event.currentTarget.focus();
+            setDesktopTools(false);
             setHandoff(false);
             setOpen(true);
           }}
@@ -106,6 +120,26 @@ export function ToolbarOverflow({
           aria-haspopup="dialog"
         >
           <MoreVertical aria-hidden="true" size={18} strokeWidth={1.6} />
+        </button>
+      )}
+
+      {!isMobile && (
+        <button
+          type="button"
+          className="air-icon-button air-button--quiet resume-toolbar-action"
+          aria-label="Application tools"
+          title="Application tools"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-controls={open ? optionsId : undefined}
+          onClick={(event) => {
+            event.currentTarget.focus();
+            setHandoff(false);
+            setDesktopTools(true);
+            setOpen(true);
+          }}
+        >
+          <MoreVertical size={18} strokeWidth={1.6} aria-hidden="true" />
         </button>
       )}
 
@@ -125,71 +159,108 @@ export function ToolbarOverflow({
         }}
       />
 
-      <OptionsDialog open={open} instant={handoff} id={optionsId} onClose={() => setOpen(false)}>
+      <OptionsDialog
+        open={open}
+        instant={handoff}
+        id={optionsId}
+        title={desktopTools ? "Application tools" : "Actions"}
+        onClose={() => setOpen(false)}
+      >
         <div className="resume-options-actions air-editor-menu">
+          {!desktopTools && (
+            <>
+              <OverflowItem
+                icon={<Download />}
+                label="Export PDF"
+                busyLabel="Exporting PDF…"
+                busy={exporting}
+                onClick={onExportPdf}
+                primary
+              />
+              <p className="resume-options-status" role="status">
+                {exportStatus || "Download a PDF. Your draft stays here."}
+              </p>
+              <OverflowItem
+                icon={<ScanSearch />}
+                label="Scan résumé"
+                onClick={() =>
+                  closeThenOpen(() => {
+                    window.dispatchEvent(new Event("cr:scan-ats"));
+                  })
+                }
+              />
+              <hr />
+              <OverflowItem icon={<LayoutTemplate />} label="Template" onClick={openTemplate} />
+              <OverflowItem
+                icon={<Palette />}
+                label="Primary colour"
+                trailing={
+                  <span className="resume-options-swatch" style={{ background: primary }} />
+                }
+                onClick={() =>
+                  closeThenOpen(() => {
+                    if (isMobile) setColorOpen(true);
+                    else
+                      document
+                        .querySelector<HTMLButtonElement>('button[aria-label="Primary colour"]')
+                        ?.click();
+                  })
+                }
+              />
+              {isMobile && <div ref={zoomHostRef} />}
+              <div className="resume-options-paper">
+                <span>
+                  <FileText aria-hidden="true" />
+                  Paper size
+                </span>
+                <PaperSizeToggle value={paperSize} onChange={onPaperSizeChange} />
+              </div>
+              <hr />
+            </>
+          )}
           <OverflowItem
-            icon={<Download />}
-            label="Export PDF"
-            busyLabel="Exporting PDF…"
-            busy={exporting}
-            onClick={onExportPdf}
-            primary
-          />
-          <p className="resume-options-status" role="status">
-            {exportStatus || "Download a PDF. Your draft stays here."}
-          </p>
-          <OverflowItem
-            icon={<ScanSearch />}
-            label="Scan résumé"
-            onClick={() =>
-              closeThenOpen(() => {
-                window.dispatchEvent(new Event("cr:scan-ats"));
-              })
-            }
-          />
-          <hr />
-          <OverflowItem icon={<LayoutTemplate />} label="Template" onClick={openTemplate} />
-          <OverflowItem
-            icon={<Palette />}
-            label="Primary colour"
-            trailing={<span className="resume-options-swatch" style={{ background: primary }} />}
-            onClick={() =>
-              closeThenOpen(() => {
-                if (isMobile) setColorOpen(true);
-                else
-                  document
-                    .querySelector<HTMLButtonElement>('button[aria-label="Primary colour"]')
-                    ?.click();
-              })
-            }
-          />
-          {isMobile && <div ref={zoomHostRef} />}
-          <div className="resume-options-paper">
-            <span>
-              <FileText aria-hidden="true" />
-              Paper size
-            </span>
-            <PaperSizeToggle value={paperSize} onChange={onPaperSizeChange} />
-          </div>
-          <hr />
-          <OverflowItem
-            icon={<FilePlus2 />}
-            label="New résumé"
-            onClick={() => closeThenOpen(onNewResume)}
+            icon={<ScanLine />}
+            label="Fit to a page limit"
+            onClick={() => closeThenOpen(onPageFit)}
           />
           <OverflowItem
-            icon={<Save />}
-            label="Save to file"
-            onClick={() => closeThenOpen(onSaveFile)}
+            icon={<UserRoundMinus />}
+            label="Anonymous export"
+            onClick={() => closeThenOpen(onAnonymousExport)}
           />
           <OverflowItem
-            icon={<Upload />}
-            label="Load from file"
-            busyLabel="Opening file…"
-            busy={loadingFile}
-            onClick={() => fileRef.current?.click()}
+            icon={<NotebookPen />}
+            label="Screening answers"
+            onClick={() => closeThenOpen(onAnswers)}
           />
-          <p className="resume-options-status">Open or save a CloakResume JSON file.</p>
+          {!desktopTools && (
+            <>
+              <hr />
+              <OverflowItem
+                icon={<Folders />}
+                label="Local drafts"
+                onClick={() => closeThenOpen(onDrafts)}
+              />
+              <OverflowItem
+                icon={<FilePlus2 />}
+                label="New résumé"
+                onClick={() => closeThenOpen(onNewResume)}
+              />
+              <OverflowItem
+                icon={<Save />}
+                label="Save to file"
+                onClick={() => closeThenOpen(onSaveFile)}
+              />
+              <OverflowItem
+                icon={<Upload />}
+                label="Load from file"
+                busyLabel="Opening file…"
+                busy={loadingFile}
+                onClick={() => fileRef.current?.click()}
+              />
+              <p className="resume-options-status">Open or save a CloakResume JSON file.</p>
+            </>
+          )}
         </div>
       </OptionsDialog>
 

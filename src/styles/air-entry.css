@@ -339,3 +339,8 @@ body:has(.resume-site) {
     display: none;
   }
 }
+
+.resume-continue > span {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
