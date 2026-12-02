@@ -30,12 +30,13 @@ export const privacySections: PrivacySection[] = [
         <p>
           This browser stores your base résumé and any application copies you create. Each draft
           includes its job description, review language, linked evidence, template, colour and paper
-          size. The editor remembers which draft you opened.
+          size. Screening questions and answers are stored separately in this browser. Your résumé
+          files do not include the answer bank. The editor remembers which draft you opened.
         </p>
         <p>
-          Clearing this site’s data in your browser removes all local drafts. Save a JSON file first
-          to keep a copy. When you choose to copy a role or education entry, its text goes to your
-          device’s clipboard.
+          Clearing this site’s data in your browser removes local drafts and screening answers. Save
+          a JSON file first to keep a copy. When you choose to copy a role, education entry, or
+          screening answer, its text goes to your device’s clipboard.
         </p>
       </>
     ),

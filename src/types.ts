@@ -117,7 +117,14 @@ export interface RequirementResult {
   evidence?: EvidencePassage;
 }
 
+export interface PageFitSettings {
+  limit: 1 | 2;
+  excluded: string[];
+  pinned: string[];
+}
+
 export interface ResumeData {
+  pageFit?: PageFitSettings;
   review?: ReviewSettings;
   /** Top-of-resume identity block. */
   profile: {

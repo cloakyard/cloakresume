@@ -3,6 +3,15 @@ import { blankResume } from "../data/blankResume.ts";
 import { TEMPLATES } from "../templates/index.ts";
 import type { ResumeData, TemplateId } from "../types.ts";
 import { normalizePrimaryColor } from "./colors.ts";
+import {
+  availableCorrections,
+  correctFact,
+  readPreviousFacts,
+  recordChangedFacts,
+  resumeFacts,
+  type FactCorrection,
+  type PreviousFact,
+} from "./facts.ts";
 import { normalizeResumeData } from "./fileIO.ts";
 import { resolvePaperSize, type PaperSize } from "./paperSize.ts";
 
@@ -28,6 +37,7 @@ export interface LocalDraft {
   key: string;
   content: DraftContent;
   savedAt?: string;
+  previousFacts?: PreviousFact[];
 }
 
 export function resolveTemplateId(candidate: unknown): TemplateId {
@@ -47,6 +57,7 @@ export function readDraft(key: string, raw = localStorage.getItem(key)): LocalDr
   if (!record?.resume || typeof record.resume !== "object" || Array.isArray(record.resume)) return;
   return {
     key,
+    previousFacts: key === BASE_DRAFT ? readPreviousFacts(record.previousFacts) : undefined,
     savedAt: typeof record.savedAt === "string" ? record.savedAt : undefined,
     content: {
       resume: normalizeResumeData(record.resume),
@@ -131,10 +142,25 @@ export function listDrafts() {
   );
 }
 
-export function writeDraft(key: string, content: DraftContent): LocalDraft {
+export function writeDraft(key: string, content: DraftContent, previous?: LocalDraft): LocalDraft {
+  const previousFacts =
+    key === BASE_DRAFT && previous
+      ? recordChangedFacts(
+          previous.previousFacts ?? [],
+          previous.content.resume,
+          content.resume,
+          () =>
+            listDrafts()
+              .filter((draft) => draft.key !== BASE_DRAFT)
+              .map((draft) => draft.content.resume),
+        )
+      : [];
   const savedAt = new Date().toISOString();
-  localStorage.setItem(key, JSON.stringify({ ...content, savedAt }));
-  return { key, content, savedAt };
+  localStorage.setItem(
+    key,
+    JSON.stringify({ ...content, savedAt, ...(previousFacts.length && { previousFacts }) }),
+  );
+  return { key, content, savedAt, previousFacts };
 }
 
 export function createApplication(content: DraftContent, name: string) {
@@ -166,6 +192,21 @@ export function mergeDraft(base: DraftContent, local: DraftContent, remote: Draf
   function merge(before: unknown, current: unknown, other: unknown, field: string): unknown {
     if (same(before, current)) return other;
     if (same(before, other) || same(current, other)) return current;
+    // An open copy can edit the text of a role while its end date is being
+    // corrected. Merge aligned identified rows without merging moves or deletions.
+    if (
+      Array.isArray(before) &&
+      Array.isArray(current) &&
+      Array.isArray(other) &&
+      before.length === current.length &&
+      before.length === other.length &&
+      before.every(
+        (row, i) =>
+          typeof row?.id === "string" && row.id === current[i]?.id && row.id === other[i]?.id,
+      )
+    ) {
+      return current.map((row, i) => merge(before[i], row, other[i], field));
+    }
     if (object(before) && object(current) && object(other)) {
       const result: Record<string, unknown> = {};
       for (const key of new Set([
@@ -186,7 +227,7 @@ export function mergeDraft(base: DraftContent, local: DraftContent, remote: Draf
   return { content, conflict };
 }
 
-function uniqueDraftId() {
+export function uniqueDraftId() {
   if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
     byte.toString(16).padStart(2, "0"),
@@ -244,4 +285,74 @@ export async function withDraftWrite(key: string, apply: () => void, signal?: Ab
 export async function deleteApplication(key: string) {
   if (key === BASE_DRAFT || !isDraftKey(key)) throw new Error("Choose an application copy.");
   await withDraftWrite(key, () => localStorage.removeItem(key));
+}
+
+export function reviewFactCorrections(drafts: LocalDraft[]) {
+  const base = drafts.find((draft) => draft.key === BASE_DRAFT);
+  if (!base?.previousFacts?.length) return [];
+  return availableCorrections(
+    base.content.resume,
+    base.previousFacts,
+    drafts
+      .filter((draft) => draft.key !== BASE_DRAFT)
+      .map((draft) => ({
+        key: draft.key,
+        label: draft.content.applicationLabel || "Application copy",
+        resume: draft.content.resume,
+      })),
+  );
+}
+
+export type CorrectionResult = "updated" | "changed" | "unavailable" | "failed";
+
+/** Both records are re-read while locked; applying never writes a reviewed snapshot back. */
+export async function applyDraftCorrection(
+  reviewed: FactCorrection,
+  key: string,
+  signal: AbortSignal,
+): Promise<CorrectionResult> {
+  if (!key.startsWith(APPLICATION_PREFIX) || !reviewed.copies.some((copy) => copy.key === key))
+    return "unavailable";
+  const { previous, current } = reviewed;
+  let result: CorrectionResult = "changed";
+  const apply = () => {
+    if (signal.aborted) return;
+    const base = readDraft(BASE_DRAFT);
+    const copy = readDraft(key);
+    if (!copy || !base) {
+      result = "unavailable";
+      return;
+    }
+    const fresh = resumeFacts(base.content.resume).get(current.key);
+    if (!fresh || fresh.value !== current.value || fresh.context !== current.context) return;
+    if (
+      !base.previousFacts?.some(
+        (item) =>
+          item.key === previous.key &&
+          item.value === previous.value &&
+          item.context === previous.context,
+      )
+    )
+      return;
+    const resume = correctFact(copy.content.resume, previous, fresh);
+    if (!resume) return;
+    writeDraft(key, { ...copy.content, resume });
+    result = "updated";
+  };
+  try {
+    if (navigator.locks) {
+      // All multi-draft operations acquire the base first. The signal gives an
+      // open editor a chance to save in-flight changes before yielding its lease.
+      signalWriter(BASE_DRAFT);
+      await navigator.locks.request(BASE_DRAFT, { signal }, async () => {
+        await withDraftWrite(key, apply, signal);
+      });
+    } else {
+      // A readwrite IndexedDB transaction already excludes all other draft writes.
+      await withDraftWrite(key, apply, signal);
+    }
+  } catch {
+    result = "failed";
+  }
+  return result;
 }

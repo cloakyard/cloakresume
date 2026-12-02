@@ -1,5 +1,9 @@
 # Air validation record
 
+## 2026-12-02 — Page limits, anonymous exports and application forms
+
+The application tools record covers fitted page geometry, applicant-selected redaction, private screening answers and cross-draft fact corrections. [Application tools audit](application-tools-2026-12-02.md)
+
 ## 2026-12-02 — Application drafts, review and submission
 
 Named application copies, evidence-backed job review, per-entry copying and PDF inspection were exercised across all 17 résumé templates. The verification record includes real PDF downloads, cross-browser viewport measurements and screenshots. [Application workflow verification](application-workflows-2026-12-02.md)

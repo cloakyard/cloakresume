@@ -16,6 +16,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { GrammarIssue, GrammarIssueKind, GrammarReport, ResumeData } from "../types.ts";
 
+import { excludedFitSegments } from "./pageFit.ts";
 import { hasWritingReview } from "./requirements.ts";
 import { plainText } from "./richText.tsx";
 
@@ -27,6 +28,7 @@ import { plainText } from "./richText.tsx";
 type GrammarSource = Pick<ResumeData, "experience" | "projects" | "awards" | "custom"> & {
   summary: string;
   language: string;
+  hidden: Set<string>;
 };
 
 function buildGrammarSegments(resume: GrammarSource) {
@@ -91,7 +93,7 @@ function buildGrammarSegments(resume: GrammarSource) {
         });
     });
   });
-  return out;
+  return resume.hidden.size ? out.filter((segment) => !resume.hidden.has(segment.id)) : out;
 }
 
 /**
@@ -272,9 +274,18 @@ export function useGrammarScan(document: ResumeData): UseGrammarScan {
     custom,
   } = document;
   const language = document.review?.language ?? "en-US";
+  const fit = document.pageFit;
   const resume = useMemo(
-    () => ({ summary, experience, projects, awards, custom, language }),
-    [summary, experience, projects, awards, custom, language],
+    () => ({
+      summary,
+      experience,
+      projects,
+      awards,
+      custom,
+      language,
+      hidden: excludedFitSegments({ experience, projects, custom }, fit),
+    }),
+    [summary, experience, projects, awards, custom, language, fit],
   );
   const [result, setResult] = useState<{
     resume: GrammarSource;

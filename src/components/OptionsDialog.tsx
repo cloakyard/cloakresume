@@ -10,6 +10,7 @@ export function OptionsDialog({
   open,
   instant = false,
   title = "Actions",
+  wide = false,
   closeLabel = "Close actions",
   id,
   onClose,
@@ -19,6 +20,7 @@ export function OptionsDialog({
   open: boolean;
   instant?: boolean;
   title?: string;
+  wide?: boolean;
   closeLabel?: string;
   id: string;
   onClose: () => void;
@@ -64,6 +66,7 @@ export function OptionsDialog({
         ref={dialogRef}
         id={id}
         className="air-modal resume-options"
+        data-wide={wide || undefined}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

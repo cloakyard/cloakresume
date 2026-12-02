@@ -1,0 +1,54 @@
+{
+  "release": "http://127.0.0.1:4358",
+  "test": "Fresh installed PWA in an isolated Chrome profile",
+  "passed": true,
+  "browser": "Chrome/158.0.8127.91",
+  "serviceWorker": {
+    "script": "http://127.0.0.1:4358/sw.js",
+    "caches": ["workbox-precache-v2-http://127.0.0.1:4358/"],
+    "state": "activated"
+  },
+  "install": {
+    "osState": {
+      "badgeCount": 0,
+      "fileHandlers": []
+    },
+    "standalone": true
+  },
+  "screeningAnswers": {
+    "question": "What did you deliver?",
+    "answer": "I published accessible service guides.",
+    "limit": "12",
+    "unit": "words",
+    "reopenedInUI": true
+  },
+  "pageFit": {
+    "limit": 1,
+    "excluded": ["[\"experience\",\"role\",\"1d-1ea1v7w-1t3hlzq\",0,1]"],
+    "pinned": ["[\"experience\",\"role\",\"11-1c2l53v-1lp37hd\",0,1]"],
+    "editableAfterReload": [
+      "Developed the first draft of the long-form guide.",
+      "Maintained accessible service guides."
+    ],
+    "renderedAfterReload": ["Maintained accessible service guides."],
+    "verifiedExcludedFromRenderedPages": "Developed the first draft of the long-form guide."
+  },
+  "factCorrections": {
+    "reviewed": ["555-0111", "555-0119"],
+    "phoneAfterReload": {
+      "base": "555-0119",
+      "chosen": "555-0119",
+      "kept": "555-0111"
+    },
+    "chosenSummaryAfterReload": "Tailored for Selected role",
+    "uncheckedSummaryAfterReload": "Tailored for Untouched role"
+  },
+  "offline": {
+    "firstUseBeforeAnyFeatureOpened": true,
+    "networkDisabledThroughout": true,
+    "navigatorOnlineAfterReload": false,
+    "requestsForwardedDuringOffline": 0,
+    "allOfflineNavigationsServedByWorker": true,
+    "errors": []
+  }
+}

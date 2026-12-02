@@ -1,9 +1,11 @@
 /** UI-only identities keep duplicate string bullets attached to their editor state. */
-import { useRef, useState } from "react";
+import { createContext, useContext, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { DragItem, DragList } from "../DragList.tsx";
 import { FormatToolbar } from "../FormatScope.tsx";
 import { RichTextArea } from "../RichTextArea.tsx";
+
+export const HiddenFitFields = createContext<ReadonlySet<string>>(new Set());
 
 export function BulletList({
   values,
@@ -22,6 +24,7 @@ export function BulletList({
   label?: string;
   emptyText?: string;
 }) {
+  const hiddenFields = useContext(HiddenFitFields);
   const nextId = useRef(values.length);
   const [keys, setKeys] = useState(() => values.map((_, i) => i));
   const root = useRef<HTMLDivElement>(null);
@@ -78,7 +81,10 @@ export function BulletList({
               {(handle, remove, move) => (
                 <div className="resume-bullet-entry">
                   <div className="resume-entry-heading">
-                    <span className="air-label">Bullet {i + 1}</span>
+                    <span className="air-label">
+                      Bullet {i + 1}
+                      {hiddenFields.has(`${fieldPrefix}.${i}`) && " · Hidden from output"}
+                    </span>
                     <div className="resume-entry-actions">
                       {handle}
                       {move}
@@ -89,6 +95,11 @@ export function BulletList({
                     ariaLabel={`${ariaLabel} ${i + 1}`}
                     fieldId={`${fieldPrefix}.${i}`}
                     value={row.text}
+                    hint={
+                      hiddenFields.has(`${fieldPrefix}.${i}`)
+                        ? "Editing this hidden bullet includes the new wording in your output."
+                        : undefined
+                    }
                     rows={3}
                     onChange={(text) =>
                       onChange(values.map((value, j) => (j === i ? text : value)))

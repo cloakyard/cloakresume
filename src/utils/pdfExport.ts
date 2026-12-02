@@ -22,6 +22,7 @@ import { renderedTextLines } from "./pagination.ts";
 import html2canvas from "html2canvas-pro";
 import { PDFDocument, PDFHexString, type PDFPage } from "pdf-lib";
 import { addPdfTextLayer, type PdfTextLine } from "./pdfTextLayer.ts";
+import { checkAnonymousArtwork, type AnonymousPolicy } from "./anonymousResume.ts";
 import type { PdfIdentity, PdfExportResult } from "./pdfInspection.ts";
 import { DEFAULT_PAPER_SIZE, PAPER_SIZES, type PaperSize } from "./paperSize.ts";
 import { profileTitleOverflows } from "./profileTitle.ts";
@@ -256,6 +257,7 @@ export async function exportResumeToPdf(
   identity: PdfIdentity,
   paperSize: PaperSize = DEFAULT_PAPER_SIZE,
   stillCurrent: () => boolean = () => true,
+  anonymous?: AnonymousPolicy,
 ) {
   await document.fonts.ready;
   await Promise.all(
@@ -325,8 +327,8 @@ export async function exportResumeToPdf(
 
     assertExportFits(clone, paperSize);
 
-    const pdf = await PDFDocument.create();
-    pdf.setProducer("CloakResume");
+    const pdf = await PDFDocument.create({ updateMetadata: !anonymous });
+    if (!anonymous) pdf.setProducer("CloakResume");
     const width = widthMm * PT_PER_MM;
     const height = heightMm * PT_PER_MM;
     const compactPages: { artwork: string; lines: PdfTextLine[]; links: PdfLink[] }[] = [];
@@ -340,6 +342,7 @@ export async function exportResumeToPdf(
       pageEl.style.borderRadius = "0";
       pageEl.style.filter = "none";
 
+      if (anonymous) checkAnonymousArtwork(pageEl, anonymous);
       const canvas = await html2canvas(pageEl, {
         scale: RENDER_SCALE,
         backgroundColor: "#ffffff",
@@ -382,8 +385,12 @@ export async function exportResumeToPdf(
       const blob = new Blob([new Uint8Array(bytes)], { type: "application/pdf" });
       try {
         const { inspectExportedPdf } = await import("./pdfInspection.ts");
-        return { blob, ...(await inspectExportedPdf(bytes, identity)) };
-      } catch {
+        return { blob, ...(await inspectExportedPdf(bytes, identity, anonymous)) };
+      } catch (error) {
+        if (anonymous)
+          throw new Error("The anonymous PDF could not be verified. No file was downloaded.", {
+            cause: error,
+          });
         // A blocked worker or a damaged offline cache must not lose a valid PDF.
         return {
           blob,
@@ -403,8 +410,8 @@ export async function exportResumeToPdf(
         throw new Error(
           "The browser could not allocate a smaller preview. Your original PDF is available.",
         );
-      const compactPdf = await PDFDocument.create();
-      compactPdf.setProducer("CloakResume");
+      const compactPdf = await PDFDocument.create({ updateMetadata: !anonymous });
+      if (!anonymous) compactPdf.setProducer("CloakResume");
       for (const snapshot of compactPages) {
         const page = compactPdf.addPage([width, height]);
         const image = await (snapshot.artwork.startsWith("data:image/png")

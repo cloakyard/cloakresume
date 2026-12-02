@@ -147,6 +147,215 @@ describe.skipIf(!existsSync(chromePath))(
       });
     }
 
+    async function openAnswers(width: number) {
+      await page.click(
+        width < 1024 ? '[aria-label="More actions"]' : '[aria-label="Application tools"]',
+      );
+      await page.click('[aria-label="Screening answers"]');
+      await page.waitForSelector('textarea[name="screening-question"]', { visible: true });
+    }
+
+    it.each([390, 1440])(
+      "saves, reuses and copies application-specific screening answers at %spx",
+      async (width) => {
+        await openDraft(undefined, {}, width, width < 1024);
+        await openAnswers(width);
+        await page.locator('[name="screening-question"]').fill("How did you resolve a conflict?");
+        await page.locator('[name="your-answer"]').fill("We listened first.");
+        await page.locator('[name="answer-limit"]').fill("2");
+        expect(await page.$eval("[data-answer-count]", (el) => el.textContent)).toContain(
+          "1 over the limit",
+        );
+        await clickText("Save answer", ".resume-options");
+        await page.waitForFunction(() =>
+          document
+            .querySelector(".resume-options form")
+            ?.textContent?.includes("Answer saved for Base résumé."),
+        );
+        await page.select('[name="answer-unit"]', "characters");
+        await page.locator('[name="your-answer"]').fill("é👩‍🔬");
+        expect(await page.$eval("[data-answer-count]", (el) => el.textContent)).toContain(
+          "2 of 2 characters",
+        );
+        await page.keyboard.press("Escape");
+        await page.waitForFunction(() =>
+          document.querySelector(".resume-overlay")?.textContent?.includes("Discard answer edits?"),
+        );
+        await clickText("Keep editing", ".resume-overlay");
+        await clickText("Save changes", ".resume-options");
+        await page.waitForFunction(() =>
+          document.querySelector(".resume-options form")?.textContent?.includes("Changes saved."),
+        );
+        await page.keyboard.press("Escape");
+        await page.waitForSelector(".resume-options", { hidden: true });
+        await page.evaluate(() => {
+          const key = "cloakresume:application:bank-test";
+          const base = JSON.parse(localStorage.getItem("cloakresume:v1")!);
+          localStorage.setItem(key, JSON.stringify({ ...base, applicationLabel: "North Studio" }));
+          sessionStorage.setItem("cloakresume:current-draft", key);
+        });
+        await resumeEditing();
+        await openAnswers(width);
+        await page.waitForFunction(
+          () =>
+            (document.querySelector<HTMLSelectElement>('[name="saved-answer"]')?.options.length ??
+              0) > 1,
+        );
+        const oldId = await page.$eval(
+          '[name="saved-answer"]',
+          (s) => (s as HTMLSelectElement).options[1].value,
+        );
+        await page.select('[name="saved-answer"]', oldId);
+        expect(
+          await page.$eval('[name="your-answer"]', (el) => (el as HTMLTextAreaElement).value),
+        ).toBe("é👩‍🔬");
+        await page.locator('[name="your-answer"]').fill("My North Studio example.");
+        await clickText("Save answer", ".resume-options");
+        await page.waitForFunction(() =>
+          document
+            .querySelector(".resume-options form")
+            ?.textContent?.includes("Answer saved for North Studio."),
+        );
+        const saved = await page.evaluate(() =>
+          Object.keys(localStorage)
+            .filter((k) => k.startsWith("cloakresume:screening-answer:v1:"))
+            .map((k) => JSON.parse(localStorage.getItem(k)!)),
+        );
+        expect(new Set(saved.map((item) => item.answer))).toEqual(
+          new Set(["My North Studio example.", "é👩‍🔬"]),
+        );
+        expect(await page.evaluate(() => localStorage.getItem("cloakresume:v1"))).not.toContain(
+          "resolve a conflict",
+        );
+        await page.evaluate(() =>
+          Object.defineProperty(navigator, "clipboard", {
+            configurable: true,
+            value: { writeText: () => Promise.reject(new Error("Denied")) },
+          }),
+        );
+        await clickText("Copy answer", ".resume-options");
+        await page.waitForSelector('[aria-label="Answer to copy manually"]');
+        expect(
+          await page.$eval(
+            '[aria-label="Answer to copy manually"]',
+            (el) => (el as HTMLTextAreaElement).value,
+          ),
+        ).toBe("My North Studio example.");
+        await clickText("Remove answer", ".resume-options");
+        await page.waitForSelector(".resume-overlay [role=dialog]");
+        await clickText("Remove answer", ".resume-overlay");
+        await page.waitForFunction(
+          () => document.querySelector('[name="saved-answer"]')?.children.length === 2,
+        );
+        expect(
+          await page.evaluate(
+            () =>
+              Object.keys(localStorage).filter((k) =>
+                k.startsWith("cloakresume:screening-answer:v1:"),
+              ).length,
+          ),
+        ).toBe(1);
+      },
+    );
+
+    it("reopens a saved screening answer from a blank résumé after reload", async () => {
+      await openDraft();
+      await page.evaluate(() => {
+        window.dispatchEvent(new Event("pagehide"));
+        localStorage.clear();
+      });
+      await page.reload();
+      await page
+        .locator("button")
+        .filter((button) => button.textContent?.trim() === "Start blank")
+        .click();
+      await openAnswers(1440);
+      await page.locator('[name="screening-question"]').fill("Availability?");
+      await page.locator('[name="your-answer"]').fill("Next month.");
+      await clickText("Save answer", ".resume-options");
+      await page.waitForFunction(() =>
+        document
+          .querySelector(".resume-options form")
+          ?.textContent?.includes("Answer saved for Base résumé."),
+      );
+      await resumeEditing();
+      await openAnswers(1440);
+      await page.waitForFunction(
+        () =>
+          (document.querySelector<HTMLSelectElement>('[name="saved-answer"]')?.options.length ??
+            0) > 1,
+      );
+      const id = await page.$eval(
+        '[name="saved-answer"]',
+        (el) => (el as HTMLSelectElement).options[1].value,
+      );
+      await page.select('[name="saved-answer"]', id);
+      expect(
+        await page.$eval('[name="your-answer"]', (el) => (el as HTMLTextAreaElement).value),
+      ).toBe("Next month.");
+    });
+
+    it("keeps a screening answer during quota failure and preserves two conflicting revisions", async () => {
+      await openDraft();
+      await openAnswers(1440);
+      await page.locator('[name="screening-question"]').fill("Which project?");
+      await page.locator('[name="your-answer"]').fill("An accessibility audit.");
+      await page.evaluate(() => {
+        const write = Object.getOwnPropertyDescriptor(Storage.prototype, "setItem")!
+          .value as Storage["setItem"];
+        Storage.prototype.setItem = function (k, v) {
+          if (k.startsWith("cloakresume:screening-answer:v1:")) {
+            Storage.prototype.setItem = write;
+            throw new DOMException("Storage full", "QuotaExceededError");
+          }
+          return write.call(this, k, v);
+        };
+      });
+      await clickText("Save answer", ".resume-options");
+      await page.waitForSelector('.resume-options [role="alert"]');
+      expect(
+        await page.$eval('[name="your-answer"]', (el) => (el as HTMLTextAreaElement).value),
+      ).toBe("An accessibility audit.");
+      await clickText("Save answer", ".resume-options");
+      await page.waitForFunction(() =>
+        document
+          .querySelector(".resume-options form")
+          ?.textContent?.includes("Answer saved for Base résumé."),
+      );
+      const other = await context.newPage();
+      await other.goto(url);
+      await other.evaluate(() => {
+        const key = Object.keys(localStorage).find((k) =>
+          k.startsWith("cloakresume:screening-answer:v1:"),
+        )!;
+        const original = JSON.parse(localStorage.getItem(key)!);
+        localStorage.setItem(
+          key,
+          JSON.stringify({ ...original, revision: "external", answer: "An external revision." }),
+        );
+      });
+      await other.close();
+      await page.locator('[name="your-answer"]').fill("A local revision.");
+      await clickText("Save changes", ".resume-options");
+      await page.waitForFunction(() =>
+        document
+          .querySelector(".resume-options [role=alert]")
+          ?.textContent?.includes("changed in another tab"),
+      );
+      await clickText("Save as new version", ".resume-options");
+      await page.waitForFunction(
+        () => document.querySelector('[name="saved-answer"]')?.children.length === 3,
+      );
+      expect(
+        await page.evaluate(() =>
+          Object.keys(localStorage)
+            .filter((k) => k.startsWith("cloakresume:screening-answer:v1:"))
+            .map((k) => String(JSON.parse(localStorage.getItem(k)!).answer))
+            .sort((a, b) => a.localeCompare(b)),
+        ),
+      ).toEqual(["A local revision.", "An external revision."]);
+    });
+
     it("keeps the focused writing field and section controls inside a shortened visual viewport", async () => {
       await page.setViewport({ width: 390, height: 844, hasTouch: true });
       await openSection("profile");

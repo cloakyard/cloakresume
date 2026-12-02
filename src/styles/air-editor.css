@@ -1720,3 +1720,184 @@ button.resume-review-finding:focus-visible {
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+.resume-answer-form,
+.resume-answer-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-inline-size: 0;
+}
+.resume-answer-form > *,
+.resume-answer-fields > * {
+  min-inline-size: 0;
+  margin-block: 0;
+}
+.resume-answer-fields {
+  border: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.resume-answer-limits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.resume-fit-body,
+.resume-fit-bullet,
+.resume-fit-bullets {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+}
+.resume-fit-body {
+  gap: 16px;
+}
+.resume-fit-target {
+  justify-self: start;
+  max-inline-size: 100%;
+}
+.resume-fit-target .air-segment {
+  flex: 1 0 auto;
+  min-block-size: 44px;
+}
+.resume-fit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.resume-fit-actions .air-check-label {
+  min-block-size: 44px;
+}
+.resume-fit-bullets {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.resume-fit-bullet {
+  border-block-start: 1px solid var(--air-line);
+  padding-block: 12px;
+  gap: 4px;
+}
+.resume-fit-bullet p,
+.resume-fit-evidence {
+  overflow-wrap: anywhere;
+}
+.resume-fit-evidence summary {
+  cursor: pointer;
+  min-block-size: 44px;
+}
+.resume-fit-measure {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: -100000px;
+  visibility: hidden;
+  pointer-events: none;
+}
+@media print {
+  .resume-fit-measure {
+    display: none;
+  }
+}
+
+.resume-correction-values,
+.resume-correction-copies {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.resume-correction-values dd {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.resume-correction-copies legend {
+  padding: 0;
+  margin-block-end: 8px;
+}
+.resume-correction-copies .air-check-label > span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.resume-options[data-wide] {
+  inline-size: min(62rem, 100%);
+}
+.resume-anonymous {
+  display: grid;
+  /* Both controls and preview share the row, even when the full-width
+     download action spans the tracks below them. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(16rem, 36%)), 1fr));
+  gap: 20px;
+}
+.resume-anonymous-settings,
+.resume-anonymous-download {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-inline-size: 0;
+}
+.resume-anonymous fieldset {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+.resume-anonymous h3,
+.resume-anonymous legend {
+  font-size: var(--air-text-body);
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+.resume-anonymous fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 34px;
+  cursor: pointer;
+}
+.resume-anonymous input[type="checkbox"] {
+  accent-color: var(--air-accent);
+}
+.resume-anonymous-proof {
+  min-inline-size: 0;
+}
+.resume-anonymous-proof .resume-preview-frame {
+  block-size: clamp(14rem, 50dvh, 36rem);
+}
+.resume-anonymous-download {
+  grid-column: 1/-1;
+  justify-items: start;
+}
+.resume-anonymous :is(p, dl) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  .resume-anonymous fieldset label {
+    min-block-size: 44px;
+  }
+}
+@media (max-width: 640px) {
+  .resume-anonymous {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+@media print {
+  body:has(.resume-anonymous) > * {
+    display: none !important;
+  }
+}
+.resume-fact-review-link {
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+  margin-block-end: 12px;
+}

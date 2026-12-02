@@ -27,11 +27,16 @@ import { Layout } from "./components/Layout.tsx";
 import { ReloadPrompt } from "./components/ReloadPrompt.tsx";
 import { ToolbarActions } from "./components/ToolbarActions.tsx";
 import { ToolbarCenter } from "./components/ToolbarCenter.tsx";
+import { PageFitDialog } from "./components/PageFitDialog.tsx";
+import { projectPageFit } from "./utils/pageFit.ts";
+import { listAnswers } from "./utils/screeningAnswers.ts";
+import { ScreeningAnswerBank } from "./components/ScreeningAnswerBank.tsx";
 import { ToolbarOverflow } from "./components/ToolbarOverflow.tsx";
 import { SectionPanel } from "./components/SectionPanel.tsx";
 import { type SectionId } from "./components/SectionRail.tsx";
 import type { MobileView } from "./components/ViewSegment.tsx";
 import { Preview } from "./components/Preview.tsx";
+import { AnonymousExportDialog } from "./components/AnonymousExportDialog.tsx";
 import {
   PdfExportReport,
   downloadPdf,
@@ -63,6 +68,7 @@ import {
   type DraftContent,
   type LocalDraft,
 } from "./utils/drafts.ts";
+import { useFactCorrectionAvailability } from "./utils/useFactCorrectionAvailability.ts";
 import { useAutosave } from "./utils/useAutosave.ts";
 import { computeAts } from "./utils/ats.ts";
 import { withRequirementDecision } from "./utils/requirements.ts";
@@ -116,7 +122,11 @@ function DraftEditor({
 }) {
   const initial = opened.content;
   const [applicationLabel, setApplicationLabel] = useState(initial.applicationLabel);
+  const [answersOpen, setAnswersOpen] = useState(false);
+  const [pageFitOpen, setPageFitOpen] = useState(false);
   const [draftsOpen, setDraftsOpen] = useState(false);
+  const [startWithCorrections, setStartWithCorrections] = useState(false);
+  const corrections = useFactCorrectionAvailability(opened);
   useEffect(() => {
     if (!applicationLabel) return;
     const previous = document.title;
@@ -130,6 +140,7 @@ function DraftEditor({
       document.getElementById("editor-content")?.focus({ preventScroll: true });
   }, [editing, message]);
   const [resume, setResume] = useState<ResumeData>(initial.resume);
+  const visibleResume = useMemo(() => projectPageFit(resume), [resume]);
   const [titleOverflows, setTitleOverflows] = useState(false);
   const [templateId, setTemplateId] = useState<TemplateId>(initial.templateId);
   const [primary, setPrimary] = useState<string>(initial.primary);
@@ -161,10 +172,19 @@ function DraftEditor({
   const hasSavedWork = useMemo(
     () =>
       resumeHasContent(resume) ||
+      Boolean(resume.pageFit) ||
       jobDescription.trim().length > 0 ||
       Boolean(resume.review?.language && resume.review.language !== "en-US"),
     [resume, jobDescription],
   );
+  const hasSavedAnswers = useMemo(() => {
+    if (!showLanding || hasSavedWork) return false;
+    try {
+      return listAnswers().length > 0;
+    } catch {
+      return false;
+    }
+  }, [showLanding, hasSavedWork]);
   const hasSavedApplications = useMemo(() => {
     if (!showLanding || hasSavedWork) return false;
     try {
@@ -222,8 +242,16 @@ function DraftEditor({
     flush,
     flushInPlace,
     replacement,
-  } = useAutosave(opened, persisted, !showLanding, acceptContent, switchDraft, returnToBase);
-  const openDrafts = () => {
+  } = useAutosave(
+    opened,
+    persisted,
+    !showLanding,
+    acceptContent,
+    switchDraft,
+    returnToBase,
+    corrections.onSaved,
+  );
+  const openDrafts = (reviewCorrections = false) => {
     if (exportInFlight.current || fileLoadInFlight.current) {
       setNotice({
         title: "File operation in progress",
@@ -231,7 +259,10 @@ function DraftEditor({
       });
       return;
     }
-    if (flushInPlace()) setDraftsOpen(true);
+    if (flushInPlace()) {
+      setStartWithCorrections(reviewCorrections);
+      setDraftsOpen(true);
+    }
   };
   useEffect(() => {
     if (saveError) setNotice({ title: "Draft not saved", description: saveError });
@@ -257,8 +288,8 @@ function DraftEditor({
 
   /** ATS scoring depends on the resume body, the optional JD, and (once ready) the grammar report. */
   const atsReport = useMemo(
-    () => computeAts(resume, jobDescription, grammarReport),
-    [resume, jobDescription, grammarReport],
+    () => computeAts(visibleResume, jobDescription, grammarReport),
+    [visibleResume, jobDescription, grammarReport],
   );
 
   const openAts = useCallback(() => {
@@ -333,6 +364,7 @@ function DraftEditor({
     exportRevision.current++;
   }, [resume, templateId, primary, paperSize, applicationLabel]);
   const [pdfReportOpen, setPdfReportOpen] = useState(false);
+  const [anonymousOpen, setAnonymousOpen] = useState(false);
 
   const handleExportPdf = useCallback(async () => {
     if (exportInFlight.current) return;
@@ -516,7 +548,7 @@ function DraftEditor({
               paperSize={paperSize}
               onPaperSizeChange={setPaperSize}
               onScanAts={openAts}
-              resume={resume}
+              resume={visibleResume}
             />
           }
           toolbarRight={
@@ -534,6 +566,9 @@ function DraftEditor({
               />
               <ToolbarOverflow
                 zoomHostRef={setCompactZoomHost}
+                onPageFit={() => setPageFitOpen(true)}
+                onAnonymousExport={() => setAnonymousOpen(true)}
+                onAnswers={() => setAnswersOpen(true)}
                 primary={primary}
                 onPrimaryChange={setPrimary}
                 paperSize={paperSize}
@@ -559,6 +594,7 @@ function DraftEditor({
             <FieldIssuesProvider report={grammarReport}>
               <ProfileTitleOverflowContext value={titleOverflows}>
                 <SectionPanel
+                  onReviewCorrections={corrections.available ? () => openDrafts(true) : undefined}
                   applicationLabel={applicationLabel}
                   active={activeSection}
                   resume={resume}
@@ -577,7 +613,7 @@ function DraftEditor({
           preview={
             <Preview
               compactZoomHost={compactZoomHost}
-              resume={resume}
+              resume={visibleResume}
               palette={palette}
               paperSize={paperSize}
               TemplateComponent={TemplateComponent}
@@ -599,7 +635,7 @@ function DraftEditor({
             >
               <AtsReviewContent
                 report={atsReport}
-                resume={resume}
+                resume={visibleResume}
                 hasJobDescription={jobDescription.trim().length > 0}
                 initialTab={initialReviewTab}
                 onLanguageChange={(language) =>
@@ -637,7 +673,11 @@ function DraftEditor({
           onLoadFile={handleLoadFile}
           loading={loadingFile}
           onDismiss={hasSavedWork ? dismissLanding : undefined}
-          onResumeEditing={hasSavedWork || opened.key !== BASE_DRAFT ? dismissLanding : undefined}
+          onResumeEditing={
+            hasSavedWork || hasSavedAnswers || opened.key !== BASE_DRAFT
+              ? dismissLanding
+              : undefined
+          }
           onDrafts={hasSavedWork || hasSavedApplications ? openDrafts : undefined}
           applicationLabel={applicationLabel}
           lastSavedAt={hasSavedWork ? (savedAt ?? opened.savedAt) : undefined}
@@ -675,6 +715,26 @@ function DraftEditor({
         onCancel={() => setNewConfirmOpen(false)}
       />
 
+      {anonymousOpen && (
+        <AnonymousExportDialog
+          source={resume}
+          visible={visibleResume}
+          templateId={templateId}
+          palette={palette}
+          paperSize={paperSize}
+          onClose={() => setAnonymousOpen(false)}
+          beginExport={() => {
+            if (exportInFlight.current) return false;
+            exportInFlight.current = true;
+            setExporting(true);
+            return true;
+          }}
+          endExport={() => {
+            exportInFlight.current = false;
+            setExporting(false);
+          }}
+        />
+      )}
       {pdfReport && (
         <PdfExportReport
           key={pdfReport.id}
@@ -688,11 +748,32 @@ function DraftEditor({
           }}
         />
       )}
+      <PageFitDialog
+        open={pageFitOpen}
+        onClose={() => setPageFitOpen(false)}
+        resume={resume}
+        palette={palette}
+        templateId={templateId}
+        paperSize={paperSize}
+        jobDescription={jobDescription}
+        onApply={(pageFit) => setResume((current) => ({ ...current, pageFit }))}
+      />
+      <ScreeningAnswerBank
+        open={answersOpen}
+        onClose={() => setAnswersOpen(false)}
+        draftKey={opened.key}
+        application={applicationLabel || "Base résumé"}
+      />
       <DraftLibrary
+        onFactsApplied={corrections.refresh}
+        startWithCorrections={startWithCorrections}
         open={draftsOpen}
         current={opened.key}
         applicationLabel={applicationLabel}
-        onClose={() => setDraftsOpen(false)}
+        onClose={() => {
+          setDraftsOpen(false);
+          corrections.refresh();
+        }}
         onSelect={(draft) => {
           if (!flushInPlace()) return;
           if (draft.key === opened.key) {

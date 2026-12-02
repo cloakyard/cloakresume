@@ -1,5 +1,6 @@
 import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+import { checkAnonymousText, hasPrivateLink, type AnonymousPolicy } from "./anonymousResume.ts";
 import type { ContactLink } from "../types.ts";
 
 GlobalWorkerOptions.workerSrc = workerUrl;
@@ -27,10 +28,32 @@ function normalizedText(text: string) {
 }
 
 /** Read the finalized bytes with an independent parser, exactly as a recipient could. */
-export async function inspectExportedPdf(bytes: Uint8Array, identity: PdfIdentity) {
+export async function inspectExportedPdf(
+  bytes: Uint8Array,
+  identity: PdfIdentity,
+  anonymous?: AnonymousPolicy,
+) {
   const task = getDocument({ data: bytes, useSystemFonts: false, useWorkerFetch: false });
   try {
     const doc = await task.promise;
+    if (anonymous) {
+      // Anonymous files are freshly built without an Info or XMP record,
+      // attachments or scripts. An unexpected payload invalidates the export.
+      const [{ info, metadata }, attachments, scripts] = await Promise.all([
+        doc.getMetadata(),
+        doc.getAttachments(),
+        doc.getJSActions(),
+      ]);
+      if (
+        metadata ||
+        attachments?.size ||
+        scripts?.size ||
+        ["Title", "Author", "Subject", "Keywords", "Creator", "Producer", "Custom"].some(
+          (key) => key in info,
+        )
+      )
+        throw new Error("Unexpected document metadata or attachments.");
+    }
     const text: string[] = [];
     for (let index = 1; index <= doc.numPages; index++) {
       const page = await doc.getPage(index);
@@ -38,6 +61,23 @@ export async function inspectExportedPdf(bytes: Uint8Array, identity: PdfIdentit
       let pageText = "";
       for (const item of content.items)
         if ("str" in item) pageText += item.str + (item.hasEOL ? "\n" : "");
+      if (anonymous) {
+        checkAnonymousText(pageText, anonymous);
+        if ((await page.getJSActions())?.size)
+          throw new Error("An unverified page action is present.");
+        for (const entry of await page.getAnnotations()) {
+          for (const label of [entry.contentsObj?.str, entry.titleObj?.str, entry.alternativeText])
+            if (typeof label === "string") checkAnonymousText(label, anonymous);
+          if (
+            entry.subtype !== "Link" ||
+            !(entry.url || entry.unsafeUrl) ||
+            [entry.url, entry.unsafeUrl].some(
+              (uri) => typeof uri === "string" && hasPrivateLink(uri, anonymous),
+            )
+          )
+            throw new Error("An annotation contains an unverified link.");
+        }
+      }
       text.push(pageText);
       page.cleanup();
     }

@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Trash2 } from "lucide-react";
 import {
   BASE_DRAFT,
@@ -7,13 +7,18 @@ import {
   isDraftKey,
   listDrafts,
   readDraft,
+  reviewFactCorrections,
   type LocalDraft,
 } from "../utils/drafts.ts";
 import { OptionsDialog } from "./OptionsDialog.tsx";
+import type { FactCorrection } from "../utils/facts.ts";
+import { FactCorrections } from "./FactCorrections.tsx";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
 
 interface Props {
   open: boolean;
+  startWithCorrections: boolean;
+  onFactsApplied: () => void;
   current: string;
   applicationLabel: string;
   onClose: () => void;
@@ -24,6 +29,8 @@ interface Props {
 
 export function DraftLibrary({
   open,
+  startWithCorrections,
+  onFactsApplied,
   current,
   applicationLabel,
   onClose,
@@ -37,9 +44,22 @@ export function DraftLibrary({
   const [error, setError] = useState("");
   const [pendingDelete, setPendingDelete] = useState<LocalDraft>();
   const [deleting, setDeleting] = useState(false);
+  const [review, setReview] = useState<FactCorrection[] | null>(null);
+  const reviewButton = useRef<HTMLButtonElement>(null);
+  const heading = useRef<HTMLDivElement>(null);
+  const returnToLibrary = () => {
+    setReview(null);
+    try {
+      setDrafts(listDrafts());
+    } catch {
+      setError("Your browser could not read local drafts.");
+    }
+    requestAnimationFrame(() => reviewButton.current?.focus());
+  };
 
   useEffect(() => {
     if (!open) return;
+    setReview(null);
     setName("");
     setError("");
     setPendingDelete(undefined);
@@ -54,111 +74,141 @@ export function DraftLibrary({
       if (!event.key || isDraftKey(event.key)) refresh();
     };
     refresh();
+    if (startWithCorrections) {
+      try {
+        setReview(reviewFactCorrections(listDrafts()));
+      } catch {
+        setError("Your browser could not read corrections.");
+      }
+    }
     window.addEventListener("storage", storage);
     return () => window.removeEventListener("storage", storage);
-  }, [open]);
+  }, [open, startWithCorrections]);
 
   return (
     <>
       <OptionsDialog
         open={open}
         id={id}
-        title="Local drafts"
-        closeLabel="Close local drafts"
+        title={review ? "Fact corrections" : "Local drafts"}
+        closeLabel={review ? "Close fact corrections" : "Close local drafts"}
         onClose={onClose}
       >
-        <div className="cr-stack">
-          <form
-            className="cr-stack"
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (!name.trim()) {
-                setError("Enter an employer or role for this copy.");
-                return;
-              }
-              try {
-                onCreate(name.trim());
-              } catch {
-                setError(
-                  "Couldn’t save the copy. Free browser storage or save a JSON file and try again.",
-                );
-              }
-            }}
-          >
-            <label className="cr-field">
-              <span className="air-label">Application name</span>
-              <input
-                className="air-field resume-writing-field"
-                autoComplete="off"
-                name="application-name"
-                value={name}
-                maxLength={90}
-                placeholder="Employer or role"
-                required
-                onChange={(event) => {
-                  setName(event.target.value);
-                  setError("");
+        {review ? (
+          <div ref={heading} tabIndex={-1} aria-label="Review fact corrections" role="group">
+            <FactCorrections reviews={review} onBack={returnToLibrary} onApplied={onFactsApplied} />
+          </div>
+        ) : (
+          <div className="cr-stack">
+            {current === BASE_DRAFT && drafts.some((draft) => draft.key !== BASE_DRAFT) && (
+              <button
+                ref={reviewButton}
+                type="button"
+                className="air-button"
+                onClick={() => {
+                  try {
+                    setReview(reviewFactCorrections(listDrafts()));
+                    requestAnimationFrame(() => heading.current?.focus());
+                  } catch {
+                    setError("Your browser could not read corrections.");
+                  }
                 }}
-              />
-            </label>
-            <p className="air-help">
-              Copy {applicationLabel || "your base résumé"} for a job. You can remove bullets from
-              the copy and keep them in the original.
-            </p>
-            <button className="air-button air-button--primary" type="submit">
-              Create application copy
-            </button>
-          </form>
-          {error && (
-            <p className="air-help" role="alert">
-              {error}
-            </p>
-          )}
-          <ul className="resume-draft-list" aria-label="Saved résumés">
-            {drafts.map((draft) => {
-              const label = draft.content.applicationLabel || "Base résumé";
-              return (
-                <li key={draft.key}>
-                  <button
-                    type="button"
-                    className="air-button air-button--quiet resume-draft-name"
-                    aria-current={draft.key === current ? "true" : undefined}
-                    onClick={() => {
-                      try {
-                        const newest =
-                          readDraft(draft.key) ??
-                          (draft.key === BASE_DRAFT ? emptyBase() : undefined);
-                        if (newest) onSelect(newest);
-                        else {
-                          setDrafts(listDrafts());
-                          setError("This draft was removed in another tab.");
-                        }
-                      } catch {
-                        setError("Your browser could not open this draft.");
-                      }
-                    }}
-                  >
-                    {label}
-                    {current === draft.key && <span className="air-help">Current</span>}
-                  </button>
-                  {draft.key !== BASE_DRAFT && (
+              >
+                Review fact corrections
+              </button>
+            )}
+            <form
+              className="cr-stack"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (!name.trim()) {
+                  setError("Enter an employer or role for this copy.");
+                  return;
+                }
+                try {
+                  onCreate(name.trim());
+                } catch {
+                  setError(
+                    "Couldn’t save the copy. Free browser storage or save a JSON file and try again.",
+                  );
+                }
+              }}
+            >
+              <label className="cr-field">
+                <span className="air-label">Application name</span>
+                <input
+                  className="air-field resume-writing-field"
+                  autoComplete="off"
+                  name="application-name"
+                  value={name}
+                  maxLength={90}
+                  placeholder="Employer or role"
+                  required
+                  onChange={(event) => {
+                    setName(event.target.value);
+                    setError("");
+                  }}
+                />
+              </label>
+              <p className="air-help">
+                Copy {applicationLabel || "your base résumé"} for a job. You can remove bullets from
+                the copy and keep them in the original.
+              </p>
+              <button className="air-button air-button--primary" type="submit">
+                Create application copy
+              </button>
+            </form>
+            {error && (
+              <p className="air-help" role="alert">
+                {error}
+              </p>
+            )}
+            <ul className="resume-draft-list" aria-label="Saved résumés">
+              {drafts.map((draft) => {
+                const label = draft.content.applicationLabel || "Base résumé";
+                return (
+                  <li key={draft.key}>
                     <button
                       type="button"
-                      className="air-icon-button air-button--quiet"
-                      aria-label={`Remove ${label}`}
-                      onClick={(event) => {
-                        event.currentTarget.focus();
-                        setPendingDelete(draft);
+                      className="air-button air-button--quiet resume-draft-name"
+                      aria-current={draft.key === current ? "true" : undefined}
+                      onClick={() => {
+                        try {
+                          const newest =
+                            readDraft(draft.key) ??
+                            (draft.key === BASE_DRAFT ? emptyBase() : undefined);
+                          if (newest) onSelect(newest);
+                          else {
+                            setDrafts(listDrafts());
+                            setError("This draft was removed in another tab.");
+                          }
+                        } catch {
+                          setError("Your browser could not open this draft.");
+                        }
                       }}
                     >
-                      <Trash2 size={18} aria-hidden="true" />
+                      {label}
+                      {current === draft.key && <span className="air-help">Current</span>}
                     </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+                    {draft.key !== BASE_DRAFT && (
+                      <button
+                        type="button"
+                        className="air-icon-button air-button--quiet"
+                        aria-label={`Remove ${label}`}
+                        onClick={(event) => {
+                          event.currentTarget.focus();
+                          setPendingDelete(draft);
+                        }}
+                      >
+                        <Trash2 size={18} aria-hidden="true" />
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
       </OptionsDialog>
       <ConfirmDialog
         open={!!pendingDelete}

@@ -8,6 +8,7 @@
  * validates the minimum fields, and hands it to the caller.
  */
 
+import { normalizePageFit } from "./pageFit.ts";
 import { normalizeReviewSettings } from "./requirements.ts";
 import { blankResume } from "../data/blankResume.ts";
 import type { ContactLink, ResumeData, TemplateId } from "../types.ts";
@@ -85,8 +86,10 @@ export function normalizeResumeData(data: unknown): ResumeData {
     "other",
   ]);
   const review = normalizeReviewSettings(src.review);
+  const pageFit = normalizePageFit(src.pageFit);
   return {
     ...(review && { review }),
+    ...(pageFit && { pageFit }),
     profile: {
       name: text(profile.name, blankResume.profile.name),
       title: text(profile.title, blankResume.profile.title),

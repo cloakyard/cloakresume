@@ -68,7 +68,10 @@
         "dismissal-focus",
         "static-404",
         "Compact blank and restored drafts open the editor; the sample opens the preview",
-        "Application copies, review, and export"
+        "Application copies, review, and export",
+        "Application tool handoffs",
+        "Fitted versus editable résumé",
+        "Eligible fact correction prompt"
       ],
       "viewports": [
         "phone",
@@ -85,7 +88,8 @@
         "evidence/pwa-recovery-2026-10-21.json",
         "docs/air/surface-motion-2026-11-03.md",
         "evidence/mobile-sections-2026-11-26/verification.json",
-        "application-workflows-2026-12-02.md"
+        "application-workflows-2026-12-02.md",
+        "application-tools-2026-12-02.md"
       ],
       "notes": "Entry and shell use Air. Header triggers, paper segments and preview surround/dock are migrated; template loading, export busy-label stability and widget/sheet/section/PWA interiors remain open. Three nested formatting action rows wrap to preserve 320px containment. Do not infer whole-source migration. Review frame/loading, direct and compact Scan focus handoffs use Air; obsolete wide-dialog aliases removed. Whole-source acceptance remains subject to the remaining overflow/export/PWA slices. PWA/static recovery software-validated in 2026-10-21 piece. Root 404.html and its enhancement are explicitly inventoried alongside source surfaces. Physical/assistive acceptance remains open. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
     },
@@ -109,6 +113,30 @@
         "docs/air/component-consistency-2026-11-03.md"
       ],
       "notes": "Entry and shell use Air. Header triggers, paper segments and preview surround/dock are migrated; template loading, export busy-label stability and widget/sheet/section/PWA interiors remain open. Three nested formatting action rows wrap to preserve 320px containment. Do not infer whole-source migration. Legacy popup skin/focus selectors now exclude Air popovers; remaining legacy consumers retain their current rules. Logo and date portals share viewport placement; all 256 date layouts pass after extraction. Logo/photo styles use Air; the unused cr-control skin is removed. Forced-colour selection uses a visible border. Review frame/loading, direct and compact Scan focus handoffs use Air; obsolete wide-dialog aliases removed. Whole-source acceptance remains subject to the remaining overflow/export/PWA slices. 2026-10-21 assets: unused cr-input skin and stale capture selector removed together; retained font/output/popup bridges are tracked in code-cleanup.md. Responsive rendered geometry/styles and template/PDF output preserved. 2026-10-21 cleanup: removed 61 unused token names, unused JSON mirror and unreachable non-Air popup skin. Live font/token, drag and date-position/presence adapters remain for deliberate migration; this does not close full-source acceptance. 2026-10-21 privacy/dialog follow-up: Global body/form font, colour, background and fallback focus now reference Air. The live date presence/placement adapter and drag transform are retained for separate motion acceptance. 2026-10-26: Air 1.2.0 public-shell/Storyline software audit passes; see current validation. Physical/assistive gates stay separate. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
+    },
+    {
+      "path": "src/components/AnonymousExportDialog.tsx",
+      "kind": "app-surface",
+      "sourceReviewed": true,
+      "airImplemented": true,
+      "validated": true,
+      "states": [
+        "Selective exclusions and preview",
+        "Checked download and compact download",
+        "Verification failure and retry"
+      ],
+      "viewports": [
+        "phone",
+        "landscape phone",
+        "tablet",
+        "laptop",
+        "desktop",
+        "light",
+        "dark",
+        "enlarged text"
+      ],
+      "evidence": ["application-tools-2026-12-02.md"],
+      "notes": "Browser software checks, real workflow assertions and layout measurements are recorded in the application tools audit."
     },
     {
       "path": "src/components/AtsReviewContent.tsx",
@@ -355,6 +383,26 @@
       "notes": "2026-10-19 entry/recovery software checkpoint. Physical touch, software keyboards and spoken assistive acceptance remain open. States apply where relevant to each source; editor/PWA/static404 and previews remain separate. 2026-10-21 privacy/dialog follow-up: Destructive confirmation ignores backdrop presses; safe navigation and alert notices retain dismissal. Escape and safe initial/return focus remain. Software checks revalidated. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
     },
     {
+      "path": "src/components/CopyTextButton.tsx",
+      "kind": "app-surface",
+      "sourceReviewed": true,
+      "airImplemented": true,
+      "validated": true,
+      "states": ["Clipboard success", "Denied clipboard and selected fallback", "Keyboard retry"],
+      "viewports": [
+        "phone",
+        "landscape phone",
+        "tablet",
+        "laptop",
+        "desktop",
+        "light",
+        "dark",
+        "enlarged text"
+      ],
+      "evidence": ["application-tools-2026-12-02.md"],
+      "notes": "Browser software checks, real workflow assertions and layout measurements are recorded in the application tools audit."
+    },
+    {
       "path": "src/components/DraftLibrary.tsx",
       "kind": "app-surface",
       "sourceReviewed": true,
@@ -364,10 +412,11 @@
         "Base and application selection",
         "Named copy creation",
         "Storage failure and recovery",
-        "Confirmed deletion"
+        "Confirmed deletion",
+        "Correction review and return to drafts"
       ],
       "viewports": ["phone", "landscape phone", "tablet", "laptop", "desktop", "light", "dark"],
-      "evidence": ["application-workflows-2026-12-02.md"],
+      "evidence": ["application-workflows-2026-12-02.md", "application-tools-2026-12-02.md"],
       "notes": "Software verification covers Chrome, Firefox and WebKit. The linked record describes the viewport coverage and physical-device limits."
     },
     {
@@ -446,6 +495,30 @@
         "docs/air/surface-motion-2026-11-03.md"
       ],
       "notes": "2026-10-19 entry/recovery software checkpoint. Physical touch, software keyboards and spoken assistive acceptance remain open. States apply where relevant to each source; editor/PWA/static404 and previews remain separate. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
+    },
+    {
+      "path": "src/components/FactCorrections.tsx",
+      "kind": "app-surface",
+      "sourceReviewed": true,
+      "airImplemented": true,
+      "validated": true,
+      "states": [
+        "Previous and corrected fact",
+        "Unchecked application selection",
+        "Changed, failed and successful outcomes"
+      ],
+      "viewports": [
+        "phone",
+        "landscape phone",
+        "tablet",
+        "laptop",
+        "desktop",
+        "light",
+        "dark",
+        "enlarged text"
+      ],
+      "evidence": ["application-tools-2026-12-02.md"],
+      "notes": "Browser software checks, real workflow assertions and layout measurements are recorded in the application tools audit."
     },
     {
       "path": "src/components/FormatScope.tsx",
@@ -578,7 +651,8 @@
         "resize and focus return",
         "keyboard wrap/scroll",
         "swipe/cancel",
-        "Checked PDF and compact download"
+        "Checked PDF and compact download",
+        "Wide anonymous preview dialog"
       ],
       "viewports": [
         "16 required sizes and breakpoint neighbors",
@@ -592,19 +666,46 @@
         "docs/air/evidence/options-export-2026-10-21.json",
         "docs/air/surface-motion-2026-11-03.md",
         "docs/air/compact-popups-2026-11-03.md",
-        "application-workflows-2026-12-02.md"
+        "application-workflows-2026-12-02.md",
+        "application-tools-2026-12-02.md"
       ],
       "notes": "Air Options/export implemented and software-validated. Physical touch/software keyboard, OS IME and spoken assistive gates remain open; validated remains false. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
     },
     {
+      "path": "src/components/PageFitDialog.tsx",
+      "kind": "app-surface",
+      "sourceReviewed": true,
+      "airImplemented": true,
+      "validated": true,
+      "states": [
+        "One or two page target",
+        "Pinned bullets and proposed cuts",
+        "Evidence retained or lost",
+        "Unreachable limit",
+        "Undo and stale plan recovery"
+      ],
+      "viewports": [
+        "phone",
+        "landscape phone",
+        "tablet",
+        "laptop",
+        "desktop",
+        "light",
+        "dark",
+        "enlarged text"
+      ],
+      "evidence": ["application-tools-2026-12-02.md"],
+      "notes": "Browser software checks, real workflow assertions and layout measurements are recorded in the application tools audit."
+    },
+    {
       "path": "src/components/PaginatedCanvas.tsx",
       "kind": "app-surface",
-      "sourceReviewed": false,
-      "airImplemented": false,
+      "sourceReviewed": true,
+      "airImplemented": true,
       "validated": false,
-      "states": [],
+      "states": ["Measured page count for a selected fit plan"],
       "viewports": [],
-      "evidence": [],
+      "evidence": ["application-tools-2026-12-02.md"],
       "notes": ""
     },
     {
@@ -671,11 +772,15 @@
       "sourceReviewed": true,
       "airImplemented": true,
       "validated": false,
-      "states": ["Local draft and clipboard privacy"],
+      "states": [
+        "Local draft and clipboard privacy",
+        "Local screening-answer storage and clearing"
+      ],
       "viewports": ["phone", "landscape phone", "tablet", "laptop", "desktop", "light", "dark"],
       "evidence": [
         "evidence/privacy-2026-10-29/policies.json.gz",
-        "application-workflows-2026-12-02.md"
+        "application-workflows-2026-12-02.md",
+        "application-tools-2026-12-02.md"
       ],
       "notes": " Air 1.2.5 public privacy/navigation software audit passes; policy meaning/dates and editor work preserved. Full product/device gates remain separate."
     },
@@ -792,6 +897,31 @@
       "notes": "Shared rich writing/formatting uses Air; optional writing-hint popup and repeated entry geometry remain separate sources. Physical keyboard/touch/IME and spoken assistive gates remain open."
     },
     {
+      "path": "src/components/ScreeningAnswerBank.tsx",
+      "kind": "app-surface",
+      "sourceReviewed": true,
+      "airImplemented": true,
+      "validated": true,
+      "states": [
+        "New and saved answers",
+        "Word and character limits",
+        "Reuse, copy and separate versions",
+        "Conflict, quota failure and confirmed deletion"
+      ],
+      "viewports": [
+        "phone",
+        "landscape phone",
+        "tablet",
+        "laptop",
+        "desktop",
+        "light",
+        "dark",
+        "enlarged text"
+      ],
+      "evidence": ["application-tools-2026-12-02.md"],
+      "notes": "Browser software checks, real workflow assertions and layout measurements are recorded in the application tools audit."
+    },
+    {
       "path": "src/components/SectionPanel.tsx",
       "kind": "app-surface",
       "sourceReviewed": true,
@@ -805,7 +935,9 @@
         "preview zoom/scroll",
         "paper/view choice",
         "compact picker/expanded preview",
-        "Local drafts and recovery"
+        "Local drafts and recovery",
+        "Saved correction prompt",
+        "Hidden bullet guidance"
       ],
       "viewports": [
         "1440x900 light/dark fine",
@@ -826,7 +958,8 @@
         "docs/air/editor-layout-audit.json",
         "docs/air/evidence/editor-shell-2026-10-19.json",
         "docs/air/simple-actions-2026-11-02.md",
-        "application-workflows-2026-12-02.md"
+        "application-workflows-2026-12-02.md",
+        "application-tools-2026-12-02.md"
       ],
       "notes": "Shell composition implemented; child editor/widget sources are tracked independently. Physical touch, OS keyboard/IME and spoken assistive gates remain open."
     },
@@ -1045,7 +1178,9 @@
         "keyboard wrap/scroll",
         "swipe/cancel",
         "Compact preview zoom and fit inside Actions",
-        "Local drafts and recovery"
+        "Local drafts and recovery",
+        "Desktop application tools",
+        "Compact editor actions and modal handoff"
       ],
       "viewports": [
         "16 required sizes and breakpoint neighbors",
@@ -1059,7 +1194,8 @@
         "docs/air/evidence/options-export-2026-10-21.json",
         "docs/air/surface-motion-2026-11-03.md",
         "evidence/mobile-sections-2026-11-26/verification.json",
-        "application-workflows-2026-12-02.md"
+        "application-workflows-2026-12-02.md",
+        "application-tools-2026-12-02.md"
       ],
       "notes": "Air Options/export implemented and software-validated. Physical touch/software keyboard, OS IME and spoken assistive gates remain open; validated remains false. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
     },
@@ -1326,14 +1462,18 @@
         "nested duplicate bullets, selection and formatting",
         "remove, confirm, Escape and recovery focus",
         "external text drop",
-        "forced colours and reduced motion"
+        "forced colours and reduced motion",
+        "Hidden source bullet and edited wording"
       ],
       "viewports": [
         "16 Air sizes, light/dark, 16/32px text",
         "native Safari",
         "native Firefox actual 200% zoom"
       ],
-      "evidence": ["docs/air/evidence/repeated-entries-2026-10-19.json"],
+      "evidence": [
+        "docs/air/evidence/repeated-entries-2026-10-19.json",
+        "application-tools-2026-12-02.md"
+      ],
       "notes": "Air repeated-entry primitive implemented; native touch/software keyboard and assistive speech remain open. Saved arrays/strings and output geometry are unchanged."
     },
     {
@@ -1404,10 +1544,11 @@
         "Work and education entries",
         "Empty entry",
         "Clipboard success",
-        "Selectable text after clipboard denial"
+        "Selectable text after clipboard denial",
+        "Copy visible role bullets after fitting"
       ],
       "viewports": ["phone", "landscape phone", "tablet", "laptop", "desktop", "light", "dark"],
-      "evidence": ["application-workflows-2026-12-02.md"],
+      "evidence": ["application-workflows-2026-12-02.md", "application-tools-2026-12-02.md"],
       "notes": "Software verification covers Chrome, Firefox and WebKit. The linked record describes the viewport coverage and physical-device limits."
     },
     {
@@ -1832,7 +1973,9 @@
         "static-404",
         "Compact section dock, pinned search and independently scrolling results",
         "Short picker and writing area above the software keyboard",
-        "Application copies, review, and export"
+        "Application copies, review, and export",
+        "Application tools at 320–1920px",
+        "Enlarged text and reachable dialog actions"
       ],
       "viewports": [
         "desktop/laptop/tablet/phone",
@@ -1861,7 +2004,8 @@
         "docs/air/surface-motion-2026-11-03.md",
         "docs/air/component-consistency-2026-11-03.md",
         "evidence/mobile-sections-2026-11-26/verification.json",
-        "application-workflows-2026-12-02.md"
+        "application-workflows-2026-12-02.md",
+        "application-tools-2026-12-02.md"
       ],
       "notes": "Shell composition implemented; child editor/widget sources are tracked independently. Physical touch, OS keyboard/IME and spoken assistive gates remain open. Logo and date portals share viewport placement; all 256 date layouts pass after extraction. Logo/photo styles use Air; the unused cr-control skin is removed. Forced-colour selection uses a visible border. Primary-colour body/portal adopts Air with shared viewport placement and compact focus/swipe handling. Legacy lightness styles and unused colour event bridge removed. Other interiors remain separately tracked. Review frame/loading, direct and compact Scan focus handoffs use Air; obsolete wide-dialog aliases removed. Whole-source acceptance remains subject to the remaining overflow/export/PWA slices. PWA/static recovery software-validated in 2026-10-21 piece. Root 404.html and its enhancement are explicitly inventoried alongside source surfaces. Physical/assistive acceptance remains open. 2026-10-21 privacy/dialog follow-up: Update panel uses shared Air surface, line, radius and elevation; document-loading status uses UI sans. Options, review and template library rechecked under inherited font cleanup. 2026-10-26: Air 1.2.0 public-shell/Storyline software audit passes; see current validation. Physical/assistive gates stay separate. Air 1.2.3 compares footer heights/content directly across products and uses the pinned PWA notice; current software checks pass. Separate product/device gates remain open. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
     },

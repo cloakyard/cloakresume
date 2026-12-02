@@ -21,6 +21,7 @@ export function useAutosave(
   onRemote: (value: DraftContent) => void,
   onCopy: (draft: LocalDraft, reason: string) => void,
   onRemoved: () => void,
+  onSaved: (draft: LocalDraft, matchingFacts?: boolean) => void,
 ) {
   const { key } = opened;
   const latest = useRef(value);
@@ -50,7 +51,8 @@ export function useAutosave(
   }, [value, enabled]);
 
   const accept = useCallback(
-    (draft: LocalDraft) => {
+    (draft: LocalDraft, matchingFacts?: boolean) => {
+      onSaved(draft, matchingFacts);
       base.current = draft.content;
       latest.current = draft.content;
       knownRecord.current = true;
@@ -59,7 +61,7 @@ export function useAutosave(
       setError(null);
       onRemote(draft.content);
     },
-    [onRemote],
+    [onRemote, onSaved],
   );
 
   const flush = useCallback(() => {
@@ -97,9 +99,14 @@ export function useAutosave(
         );
         return true;
       }
-      const saved = writeDraft(key, merged.content);
+      const saved = writeDraft(key, merged.content, replacement.current ? undefined : remote);
       replacement.current = undefined;
-      accept(saved);
+      // recordChangedFacts already checked every copy for a changed source.
+      const matched =
+        saved.previousFacts !== remote?.previousFacts
+          ? Boolean(saved.previousFacts?.length)
+          : undefined;
+      accept(saved, matched);
       return true;
     } catch {
       setError(SAVE_ERROR);
