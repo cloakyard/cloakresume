@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { TextField } from "../fields.tsx";
 import { FormatScope } from "../FormatScope.tsx";
 import { BulletList } from "./BulletList.tsx";
+import { CopyEntry } from "./CopyEntry.tsx";
 import { DragList, DragItem } from "../DragList.tsx";
 import { MonthYearField } from "../MonthYearField.tsx";
 import {
@@ -75,6 +76,7 @@ export function ExperienceSection({ resume, onChange }: SectionProps) {
                     deleteButton={deleteBtn}
                   />
                   <div className="cr-stack">
+                    <CopyEntry entry={job} index={i} />
                     <div className="resume-field-pair">
                       <TextField
                         label="Job title"

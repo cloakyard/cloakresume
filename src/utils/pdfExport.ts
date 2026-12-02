@@ -20,7 +20,9 @@
 
 import { renderedTextLines } from "./pagination.ts";
 import html2canvas from "html2canvas-pro";
-import jsPDF from "jspdf";
+import { PDFDocument, PDFHexString, type PDFPage } from "pdf-lib";
+import { addPdfTextLayer, type PdfTextLine } from "./pdfTextLayer.ts";
+import type { PdfIdentity, PdfExportResult } from "./pdfInspection.ts";
 import { DEFAULT_PAPER_SIZE, PAPER_SIZES, type PaperSize } from "./paperSize.ts";
 import { profileTitleOverflows } from "./profileTitle.ts";
 import { preparePdfFonts } from "./pdfFonts.ts";
@@ -33,6 +35,7 @@ const PX_PER_PT = 96 / 72;
 /** Scale factor for rasterisation. 3× keeps serif strokes crisp even when the
  *  PDF is zoomed past 100 % on retina displays; pairs with PNG output. */
 const RENDER_SCALE = 3;
+const PT_PER_MM = 72 / 25.4;
 
 /** Elements we never want to pull text from — decoration, not content. */
 const SKIP_TAGS = new Set(["STYLE", "SCRIPT", "SVG", "CANVAS", "NOSCRIPT"]);
@@ -108,26 +111,47 @@ function assertExportFits(source: HTMLElement, paperSize: PaperSize): void {
  * Only external http/https/mailto/tel hrefs are emitted. javascript:
  * and in-document hash links are ignored.
  */
-function addLinkAnnotations(
-  pdf: jsPDF,
-  pageEl: HTMLElement,
-  widthMm: number,
-  heightMm: number,
-): void {
+interface PdfLink {
+  uri: string;
+  rect: number[];
+}
+
+function collectLinks(pageEl: HTMLElement, widthMm: number, heightMm: number): PdfLink[] {
   const pageRect = pageEl.getBoundingClientRect();
-  const anchors = pageEl.querySelectorAll<HTMLAnchorElement>("a[href]");
-  for (const a of anchors) {
-    const href = a.getAttribute("href");
-    if (!href) continue;
-    if (!/^(https?:|mailto:|tel:)/i.test(href)) continue;
-    for (const rect of a.getClientRects()) {
+  const links: PdfLink[] = [];
+  for (const anchor of pageEl.querySelectorAll<HTMLAnchorElement>("a[href]")) {
+    const href = anchor.getAttribute("href");
+    if (!href || !/^(https?:|mailto:|tel:)/i.test(href)) continue;
+    for (const rect of anchor.getClientRects()) {
       if (rect.width <= 0 || rect.height <= 0) continue;
-      const xMm = Math.max(0, (rect.left - pageRect.left) / PX_PER_MM);
-      const yMm = Math.max(0, (rect.top - pageRect.top) / PX_PER_MM);
-      const wMm = Math.min(rect.width / PX_PER_MM, widthMm - xMm);
-      const hMm = Math.min(rect.height / PX_PER_MM, heightMm - yMm);
-      if (wMm > 0 && hMm > 0) pdf.link(xMm, yMm, wMm, hMm, { url: href });
+      const x = Math.max(0, (rect.left - pageRect.left) / PX_PER_MM);
+      const y = Math.max(0, (rect.top - pageRect.top) / PX_PER_MM);
+      const w = Math.min(rect.width / PX_PER_MM, widthMm - x);
+      const h = Math.min(rect.height / PX_PER_MM, heightMm - y);
+      if (w > 0 && h > 0)
+        links.push({
+          uri: anchor.href,
+          rect: [x, heightMm - y - h, x + w, heightMm - y].map((mm) => mm * PT_PER_MM),
+        });
     }
+  }
+  return links;
+}
+
+function addLinkAnnotations(page: PDFPage, links: PdfLink[]) {
+  const context = page.doc.context;
+  for (const link of links) {
+    const encoded = Array.from(new TextEncoder().encode(link.uri), (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
+    const annotation = context.obj({
+      Type: "Annot",
+      Subtype: "Link",
+      Border: [0, 0, 0],
+      Rect: link.rect,
+      A: { S: "URI", URI: PDFHexString.of(encoded) },
+    });
+    page.node.addAnnot(context.register(annotation));
   }
 }
 
@@ -139,12 +163,7 @@ function addLinkAnnotations(
  * Coordinates are computed from `Range.getBoundingClientRect()` of each
  * text node, translated into mm relative to `pageEl`'s top-left.
  */
-function addInvisibleTextLayer(
-  pdf: jsPDF,
-  pageEl: HTMLElement,
-  widthMm: number,
-  heightMm: number,
-): void {
+function collectTextLines(pageEl: HTMLElement, widthMm: number, heightMm: number): PdfTextLine[] {
   const pageRect = pageEl.getBoundingClientRect();
   const walker = document.createTreeWalker(pageEl, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
@@ -163,6 +182,7 @@ function addInvisibleTextLayer(
   // a numeric font-size (shouldn't happen, but keep defensive).
   const DEFAULT_PT = 9.75;
 
+  const lines: PdfTextLine[] = [];
   let pendingSpace: DOMRect | null = null;
   let node = walker.nextNode();
   while (node) {
@@ -191,29 +211,52 @@ function addInvisibleTextLayer(
           const fontSizePt =
             Number.isFinite(fontSizePx) && fontSizePx > 0 ? fontSizePx / PX_PER_PT : DEFAULT_PT;
           const baselineMm = topMm + (rect.height / PX_PER_MM) * 0.8;
-          try {
-            pdf.setFontSize(fontSizePt);
-            pdf.text(text, xMm, baselineMm, { renderingMode: "invisible", baseline: "alphabetic" });
-          } catch {
-            // The raster still represents Unicode unsupported by jsPDF's core font.
-          }
+          lines.push({
+            text,
+            x: xMm * PT_PER_MM,
+            baseline: (heightMm - baselineMm) * PT_PER_MM,
+            width: (rect.right - left) / PX_PER_PT,
+            size: fontSizePt,
+          });
         }
       }
     }
     node = walker.nextNode();
   }
+  return lines;
+}
+
+/** The original remains usable when a memory-constrained browser cannot
+ * allocate or encode an additional scaled canvas. */
+function compactArtwork(canvas: HTMLCanvasElement): string | null {
+  const small = document.createElement("canvas");
+  try {
+    small.width = Math.max(1, Math.round(canvas.width / 2));
+    small.height = Math.max(1, Math.round(canvas.height / 2));
+    const context = small.getContext("2d");
+    if (!context) return null;
+    context.drawImage(canvas, 0, 0, small.width, small.height);
+    const candidates = [small.toDataURL("image/jpeg", 0.76), small.toDataURL("image/png")].filter(
+      (uri) => uri.startsWith("data:image/"),
+    );
+    return candidates.sort((a, b) => a.length - b.length)[0] ?? null;
+  } catch {
+    return null;
+  } finally {
+    small.width = small.height = 0;
+  }
 }
 
 /**
  * Render `source` (a `.resume-root` element) into a multi-page PDF
- * sized to the selected paper (A4 or Letter) and trigger a download
- * with the given filename.
+ * sized to the selected paper and check its text before handing it to the browser.
  */
 export async function exportResumeToPdf(
   source: HTMLElement,
-  filename: string,
+  identity: PdfIdentity,
   paperSize: PaperSize = DEFAULT_PAPER_SIZE,
-): Promise<void> {
+  stillCurrent: () => boolean = () => true,
+) {
   await document.fonts.ready;
   await Promise.all(
     Array.from(source.querySelectorAll("img"), (img) => img.decode().catch(() => undefined)),
@@ -223,8 +266,10 @@ export async function exportResumeToPdf(
   await new Promise<void>((resolve) =>
     requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
   );
+  if (!stillCurrent() || !source.isConnected)
+    throw new Error("The document changed while preparing. Export again to use the latest draft.");
   assertExportFits(source, paperSize);
-  const { widthMm, heightMm, pdfFormat } = PAPER_SIZES[paperSize];
+  const { widthMm, heightMm } = PAPER_SIZES[paperSize];
   const pageHeightPx = heightMm * PX_PER_MM;
 
   const host = document.createElement("div");
@@ -280,12 +325,11 @@ export async function exportResumeToPdf(
 
     assertExportFits(clone, paperSize);
 
-    const pdf = new jsPDF({
-      unit: "mm",
-      format: pdfFormat,
-      orientation: "portrait",
-      compress: true,
-    });
+    const pdf = await PDFDocument.create();
+    pdf.setProducer("CloakResume");
+    const width = widthMm * PT_PER_MM;
+    const height = heightMm * PT_PER_MM;
+    const compactPages: { artwork: string; lines: PdfTextLine[]; links: PdfLink[] }[] = [];
 
     for (let i = 0; i < pageEls.length; i++) {
       const pageEl = pageEls[i]!;
@@ -302,6 +346,14 @@ export async function exportResumeToPdf(
         useCORS: true,
         allowTaint: true,
         logging: false,
+        // The library creates an about:blank iframe that inherits this document’s
+        // CSP. Reapplying a cloned CSP meta there makes Firefox evaluate 'self'
+        // against the blank document and reject our styles. Keep the inherited
+        // policy, and omit the unrelated application UI (including its images).
+        ignoreElements: (element) =>
+          (element instanceof HTMLMetaElement &&
+            element.httpEquiv.toLowerCase() === "content-security-policy") ||
+          (element.parentElement === document.body && element !== host),
         // Exact paper dimensions, validated above before rasterisation.
         width: widthMm * PX_PER_MM,
         height: pageHeightPx,
@@ -309,24 +361,63 @@ export async function exportResumeToPdf(
         windowHeight: Math.ceil(pageHeightPx),
       });
 
-      // PNG at full quality — text (especially serif headings) stays crisp
-      // where JPEG 0.95 would soften thin strokes. File size is larger but
-      // resumes are short documents so the trade-off favours fidelity.
-      const imgData = canvas.toDataURL("image/png");
-      if (i > 0) pdf.addPage(pdfFormat, "portrait");
-      pdf.addImage(imgData, "PNG", 0, 0, widthMm, heightMm, undefined, "FAST");
-      // Add the invisible text layer AFTER the image. Visual stacking
-      // doesn't matter since the text is rendered with mode 3 (invisible),
-      // but keeping the call order deterministic makes the PDF content
-      // stream predictable.
-      addInvisibleTextLayer(pdf, pageEl, widthMm, heightMm);
-      // Emit PDF link annotations for every <a href> on the page so
-      // email/website/linkedin/certification links stay clickable in the
-      // exported document.
-      addLinkAnnotations(pdf, pageEl, widthMm, heightMm);
+      const lines = collectTextLines(pageEl, widthMm, heightMm);
+      const links = collectLinks(pageEl, widthMm, heightMm);
+      const artwork = await pdf.embedPng(canvas.toDataURL("image/png"));
+      // Release the decoded, multi-megabyte pixel array page by page.
+      await artwork.embed();
+      const page = pdf.addPage([width, height]);
+      page.drawImage(artwork, { x: 0, y: 0, width, height });
+      addPdfTextLayer(page, lines);
+      addLinkAnnotations(page, links);
+      // Retain a smaller snapshot of this exact export, independent of future
+      // edits, page size changes or template switches. Capture only once.
+      const smaller = compactArtwork(canvas);
+      canvas.width = canvas.height = 0;
+      if (smaller) compactPages.push({ artwork: smaller, lines, links });
     }
 
-    pdf.save(filename);
+    const checkedFile = async (document: PDFDocument): Promise<PdfExportResult> => {
+      const bytes = await document.save();
+      const blob = new Blob([new Uint8Array(bytes)], { type: "application/pdf" });
+      try {
+        const { inspectExportedPdf } = await import("./pdfInspection.ts");
+        return { blob, ...(await inspectExportedPdf(bytes, identity)) };
+      } catch {
+        // A blocked worker or a damaged offline cache must not lose a valid PDF.
+        return {
+          blob,
+          pages: document.getPageCount(),
+          details: [],
+          text: [],
+          warnings: [
+            "The PDF was created, but its text could not be checked. Open the downloaded file to review it.",
+          ],
+        };
+      }
+    };
+    const original = await checkedFile(pdf);
+    const pageCount = pdf.getPageCount();
+    const makeCompact = async () => {
+      if (compactPages.length !== pageCount)
+        throw new Error(
+          "The browser could not allocate a smaller preview. Your original PDF is available.",
+        );
+      const compactPdf = await PDFDocument.create();
+      compactPdf.setProducer("CloakResume");
+      for (const snapshot of compactPages) {
+        const page = compactPdf.addPage([width, height]);
+        const image = await (snapshot.artwork.startsWith("data:image/png")
+          ? compactPdf.embedPng(snapshot.artwork)
+          : compactPdf.embedJpg(snapshot.artwork));
+        await image.embed();
+        page.drawImage(image, { x: 0, y: 0, width, height });
+        addPdfTextLayer(page, snapshot.lines);
+        addLinkAnnotations(page, snapshot.links);
+      }
+      return checkedFile(compactPdf);
+    };
+    return { original, makeCompact };
   } finally {
     document.body.removeChild(host);
   }

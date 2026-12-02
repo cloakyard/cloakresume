@@ -2,6 +2,10 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import puppeteer, { type Browser, type BrowserContext, type Page } from "puppeteer-core";
 import { startPwaServer } from "./helpers/pwa-server.ts";
 import { blankResume } from "../src/data/blankResume.ts";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { PDFDocument } from "pdf-lib";
 
 describe("PWA recovery on production assets", { timeout: 20_000 }, () => {
   let server: Awaited<ReturnType<typeof startPwaServer>>;
@@ -39,7 +43,9 @@ describe("PWA recovery on production assets", { timeout: 20_000 }, () => {
     await browser.close();
     await server.close();
   });
-  async function startEditor() {
+  async function startEditor(
+    resume = { ...blankResume, profile: { ...blankResume.profile, name: "PWA preserved draft" } },
+  ) {
     await page.evaluateOnNewDocument(
       (resume) =>
         !localStorage.getItem("cloakresume:v1") &&
@@ -47,7 +53,7 @@ describe("PWA recovery on production assets", { timeout: 20_000 }, () => {
           "cloakresume:v1",
           JSON.stringify({ resume, templateId: "ats-plain", primary: "#123456", paperSize: "a4" }),
         ),
-      { ...blankResume, profile: { ...blankResume.profile, name: "PWA preserved draft" } },
+      resume,
     );
     await page.goto(server.url, { waitUntil: "networkidle0" });
     await page.evaluate(() =>
@@ -408,6 +414,75 @@ describe("PWA recovery on production assets", { timeout: 20_000 }, () => {
     expect(new URL(page.url()).pathname).toBe("/");
     expect(violations).toEqual([]);
   });
+  it("exports and reads back both Unicode PDFs on the first offline export", async () => {
+    server.state.production = true;
+    const email = "mei@example.org";
+    await startEditor({
+      ...blankResume,
+      profile: {
+        name: "李美玲",
+        title: "Your headline",
+        summary: "Built tools in 東京. عملت في شركة عالمية",
+      },
+      contact: [{ id: "c", kind: "email", value: email }],
+    });
+    await page.reload({ waitUntil: "networkidle0" });
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await page.setOfflineMode(true);
+    await page.locator("::-p-text(Resume editing)").click();
+    await page.waitForSelector('.resume-root[data-template-ready="true"]');
+    const directory = await mkdtemp(join(tmpdir(), "cloakresume-offline-pdfs-"));
+    const client = await page.createCDPSession();
+    try {
+      await client.send("Browser.setDownloadBehavior", {
+        behavior: "allowAndName",
+        browserContextId: context.id,
+        downloadPath: directory,
+        eventsEnabled: true,
+      });
+      const download = async (button: string) => {
+        const completed = new Promise<string>((resolve, reject) => {
+          const onDownload = (event: { state: string; guid: string }) => {
+            if (event.state === "inProgress") return;
+            client.off("Browser.downloadProgress", onDownload);
+            if (event.state === "completed") resolve(event.guid);
+            else reject(new Error("PDF download was canceled"));
+          };
+          client.on("Browser.downloadProgress", onDownload);
+        });
+        await page.locator(button).click();
+        return readFile(join(directory, await completed));
+      };
+      const original = await download('[aria-label="Export to PDF"]');
+      const report = await page.waitForSelector(".resume-pdf-report");
+      const details = () =>
+        page.$$eval(".resume-pdf-report dd", (nodes) => nodes.map((n) => n.textContent));
+      expect(await details()).toEqual(["李美玲", email]);
+      expect(await report!.evaluate((e) => e.textContent)).toContain("example name or headline");
+      await page.click(".resume-pdf-report summary");
+      expect(await page.$eval(".resume-pdf-report pre", (e) => e.textContent)).toContain(
+        "عملت في شركة عالمية",
+      );
+      const compact = await download(".resume-pdf-report button");
+      await page.waitForFunction(() =>
+        document
+          .querySelector(".resume-pdf-report [role=status]")
+          ?.textContent?.includes("Smaller PDF download started."),
+      );
+      expect(compact.length).toBeLessThan(original.length);
+      expect(await details()).toEqual(["李美玲", email]);
+      for (const bytes of [original, compact]) {
+        const doc = await PDFDocument.load(bytes);
+        expect(doc.getPageCount()).toBe(1);
+        expect(doc.getPage(0).getWidth()).toBeCloseTo(595.28, 1);
+        expect(doc.getPage(0).node.Annots()?.size()).toBeGreaterThan(0);
+      }
+    } finally {
+      await client.detach();
+      await rm(directory, { recursive: true, force: true });
+    }
+  }, 45_000);
+
   it("keeps root offline caching while cached missing routes still return 404", async () => {
     server.state.production = true;
     await page.goto(server.url, { waitUntil: "networkidle0" });

@@ -15,6 +15,13 @@ import { AtsOverviewPane } from "../src/components/ats/AtsOverviewPane.tsx";
 describe("saved document boundaries", () => {
   it("keeps photo, logo, and custom-label drafts available to resume", () => {
     expect(resumeHasContent(blankResume)).toBe(false);
+    expect(blankResume.profile).toEqual({ name: "", title: "", summary: "" });
+    expect(
+      resumeHasContent({
+        ...blankResume,
+        profile: { name: "Your Name", title: "Your headline", summary: "" },
+      }),
+    ).toBe(false);
     expect(
       resumeHasContent({
         ...blankResume,
@@ -161,7 +168,6 @@ describe("analysis and validation", () => {
     };
     const html = renderToStaticMarkup(
       createElement(AtsKeywordsPane, {
-        resume,
         report: computeAts(resume, "Mentoring"),
         hasJobDescription: true,
         onOpenJdEditor: () => {},

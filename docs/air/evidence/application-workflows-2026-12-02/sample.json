@@ -1,0 +1,22 @@
+{
+  "capturedAt": "2026-12-02T16:21:44.158Z",
+  "browser": "Chrome/158.0.8127.91",
+  "workflow": "Load sample → Export to PDF → Download smaller PDF",
+  "template": "classic-sidebar",
+  "paper": "a4",
+  "generatedSampleName": "Felix Rossi",
+  "previewPages": 5,
+  "original": {
+    "bytes": 3188860,
+    "pages": 5,
+    "links": 7
+  },
+  "compact": {
+    "bytes": 1282723,
+    "pages": 5,
+    "links": 7
+  },
+  "savedBytes": 1906137,
+  "percentSmaller": 59.8,
+  "errors": []
+}

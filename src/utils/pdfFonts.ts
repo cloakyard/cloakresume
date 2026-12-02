@@ -39,9 +39,6 @@ const familyName = (family: string) => family.trim().replace(/^["']|["']$/g, "")
 /** Call only on the attached export clone, never on the editable preview. */
 export async function preparePdfFonts(clone: HTMLElement): Promise<void> {
   const faces = fontFaces(document.styleSheets);
-  const descriptors = new CSSStyleSheet();
-  descriptors.insertRule("@font-face {}");
-  const descriptor = (descriptors.cssRules[0] as CSSFontFaceRule).style;
   const aliases = new Map<string, string>();
   const rules: string[] = [];
   const loads = new Map<string, string>();
@@ -85,24 +82,22 @@ export async function preparePdfFonts(clone: HTMLElement): Promise<void> {
         alias = `CloakPdfFont${aliases.size}`;
         aliases.set(key, alias);
         for (const face of matching) {
-          descriptor.cssText = face.style.cssText;
-          descriptor.fontFamily = alias;
           const defaults = face.style.getPropertyValue("font-feature-settings");
-          descriptor.fontFeatureSettings = [defaults === "normal" ? "" : defaults, settings]
+          const features = [defaults === "normal" ? "" : defaults, settings]
             .filter(Boolean)
             .join(", ");
-          // Resolve relative font URLs against the stylesheet they came from.
-          descriptor.setProperty(
-            "src",
-            face.style
-              .getPropertyValue("src")
-              .replace(
-                /url\((['"]?)(.*?)\1\)/g,
-                (_, _quote, url) =>
-                  `url("${new URL(url, face.parentStyleSheet?.href ?? document.baseURI).href}")`,
-              ),
+          const src = face.style
+            .getPropertyValue("src")
+            .replace(
+              /url\((['"]?)(.*?)\1\)/g,
+              (_, _quote, url) =>
+                `url("${new URL(url, face.parentStyleSheet?.href ?? document.baseURI).href}")`,
+            );
+          // CSSFontFaceRule.style.cssText is read-only in Firefox. Preserve
+          // every source descriptor and append the export-only overrides.
+          rules.push(
+            `@font-face { ${face.style.cssText}; font-family: "${alias}"; src: ${src}; font-feature-settings: ${features}; }`,
           );
-          rules.push(`@font-face { ${descriptor.cssText} }`);
         }
       }
       const font = `${entry.style} ${entry.weight} 16px "${alias}"`;

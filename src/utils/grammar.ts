@@ -13,9 +13,10 @@
  * bundled at build time.
  */
 
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { GrammarIssue, GrammarIssueKind, GrammarReport, ResumeData } from "../types.ts";
 
+import { hasWritingReview } from "./requirements.ts";
 import { plainText } from "./richText.tsx";
 
 /**
@@ -23,9 +24,14 @@ import { plainText } from "./richText.tsx";
  * fields are included — structured fields (names, employers, dates) would
  * produce pure noise.
  */
-function buildGrammarSegments(resume: ResumeData) {
+type GrammarSource = Pick<ResumeData, "experience" | "projects" | "awards" | "custom"> & {
+  summary: string;
+  language: string;
+};
+
+function buildGrammarSegments(resume: GrammarSource) {
   const out: Array<{ id: string; label: string; text: string }> = [];
-  const summary = resume.profile.summary.trim();
+  const summary = resume.summary.trim();
   if (summary) {
     out.push({
       id: "profile.summary",
@@ -111,6 +117,8 @@ function countWords(text: string): number {
 
 type HarperLinter = {
   setup(): Promise<void>;
+  getDialect(): Promise<number>;
+  setDialect(dialect: number): Promise<void>;
   lint(
     text: string,
     options?: { language?: "plaintext" | "markdown" },
@@ -255,9 +263,21 @@ export interface UseGrammarScan {
   scan: () => void;
 }
 
-export function useGrammarScan(resume: ResumeData): UseGrammarScan {
+export function useGrammarScan(document: ResumeData): UseGrammarScan {
+  const {
+    profile: { summary },
+    experience,
+    projects,
+    awards,
+    custom,
+  } = document;
+  const language = document.review?.language ?? "en-US";
+  const resume = useMemo(
+    () => ({ summary, experience, projects, awards, custom, language }),
+    [summary, experience, projects, awards, custom, language],
+  );
   const [result, setResult] = useState<{
-    resume: ResumeData;
+    resume: GrammarSource;
     report: GrammarReport | null;
     scanning: boolean;
     error: string | null;
@@ -265,7 +285,7 @@ export function useGrammarScan(resume: ResumeData): UseGrammarScan {
   } | null>(null);
   const [engineReady, setEngineReady] = useState(false);
   const [engineProgress, setEngineProgress] = useState<number | null>(null);
-  const inFlight = useRef<{ resume: ResumeData; requestId: number } | null>(null);
+  const inFlight = useRef<{ resume: GrammarSource; requestId: number } | null>(null);
   const linterRef = useRef<HarperLinter | null>(null);
   const linterPromiseRef = useRef<Promise<HarperLinter> | null>(null);
   const latestRequestRef = useRef(0);
@@ -279,6 +299,7 @@ export function useGrammarScan(resume: ResumeData): UseGrammarScan {
 
   const scan = useCallback(() => {
     const scannedResume = resumeRef.current;
+    if (!hasWritingReview(scannedResume.language)) return;
     if (
       inFlight.current?.resume === scannedResume &&
       inFlight.current.requestId === latestRequestRef.current
@@ -317,6 +338,17 @@ export function useGrammarScan(resume: ResumeData): UseGrammarScan {
     void (async () => {
       try {
         const linter = await ensureLinter();
+        if (requestId !== latestRequestRef.current) return;
+        const { Dialect } = await import("harper.js");
+        if (requestId !== latestRequestRef.current) return;
+        const nextDialect = scannedResume.language === "en-GB" ? Dialect.British : Dialect.American;
+        const currentDialect = await linter.getDialect();
+        if (requestId !== latestRequestRef.current) return;
+        if (currentDialect !== nextDialect) {
+          // Harper constructs a fresh dictionary when switching dialects.
+          await linter.setDialect(nextDialect);
+          await linter.importWords(PERSONAL_DICTIONARY);
+        }
         const segments = buildGrammarSegments(scannedResume);
         const issues: GrammarIssue[] = [];
         let wordsChecked = 0;

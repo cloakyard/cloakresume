@@ -257,8 +257,22 @@ try {
   assert.ok(await page.$(".resume-site"));
   await click("Start blank");
   await page.waitForSelector(".cr-editor-panel");
-  assert.equal((await saved()).resume.profile.name, blankResume.profile.name);
-  journeys.push("invalid file recovery and blank start");
+  assert.deepEqual(
+    await page.evaluate(() => ({
+      name: document.querySelector('[name="profile-name"]').value,
+      title: document.querySelector('[name="profile-headline"]').value,
+      summary: document.querySelector('[data-field-id="profile.summary"]').value,
+    })),
+    blankResume.profile,
+  );
+  assert.equal(await saved(), null, "Opening a pristine editor must not write a draft");
+  await page.type('[name="profile-name"]', "First local edit");
+  assert.equal((await saved()).resume.profile.name, "First local edit");
+  await page.reload({ waitUntil: "networkidle0" });
+  await click("Resume editing");
+  await page.waitForSelector('[name="profile-name"]');
+  assert.equal(await page.$eval('[name="profile-name"]', (el) => el.value), "First local edit");
+  journeys.push("invalid file recovery, pristine blank start, first edit saved and restored");
   await fresh();
   await seed();
   const original = JSON.stringify((await saved()).resume);

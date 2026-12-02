@@ -1,7 +1,9 @@
 /** Local report, honest engine progress and the four review panes. */
 import { RefreshCw } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import type { AtsReport, ResumeData } from "../types.ts";
+import { hasWritingReview } from "../utils/requirements.ts";
+import type { AtsReport, EvidencePassage, ResumeData } from "../types.ts";
+import { ReviewLanguageField } from "./ReviewLanguageField.tsx";
 import { scoreBand } from "../utils/ats.ts";
 import { AtsInsightsPane } from "./ats/AtsInsightsPane.tsx";
 import { AtsKeywordsPane } from "./ats/AtsKeywordsPane.tsx";
@@ -13,7 +15,10 @@ interface Props {
   report: AtsReport;
   resume: ResumeData;
   hasJobDescription: boolean;
+  onDecision: (requirement: string, choice: "automatic" | "gap" | EvidencePassage) => void;
   onOpenJdEditor: () => void;
+  initialTab?: "overview" | "keywords";
+  onLanguageChange: (language: string) => void;
   grammarScanning: boolean;
   grammarError: string | null;
   engineReady: boolean;
@@ -25,7 +30,7 @@ interface Props {
 }
 const TABS = [
   { id: "overview", label: "Overview" },
-  { id: "keywords", label: "Keywords" },
+  { id: "keywords", label: "Job match" },
   { id: "insights", label: "Insights" },
   { id: "parse", label: "Parse" },
 ] as const;
@@ -44,6 +49,9 @@ export function AtsReviewContent({
   resume,
   hasJobDescription,
   onOpenJdEditor,
+  onDecision,
+  initialTab = "overview",
+  onLanguageChange,
   grammarScanning,
   grammarError,
   engineReady,
@@ -52,7 +60,7 @@ export function AtsReviewContent({
   onRescan,
   onJumpToField,
 }: Props) {
-  const [tab, setTab] = useState<TabId>("overview");
+  const [tab, setTab] = useState<TabId>(initialTab);
   const scrollRef = useRef<HTMLDivElement>(null);
   const tabAnchorRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
@@ -64,6 +72,7 @@ export function AtsReviewContent({
   const downloading = !engineReady && engineProgress !== 1;
   const progress =
     downloading && engineProgress !== null ? Math.max(0, Math.min(1, engineProgress)) : null;
+  const writingSupported = hasWritingReview(resume.review?.language);
   const status = grammarScanning
     ? engineReady
       ? "Reviewing writing…"
@@ -117,6 +126,7 @@ export function AtsReviewContent({
       <p className="resume-review-description">
         Feedback stays on your device. Scores are guidance; actual hiring-system results may differ.
       </p>
+      <ReviewLanguageField language={resume.review?.language} onChange={onLanguageChange} />
       <div className="resume-review-toolbar">
         <div>
           <p role="status" aria-atomic="true">
@@ -131,26 +141,28 @@ export function AtsReviewContent({
             </p>
           )}
         </div>
-        <button
-          type="button"
-          className="air-button"
-          aria-disabled={grammarScanning}
-          aria-busy={grammarScanning}
-          aria-label={grammarScanning ? "Scanning résumé" : "Re-scan"}
-          onClick={(event) => {
-            if (grammarScanning) return;
-            event.currentTarget.focus();
-            onRescan();
-          }}
-        >
-          <RefreshCw size={18} strokeWidth={1.6} aria-hidden="true" />
-          <span className="air-action-labels" aria-hidden="true">
-            <span data-active={!grammarScanning || undefined}>Re-scan</span>
-            <span data-active={grammarScanning || undefined}>Scanning…</span>
-          </span>
-        </button>
+        {writingSupported && (
+          <button
+            type="button"
+            className="air-button"
+            aria-disabled={grammarScanning}
+            aria-busy={grammarScanning}
+            aria-label={grammarScanning ? "Scanning résumé" : "Re-scan"}
+            onClick={(event) => {
+              if (grammarScanning) return;
+              event.currentTarget.focus();
+              onRescan();
+            }}
+          >
+            <RefreshCw size={18} strokeWidth={1.6} aria-hidden="true" />
+            <span className="air-action-labels" aria-hidden="true">
+              <span data-active={!grammarScanning || undefined}>Re-scan</span>
+              <span data-active={grammarScanning || undefined}>Scanning…</span>
+            </span>
+          </button>
+        )}
       </div>
-      {grammarScanning ? (
+      {grammarScanning && (
         <div className="resume-review-progress" aria-busy="true">
           <p>
             {engineReady
@@ -175,125 +187,133 @@ export function AtsReviewContent({
             You can close this review and keep editing while it finishes.
           </p>
         </div>
-      ) : (
-        <>
-          {grammarError && (
-            <p role="alert" className="air-help air-help--error">
-              {grammarError}
-            </p>
-          )}
-          <header className="resume-review-summary">
-            <div>
-              <h3>
-                Résumé scored{" "}
-                <span style={{ color: atsBand.color }}>{atsBand.label.toLowerCase()}</span> on ATS
-                {report.writingReady && (
-                  <>
-                    ,{" "}
-                    <span style={{ color: writingBand.color }}>
-                      {writingBand.label.toLowerCase()}
-                    </span>{" "}
-                    on writing
-                  </>
-                )}
-                .
-              </h3>
-              <p>
-                {report.atsScore >= 85
-                  ? "The résumé has clear structure for automated parsing."
-                  : report.atsScore >= 55
-                    ? "Review the suggestions to improve structure and coverage."
-                    : "Review the fundamentals of structure, content and coverage."}{" "}
-                {issueCount > 0 ? (
-                  <>
-                    {issueCount} issue{issueCount === 1 ? "" : "s"} to review.
-                  </>
-                ) : (
-                  "No blocking issues detected."
-                )}
-              </p>
-            </div>
-            <div className="resume-review-scores">
-              <Score label="ATS" value={report.atsScore} band={atsBand} />
-              <Score
-                label="Writing"
-                value={report.writingReady ? report.writingScore : null}
-                band={writingBand}
-                pending={grammarError ? "Unavailable" : report.grammar ? "Add text" : "Pending"}
-              />
-            </div>
-          </header>
-          <div ref={tabAnchorRef} className="resume-review-tabs-anchor">
-            <div
-              className="air-segments resume-review-tabs"
-              role="tablist"
-              aria-label="ATS review sections"
-            >
-              {TABS.map(({ id: key, label }) => {
-                const count =
-                  key === "keywords" && hasJobDescription && kwTotal > 0
-                    ? `${report.keywords.matched.length}/${kwTotal}`
-                    : key === "insights" && report.wins.length + issueCount > 0
-                      ? String(report.wins.length + issueCount)
-                      : null;
-                return (
-                  <button
-                    key={key}
-                    ref={(el) => {
-                      tabRefs.current[key] = el;
-                    }}
-                    type="button"
-                    id={`${id}-tab-${key}`}
-                    role="tab"
-                    aria-controls={`${id}-panel-${key}`}
-                    aria-selected={tab === key}
-                    tabIndex={tab === key ? 0 : -1}
-                    onClick={(event) => {
-                      event.currentTarget.focus({ preventScroll: true });
-                      selectTab(key);
-                    }}
-                    onKeyDown={(event) => onTabKeyDown(event, key)}
-                  >
-                    {label}
-                    {count !== null && <span className="resume-review-tab-count">{count}</span>}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          {TABS.map(({ id: key }) => (
-            <div
-              key={key}
-              id={`${id}-panel-${key}`}
-              role="tabpanel"
-              aria-labelledby={`${id}-tab-${key}`}
-              tabIndex={tab === key ? 0 : -1}
-              hidden={tab !== key}
-              className="resume-review-pane"
-            >
-              {tab === key &&
-                (key === "overview" ? (
-                  <AtsOverviewPane
-                    report={report}
-                    hasJobDescription={hasJobDescription}
-                    grammarError={grammarError}
-                  />
-                ) : key === "keywords" ? (
-                  <AtsKeywordsPane
-                    report={report}
-                    resume={resume}
-                    hasJobDescription={hasJobDescription}
-                    onOpenJdEditor={onOpenJdEditor}
-                  />
-                ) : key === "insights" ? (
-                  <AtsInsightsPane report={report} onJumpToField={onJumpToField} />
-                ) : (
-                  <AtsParsePreview resume={resume} />
-                ))}
-            </div>
-          ))}
-        </>
       )}
+      <>
+        {grammarError && (
+          <p role="alert" className="air-help air-help--error">
+            {grammarError}
+          </p>
+        )}
+        <header className="resume-review-summary">
+          <div>
+            <h3>
+              Résumé scored{" "}
+              <span style={{ color: atsBand.color }}>{atsBand.label.toLowerCase()}</span> on ATS
+              {report.writingReady && (
+                <>
+                  ,{" "}
+                  <span style={{ color: writingBand.color }}>
+                    {writingBand.label.toLowerCase()}
+                  </span>{" "}
+                  on writing
+                </>
+              )}
+              .
+            </h3>
+            <p>
+              {report.atsScore >= 85
+                ? "The résumé has clear structure for automated parsing."
+                : report.atsScore >= 55
+                  ? "Review the suggestions to improve structure and coverage."
+                  : "Review the fundamentals of structure, content and coverage."}{" "}
+              {issueCount > 0 ? (
+                <>
+                  {issueCount} issue{issueCount === 1 ? "" : "s"} to review.
+                </>
+              ) : (
+                "No blocking issues detected."
+              )}
+            </p>
+          </div>
+          <div className="resume-review-scores">
+            <Score label="ATS" value={report.atsScore} band={atsBand} />
+            <Score
+              label="Writing"
+              value={report.writingReady ? report.writingScore : null}
+              band={writingBand}
+              pending={
+                !writingSupported
+                  ? "English only"
+                  : grammarError
+                    ? "Unavailable"
+                    : report.grammar
+                      ? "Add text"
+                      : "Pending"
+              }
+            />
+          </div>
+        </header>
+        <div ref={tabAnchorRef} className="resume-review-tabs-anchor">
+          <div
+            className="air-segments resume-review-tabs"
+            role="tablist"
+            aria-label="ATS review sections"
+          >
+            {TABS.map(({ id: key, label }) => {
+              const count =
+                key === "keywords" && hasJobDescription && kwTotal > 0
+                  ? `${report.keywords.matched.length}/${kwTotal}`
+                  : key === "insights" && report.wins.length + issueCount > 0
+                    ? String(report.wins.length + issueCount)
+                    : null;
+              return (
+                <button
+                  key={key}
+                  ref={(el) => {
+                    tabRefs.current[key] = el;
+                  }}
+                  type="button"
+                  id={`${id}-tab-${key}`}
+                  role="tab"
+                  aria-controls={`${id}-panel-${key}`}
+                  aria-selected={tab === key}
+                  tabIndex={tab === key ? 0 : -1}
+                  onClick={(event) => {
+                    event.currentTarget.focus({ preventScroll: true });
+                    selectTab(key);
+                  }}
+                  onKeyDown={(event) => onTabKeyDown(event, key)}
+                >
+                  {label}
+                  {count !== null && <span className="resume-review-tab-count">{count}</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        {TABS.map(({ id: key }) => (
+          <div
+            key={key}
+            id={`${id}-panel-${key}`}
+            role="tabpanel"
+            aria-labelledby={`${id}-tab-${key}`}
+            tabIndex={tab === key ? 0 : -1}
+            hidden={tab !== key}
+            className="resume-review-pane"
+          >
+            {tab === key &&
+              (key === "overview" ? (
+                <AtsOverviewPane
+                  report={report}
+                  hasJobDescription={hasJobDescription}
+                  grammarError={grammarError}
+                  writingSupported={writingSupported}
+                />
+              ) : key === "keywords" ? (
+                <AtsKeywordsPane
+                  report={report}
+                  onDecision={onDecision}
+                  hasJobDescription={hasJobDescription}
+                  onOpenJdEditor={onOpenJdEditor}
+                />
+              ) : key === "insights" ? (
+                <AtsInsightsPane report={report} onJumpToField={onJumpToField} />
+              ) : (
+                <AtsParsePreview resume={resume} />
+              ))}
+          </div>
+        ))}
+      </>
     </div>
   );
 }

@@ -152,7 +152,7 @@ describe("CloakResume family contract", () => {
     expect(landing).not.toContain("mountAirLight");
     expect(privacy).toContain('className="air-modal resume-policy"');
     expect(privacy).toContain("Complete privacy policy");
-    expect(policy).toContain('PRIVACY_DATE = "2026-11-14"');
+    expect(policy).toContain('PRIVACY_DATE = "2026-12-02"');
     expect(privacy).toContain("dateTime={PRIVACY_DATE}");
     expect(privacy).toContain("{PRIVACY_LEAD}");
     expect(policy).toContain("date={PRIVACY_DATE}");

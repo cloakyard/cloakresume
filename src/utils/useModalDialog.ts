@@ -114,6 +114,9 @@ export function useModalDialog<T extends HTMLElement = HTMLDivElement>({
     const focusTimer = window.setTimeout(() => {
       const dialog = dialogRef.current;
       if (!dialog || !isTopDialog()) return;
+      // A pointer or keyboard action may focus a field before this deferred
+      // initial focus runs. Preserve that choice, including in nested sheets.
+      if (document.activeElement !== dialog && dialog.contains(document.activeElement)) return;
       const target = initialFocusRef?.current ?? getFocusableElements(dialog)[0] ?? dialog;
       target.focus({ preventScroll: true });
     }, 0);

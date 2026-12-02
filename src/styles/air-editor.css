@@ -1347,7 +1347,6 @@ textarea.resume-writing-field[data-resizable="false"] {
   font-variant-numeric: tabular-nums;
 }
 .resume-review-fixes,
-.resume-review-keywords,
 .resume-review-findings {
   list-style: none;
   margin: 0;
@@ -1397,31 +1396,6 @@ textarea.resume-writing-field[data-resizable="false"] {
 }
 .resume-review-guidance > button {
   max-inline-size: 100%;
-}
-.resume-review-keywords {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: 0 24px;
-  margin-block-start: 16px;
-}
-.resume-review-keywords > li {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding-block: 12px;
-  border-bottom: 1px solid var(--air-line);
-}
-.resume-review-keywords > li > svg {
-  flex-shrink: 0;
-  align-self: start;
-  margin-block-start: 2px;
-}
-.resume-review-keyword {
-  flex: 1;
-  min-inline-size: 0;
-}
-.resume-review-keywords .resume-review-meta {
-  flex-shrink: 0;
 }
 .resume-review-success {
   color: var(--air-success);
@@ -1667,4 +1641,82 @@ button.resume-review-finding:focus-visible {
 }
 .resume-editor--compact .resume-section-close {
   min-height: 48px;
+}
+
+.resume-review-requirements {
+  list-style: none;
+  padding: 0;
+  margin-block: 16px;
+}
+
+.resume-review-requirements > li {
+  display: grid;
+  gap: 8px;
+  padding-block: 16px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  border-block-end: 1px solid var(--air-line);
+}
+
+.resume-review-requirements .air-button {
+  justify-self: start;
+}
+
+.resume-review-requirements select {
+  max-inline-size: 100%;
+}
+
+.resume-pdf-report {
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+  font-size: var(--air-text-body);
+}
+.resume-pdf-report :is(h3, h4, p, dl, dd, pre) {
+  margin: 0;
+}
+.resume-pdf-report :is(h3, h4, dt) {
+  font-weight: 600;
+}
+.resume-pdf-report dl {
+  display: grid;
+  gap: 8px;
+}
+.resume-pdf-report details summary {
+  cursor: pointer;
+  padding-block: 8px;
+}
+.resume-pdf-report pre {
+  padding-block: 8px;
+  white-space: pre-wrap;
+  font-family: inherit;
+  color: var(--air-ink-secondary);
+}
+.resume-pdf-report button {
+  justify-self: start;
+}
+
+.resume-draft-list {
+  display: grid;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.resume-draft-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.resume-draft-name {
+  justify-content: space-between;
+  text-align: start;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.resume-draft-context {
+  margin: 0;
+  overflow-wrap: anywhere;
 }

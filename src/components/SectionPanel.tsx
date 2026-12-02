@@ -13,6 +13,7 @@ import { SECTIONS, type SectionId } from "./SectionRail.tsx";
 
 interface Props {
   active: SectionId;
+  applicationLabel: string;
   resume: ResumeData;
   onChange: (next: ResumeData) => void;
   jobDescription: string;
@@ -24,6 +25,7 @@ interface Props {
 
 export function SectionPanel({
   active,
+  applicationLabel,
   resume,
   onChange,
   jobDescription,
@@ -37,6 +39,7 @@ export function SectionPanel({
     <section aria-label={`${meta.label} editor`} className="resume-section print:hidden">
       <header className="resume-section-heading">
         <div className="flex-1 min-w-0">
+          {applicationLabel && <p className="air-help resume-draft-context">{applicationLabel}</p>}
           <h2 className="resume-section-title">
             <span>{meta.label}</span>
             {meta.id === "jd" && <span className="resume-section-optional">Optional</span>}

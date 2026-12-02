@@ -23,7 +23,7 @@ interface Dimension {
 function buildAtsDimensions(report: AtsReport, hasJd: boolean): Dimension[] {
   const find = (cat: string) => report.atsBreakdown.find((b) => b.category === cat);
   const summary = find("Professional summary");
-  const bullets = find("Experience bullets");
+  const bullets = find("Achievement bullets");
   const impact = find("Quantifiable impact");
   const contact = find("Contact details");
   const edu = find("Education");
@@ -58,7 +58,7 @@ function buildAtsDimensions(report: AtsReport, hasJd: boolean): Dimension[] {
       tone: toneColor(formatPct),
     },
     {
-      label: "Keyword coverage",
+      label: "Job requirements",
       percent: keywordPct,
       caption: hasJd ? (keyword?.note ?? "") : "Add a job description",
       tone: hasJd ? toneColor(keywordPct) : "var(--air-ink-secondary)",
@@ -83,9 +83,15 @@ interface AtsOverviewPaneProps {
   report: AtsReport;
   hasJobDescription: boolean;
   grammarError?: string | null;
+  writingSupported?: boolean;
 }
 
-export function AtsOverviewPane({ report, hasJobDescription, grammarError }: AtsOverviewPaneProps) {
+export function AtsOverviewPane({
+  report,
+  hasJobDescription,
+  grammarError,
+  writingSupported = true,
+}: AtsOverviewPaneProps) {
   const atsDimensions = buildAtsDimensions(report, hasJobDescription);
   const writingDimensions = buildWritingDimensions(report);
   const topFixes = report.issues.slice(0, 3);
@@ -104,22 +110,26 @@ export function AtsOverviewPane({ report, hasJobDescription, grammarError }: Ats
             sub={
               report.writingReady
                 ? `${writingDimensions.length} dimensions`
-                : grammarError
-                  ? "scan unavailable"
-                  : report.grammar
-                    ? `${report.grammar.wordsChecked} words checked`
-                    : "waiting for scan…"
+                : !writingSupported
+                  ? "structural review only"
+                  : grammarError
+                    ? "scan unavailable"
+                    : report.grammar
+                      ? `${report.grammar.wordsChecked} words checked`
+                      : "waiting for scan…"
             }
           />
           {report.writingReady ? (
             <DimensionList dimensions={writingDimensions} />
           ) : (
             <div className="resume-review-description">
-              {grammarError
-                ? "Choose Re-scan to retry the writing review."
-                : report.grammar
-                  ? "Scan complete. Add at least 20 words of summary, bullets, or other prose to receive a writing score."
-                  : "Writing analysis hasn't completed yet. Once the scan finishes, spelling, grammar, style, and readability each get their own score."}
+              {!writingSupported
+                ? "Writing checks are available for US and UK English. Structure and requirement checks are available for this document."
+                : grammarError
+                  ? "Choose Re-scan to retry the writing review."
+                  : report.grammar
+                    ? "Scan complete. Add at least 20 words of summary, bullets, or other prose to receive a writing score."
+                    : "Writing analysis hasn't completed yet. Once the scan finishes, spelling, grammar, style, and readability each get their own score."}
             </div>
           )}
         </Card>

@@ -1,6 +1,6 @@
 /** Export stays directly reachable; secondary compact commands live in Actions. */
 
-import { Download, FilePlus2, Save, ScanSearch, Upload } from "lucide-react";
+import { Download, FilePlus2, Folders, Save, ScanSearch, Upload } from "lucide-react";
 import { useRef } from "react";
 import { BP, useMediaQuery } from "../utils/useMediaQuery.ts";
 
@@ -12,6 +12,7 @@ interface ToolbarActionsProps {
   onSaveFile: () => void;
   onLoadFile: (file: File) => void;
   onNewResume: () => void;
+  onDrafts: () => void;
   onScanAts: () => void;
 }
 
@@ -27,6 +28,7 @@ export function ToolbarActions({
   onSaveFile,
   onLoadFile,
   onNewResume,
+  onDrafts,
   onScanAts,
 }: ToolbarActionsProps) {
   const loadInputRef = useRef<HTMLInputElement>(null);
@@ -53,6 +55,19 @@ export function ToolbarActions({
           <ToolbarDivider />
 
           <div className="flex items-center gap-0.5">
+            <button
+              type="button"
+              className="air-icon-button air-button--quiet resume-toolbar-action"
+              aria-label="Local drafts"
+              title="Local drafts"
+              onClick={(event) => {
+                event.currentTarget.focus();
+                onDrafts();
+              }}
+            >
+              <Folders aria-hidden="true" size={18} strokeWidth={1.6} />
+              <span className="resume-toolbar-label">Drafts</span>
+            </button>
             <button
               type="button"
               onClick={(event) => {

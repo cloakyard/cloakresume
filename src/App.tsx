@@ -11,7 +11,16 @@
  * work. Nothing ever leaves the browser.
  */
 
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { AtsReviewDialog } from "./components/AtsReviewDialog.tsx";
 import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
 import { Layout } from "./components/Layout.tsx";
@@ -20,9 +29,14 @@ import { ToolbarActions } from "./components/ToolbarActions.tsx";
 import { ToolbarCenter } from "./components/ToolbarCenter.tsx";
 import { ToolbarOverflow } from "./components/ToolbarOverflow.tsx";
 import { SectionPanel } from "./components/SectionPanel.tsx";
-import { SECTIONS, type SectionId } from "./components/SectionRail.tsx";
+import { type SectionId } from "./components/SectionRail.tsx";
 import type { MobileView } from "./components/ViewSegment.tsx";
 import { Preview } from "./components/Preview.tsx";
+import {
+  PdfExportReport,
+  downloadPdf,
+  type ExportedResume,
+} from "./components/PdfExportReport.tsx";
 
 // Keep review panes lazy while dismissal/focus remain available in the shared frame.
 const AtsReviewContent = lazy(() =>
@@ -34,89 +48,87 @@ import { ConfirmDialog } from "./components/ConfirmDialog.tsx";
 import { generateSampleResume } from "./data/sampleResume.ts";
 import { TEMPLATES } from "./templates/index.ts";
 import type { ResumeData, TemplateId } from "./types.ts";
-import { derivePalette, normalizePrimaryColor } from "./utils/colors.ts";
+import { derivePalette } from "./utils/colors.ts";
+import { DraftLibrary } from "./components/DraftLibrary.tsx";
+import {
+  BASE_DRAFT,
+  DEFAULT_TEMPLATE_ID,
+  createApplication,
+  initialDraft,
+  listDrafts,
+  readDraft,
+  rememberDraft,
+  emptyBase,
+  resolveTemplateId,
+  type DraftContent,
+  type LocalDraft,
+} from "./utils/drafts.ts";
 import { useAutosave } from "./utils/useAutosave.ts";
 import { computeAts } from "./utils/ats.ts";
+import { withRequirementDecision } from "./utils/requirements.ts";
 import { useGrammarScan } from "./utils/grammar.ts";
 import { FieldIssuesProvider } from "./utils/fieldIssues.tsx";
 import { ProfileTitleOverflowContext } from "./utils/profileTitle.ts";
 import { highlightField } from "./utils/highlightField.ts";
-import {
-  buildDownloadFilename,
-  downloadResumeFile,
-  normalizeResumeData,
-  readResumeFile,
-} from "./utils/fileIO.ts";
-import { DEFAULT_PAPER_SIZE, resolvePaperSize, type PaperSize } from "./utils/paperSize.ts";
+import { buildDownloadFilename, downloadResumeFile, readResumeFile } from "./utils/fileIO.ts";
+import { type PaperSize } from "./utils/paperSize.ts";
 import { blankResume, resumeHasContent } from "./data/blankResume.ts";
-
-const LS_KEY = "cloakresume:v1";
-const DEFAULT_TEMPLATE_ID: TemplateId = "classic-sidebar";
-const DEFAULT_PRIMARY = "#047857";
-
-/** Accept only known template ids; fall back silently so a removed template can't crash the preview. */
-function resolveTemplateId(candidate: unknown): TemplateId {
-  if (typeof candidate === "string" && Object.hasOwn(TEMPLATES, candidate)) {
-    return candidate as TemplateId;
-  }
-  return DEFAULT_TEMPLATE_ID;
-}
-
-interface Persisted {
-  resume: ResumeData;
-  templateId: TemplateId;
-  primary: string;
-  paperSize: PaperSize;
-  jobDescription: string;
-  activeSection: SectionId;
-  /** ISO timestamp of the most recent persistence write. Surfaced on
-   *  the landing "Resume editing" CTA as a "Saved 2h ago" caption.
-   *  Undefined on first run (no record yet) and on records written
-   *  before this field was introduced. */
-  savedAt?: string;
-}
 
 interface AppNotice {
   title: string;
   description: string;
 }
 
-type PersistedInput = Partial<Persisted>;
-
-function loadPersisted(): Persisted {
-  const defaults: Persisted = {
-    resume: blankResume,
-    templateId: DEFAULT_TEMPLATE_ID,
-    primary: DEFAULT_PRIMARY,
-    paperSize: DEFAULT_PAPER_SIZE,
-    jobDescription: "",
-    activeSection: "profile",
-  };
-  try {
-    const raw = localStorage.getItem(LS_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as PersistedInput;
-      if (parsed.resume && typeof parsed.resume === "object") {
-        return {
-          resume: normalizeResumeData(parsed.resume),
-          templateId: resolveTemplateId(parsed.templateId),
-          primary: normalizePrimaryColor(parsed.primary),
-          paperSize: resolvePaperSize(parsed.paperSize),
-          jobDescription: typeof parsed.jobDescription === "string" ? parsed.jobDescription : "",
-          activeSection:
-            SECTIONS.find((section) => section.id === parsed.activeSection)?.id ?? "profile",
-          savedAt: typeof parsed.savedAt === "string" ? parsed.savedAt : undefined,
-        };
-      }
-    }
-  } catch {
-    // Corrupted storage — fall through to defaults.
-  }
-  return defaults;
+export function App() {
+  const [session, setSession] = useState(() => ({
+    draft: initialDraft(),
+    editing: false,
+    message: "",
+  }));
+  useEffect(() => {
+    rememberDraft(session.draft.key, false);
+  }, [session.draft.key]);
+  const switchDraft = useCallback((draft: LocalDraft, message = "") => {
+    rememberDraft(draft.key);
+    setSession({ draft, editing: true, message });
+  }, []);
+  return (
+    <DraftEditor
+      key={session.draft.key}
+      opened={session.draft}
+      editing={session.editing}
+      message={session.message}
+      switchDraft={switchDraft}
+    />
+  );
 }
 
-export function App() {
-  const initial = useMemo(() => loadPersisted(), []);
+function DraftEditor({
+  opened,
+  editing,
+  message,
+  switchDraft,
+}: {
+  opened: LocalDraft;
+  editing: boolean;
+  message: string;
+  switchDraft: (draft: LocalDraft, message?: string) => void;
+}) {
+  const initial = opened.content;
+  const [applicationLabel, setApplicationLabel] = useState(initial.applicationLabel);
+  const [draftsOpen, setDraftsOpen] = useState(false);
+  useEffect(() => {
+    if (!applicationLabel) return;
+    const previous = document.title;
+    document.title = `${applicationLabel} · CloakResume`;
+    return () => {
+      document.title = previous;
+    };
+  }, [applicationLabel]);
+  useEffect(() => {
+    if (editing && !message)
+      document.getElementById("editor-content")?.focus({ preventScroll: true });
+  }, [editing, message]);
   const [resume, setResume] = useState<ResumeData>(initial.resume);
   const [titleOverflows, setTitleOverflows] = useState(false);
   const [templateId, setTemplateId] = useState<TemplateId>(initial.templateId);
@@ -132,12 +144,13 @@ export function App() {
     setMobileSectionOpen(true);
   }, []);
   const [atsOpen, setAtsOpen] = useState(false);
+  const [initialReviewTab, setInitialReviewTab] = useState<"overview" | "keywords">("overview");
   /**
    * The start landing shows on every app load — users always land here first and
    * pick "Resume editing" (when there's saved work) or one of the
    * fresh-start tiles. Mid-session "New" flow re-opens it with the same UI.
    */
-  const [showLanding, setShowLanding] = useState(true);
+  const [showLanding, setShowLanding] = useState(!editing);
   /**
    * True when the current résumé has any user-entered content — gates
    * the "Resume editing" tile on the welcome screen so it only shows
@@ -146,9 +159,20 @@ export function App() {
    * editor with no clear way back).
    */
   const hasSavedWork = useMemo(
-    () => resumeHasContent(resume) || jobDescription.trim().length > 0,
+    () =>
+      resumeHasContent(resume) ||
+      jobDescription.trim().length > 0 ||
+      Boolean(resume.review?.language && resume.review.language !== "en-US"),
     [resume, jobDescription],
   );
+  const hasSavedApplications = useMemo(() => {
+    if (!showLanding || hasSavedWork) return false;
+    try {
+      return listDrafts().some((draft) => draft.key !== BASE_DRAFT);
+    } catch {
+      return false;
+    }
+  }, [showLanding, hasSavedWork]);
   const latestHasSavedWork = useRef(hasSavedWork);
   useEffect(() => {
     latestHasSavedWork.current = hasSavedWork;
@@ -159,16 +183,56 @@ export function App() {
   const [pendingFile, setPendingFile] = useState<Awaited<ReturnType<typeof readResumeFile>> | null>(
     null,
   );
+  const replacePreview = useRef<{ before: string | null } | undefined>(undefined);
   const [loadingFile, setLoadingFile] = useState(false);
   const fileLoadInFlight = useRef(false);
   /** Family notice used for recoverable file and export failures. */
-  const [notice, setNotice] = useState<AppNotice | null>(null);
+  const [notice, setNotice] = useState<AppNotice | null>(
+    message ? { title: "Local drafts", description: message } : null,
+  );
 
   const persisted = useMemo(
-    () => ({ resume, templateId, primary, paperSize, jobDescription, activeSection }),
-    [resume, templateId, primary, paperSize, jobDescription, activeSection],
+    () => ({
+      resume,
+      templateId,
+      primary,
+      paperSize,
+      jobDescription,
+      activeSection,
+      applicationLabel,
+    }),
+    [resume, templateId, primary, paperSize, jobDescription, activeSection, applicationLabel],
   );
-  const { error: saveError, savedAt, flush } = useAutosave(LS_KEY, persisted, !showLanding);
+  const acceptContent = useCallback((content: DraftContent) => {
+    setResume(content.resume);
+    setTemplateId(content.templateId);
+    setPrimary(content.primary);
+    setPaperSize(content.paperSize);
+    setJobDescription(content.jobDescription);
+    setActiveSection(content.activeSection);
+    setApplicationLabel(content.applicationLabel);
+  }, []);
+  const returnToBase = useCallback(() => {
+    const base = readDraft(BASE_DRAFT) ?? emptyBase();
+    switchDraft(base, "The application copy was removed. Your base résumé is open.");
+  }, [switchDraft]);
+  const {
+    error: saveError,
+    savedAt,
+    flush,
+    flushInPlace,
+    replacement,
+  } = useAutosave(opened, persisted, !showLanding, acceptContent, switchDraft, returnToBase);
+  const openDrafts = () => {
+    if (exportInFlight.current || fileLoadInFlight.current) {
+      setNotice({
+        title: "File operation in progress",
+        description: "Finish the current file operation before switching drafts.",
+      });
+      return;
+    }
+    if (flushInPlace()) setDraftsOpen(true);
+  };
   useEffect(() => {
     if (saveError) setNotice({ title: "Draft not saved", description: saveError });
   }, [saveError]);
@@ -198,6 +262,7 @@ export function App() {
   );
 
   const openAts = useCallback(() => {
+    setInitialReviewTab("overview");
     runGrammarScan();
     setAtsOpen(true);
   }, [runGrammarScan]);
@@ -205,10 +270,19 @@ export function App() {
   // Only the current document revision needs a background scan. An edit made
   // during the initial engine download must also be scanned when it becomes ready.
   useEffect(() => {
-    if (!grammarEngineReady || grammarScanning || grammarReport || grammarError) return;
+    if ((!atsOpen && !grammarEngineReady) || grammarScanning || grammarReport || grammarError)
+      return;
     const id = window.setTimeout(runGrammarScan, 800);
     return () => window.clearTimeout(id);
-  }, [resume, grammarEngineReady, grammarScanning, grammarReport, grammarError, runGrammarScan]);
+  }, [
+    resume,
+    atsOpen,
+    grammarEngineReady,
+    grammarScanning,
+    grammarReport,
+    grammarError,
+    runGrammarScan,
+  ]);
 
   /** Switch the rail to the JD section when the user clicks "add JD" in the panel. */
   const focusJdEditor = useCallback(() => {
@@ -252,6 +326,13 @@ export function App() {
   const exportInFlight = useRef(false);
   const [exporting, setExporting] = useState(false);
   const [exportStatus, setExportStatus] = useState("");
+  const [pdfReport, setPdfReport] = useState<(ExportedResume & { id: number }) | null>(null);
+  const pdfSequence = useRef(0);
+  const exportRevision = useRef(0);
+  useLayoutEffect(() => {
+    exportRevision.current++;
+  }, [resume, templateId, primary, paperSize, applicationLabel]);
+  const [pdfReportOpen, setPdfReportOpen] = useState(false);
 
   const handleExportPdf = useCallback(async () => {
     if (exportInFlight.current) return;
@@ -269,9 +350,19 @@ export function App() {
     setExporting(true);
     setExportStatus("Preparing your PDF…");
     try {
+      const revision = exportRevision.current;
       // Keep the PDF renderer out of the initial editor bundle.
       const { exportResumeToPdf } = await import("./utils/pdfExport.ts");
-      await exportResumeToPdf(root, buildDownloadFilename(resume.profile.name, "pdf"), paperSize);
+      const filename = buildDownloadFilename(resume.profile.name, "pdf", applicationLabel);
+      const prepared = await exportResumeToPdf(
+        root,
+        { name: resume.profile.name, title: resume.profile.title, contact: resume.contact },
+        paperSize,
+        () => exportRevision.current === revision,
+      );
+      downloadPdf(prepared.original.blob, filename);
+      setPdfReport({ filename, id: ++pdfSequence.current, ...prepared });
+      setPdfReportOpen(true);
       setExportStatus("PDF download started.");
     } catch (err) {
       setExportStatus("PDF export failed. Dismiss the message, then try again.");
@@ -285,30 +376,49 @@ export function App() {
       exportInFlight.current = false;
       setExporting(false);
     }
-  }, [resume.profile.name, paperSize]);
+  }, [resume.profile, resume.contact, paperSize, applicationLabel]);
 
   const handleSaveFile = useCallback(() => {
     try {
-      downloadResumeFile({ resume, templateId, primary, paperSize, jobDescription });
+      downloadResumeFile({
+        resume,
+        templateId,
+        primary,
+        paperSize,
+        jobDescription,
+        applicationLabel,
+      });
     } catch (err) {
       setNotice({
         title: "Resume file couldn’t be saved",
         description: `Your draft is still here. ${err instanceof Error ? err.message : "Please try again."}`,
       });
     }
-  }, [resume, templateId, primary, paperSize, jobDescription]);
+  }, [resume, templateId, primary, paperSize, jobDescription, applicationLabel]);
 
-  const applyFile = useCallback((payload: Awaited<ReturnType<typeof readResumeFile>>) => {
-    setResume(payload.resume);
-    setTemplateId(resolveTemplateId(payload.templateId));
-    setPrimary(payload.primary);
-    setPaperSize(payload.paperSize);
-    setJobDescription(payload.jobDescription);
-    setActiveSection("profile");
-    setMobileSectionOpen(true);
-    setMobileView("panel");
-    setShowLanding(false);
-  }, []);
+  const applyFile = useCallback(
+    (payload: Awaited<ReturnType<typeof readResumeFile>>) => {
+      setResume(payload.resume);
+      setApplicationLabel(payload.applicationLabel ?? opened.content.applicationLabel);
+      setTemplateId(resolveTemplateId(payload.templateId));
+      setPrimary(payload.primary);
+      setPaperSize(payload.paperSize);
+      setJobDescription(payload.jobDescription);
+      setActiveSection("profile");
+      setMobileSectionOpen(true);
+      setMobileView("panel");
+      setShowLanding(false);
+    },
+    [opened.content.applicationLabel],
+  );
+
+  const captureReplaceTarget = useCallback(() => {
+    try {
+      replacePreview.current = { before: localStorage.getItem(opened.key) };
+    } catch {
+      replacePreview.current = undefined;
+    }
+  }, [opened.key]);
 
   const handleLoadFile = useCallback(
     async (file: File) => {
@@ -316,10 +426,15 @@ export function App() {
       fileLoadInFlight.current = true;
       setLoadingFile(true);
       try {
+        if (!flushInPlace()) return;
+        captureReplaceTarget();
         const payload = await readResumeFile(file);
         // Validate before asking to replace; a bad file must never discard a draft.
         if (latestHasSavedWork.current) setPendingFile(payload);
-        else applyFile(payload);
+        else {
+          replacement.current = replacePreview.current;
+          applyFile(payload);
+        }
       } catch (err) {
         setNotice({
           title: "Resume file couldn't be opened",
@@ -330,8 +445,17 @@ export function App() {
         setLoadingFile(false);
       }
     },
-    [applyFile],
+    [applyFile, flushInPlace, captureReplaceTarget, replacement],
   );
+
+  const prepareStart = (data: ResumeData) => {
+    if (!hasSavedWork) {
+      startWithResume(data);
+      return;
+    }
+    captureReplaceTarget();
+    setPendingStart(data);
+  };
 
   /** Welcome-screen → seed with the given resume data and close the overlay. */
   const startWithResume = useCallback((data: ResumeData) => {
@@ -355,8 +479,9 @@ export function App() {
 
   const confirmNewResume = useCallback(() => {
     setNewConfirmOpen(false);
+    if (!flushInPlace()) return;
     setShowLanding(true);
-  }, []);
+  }, [flushInPlace]);
 
   const dismissLanding = useCallback(() => {
     setShowLanding(false);
@@ -404,6 +529,7 @@ export function App() {
                 onSaveFile={handleSaveFile}
                 onLoadFile={handleLoadFile}
                 onNewResume={handleNewResume}
+                onDrafts={openDrafts}
                 onScanAts={openAts}
               />
               <ToolbarOverflow
@@ -417,6 +543,7 @@ export function App() {
                 exportStatus={exportStatus}
                 loadingFile={loadingFile}
                 onNewResume={handleNewResume}
+                onDrafts={openDrafts}
                 onSaveFile={handleSaveFile}
                 onLoadFile={handleLoadFile}
               />
@@ -432,12 +559,16 @@ export function App() {
             <FieldIssuesProvider report={grammarReport}>
               <ProfileTitleOverflowContext value={titleOverflows}>
                 <SectionPanel
+                  applicationLabel={applicationLabel}
                   active={activeSection}
                   resume={resume}
                   onChange={setResume}
                   jobDescription={jobDescription}
                   onJobDescriptionChange={setJobDescription}
-                  onAnalyze={openAts}
+                  onAnalyze={() => {
+                    openAts();
+                    setInitialReviewTab("keywords");
+                  }}
                   onClose={() => setMobileSectionOpen(false)}
                 />
               </ProfileTitleOverflowContext>
@@ -470,7 +601,22 @@ export function App() {
                 report={atsReport}
                 resume={resume}
                 hasJobDescription={jobDescription.trim().length > 0}
+                initialTab={initialReviewTab}
+                onLanguageChange={(language) =>
+                  setResume((current) => ({ ...current, review: { ...current.review, language } }))
+                }
                 onOpenJdEditor={focusJdEditor}
+                onDecision={(requirement, choice) =>
+                  setResume((current) => ({
+                    ...current,
+                    review: withRequirementDecision(
+                      current.review,
+                      jobDescription,
+                      requirement,
+                      choice,
+                    ),
+                  }))
+                }
                 grammarScanning={grammarScanning}
                 grammarError={grammarError}
                 engineReady={grammarEngineReady}
@@ -486,19 +632,15 @@ export function App() {
 
       {showLanding && (
         <CloakWorkbenchLanding
-          onStartBlank={() =>
-            hasSavedWork ? setPendingStart(blankResume) : startWithResume(blankResume)
-          }
-          onLoadSample={() =>
-            hasSavedWork
-              ? setPendingStart(generateSampleResume())
-              : startWithResume(generateSampleResume())
-          }
+          onStartBlank={() => prepareStart(blankResume)}
+          onLoadSample={() => prepareStart(generateSampleResume())}
           onLoadFile={handleLoadFile}
           loading={loadingFile}
           onDismiss={hasSavedWork ? dismissLanding : undefined}
-          onResumeEditing={hasSavedWork ? dismissLanding : undefined}
-          lastSavedAt={hasSavedWork ? (savedAt ?? initial.savedAt) : undefined}
+          onResumeEditing={hasSavedWork || opened.key !== BASE_DRAFT ? dismissLanding : undefined}
+          onDrafts={hasSavedWork || hasSavedApplications ? openDrafts : undefined}
+          applicationLabel={applicationLabel}
+          lastSavedAt={hasSavedWork ? (savedAt ?? opened.savedAt) : undefined}
         />
       )}
 
@@ -509,12 +651,15 @@ export function App() {
         confirmLabel="Replace draft"
         tone="danger"
         onConfirm={() => {
+          replacement.current = replacePreview.current;
           if (pendingFile) applyFile(pendingFile);
           else if (pendingStart) startWithResume(pendingStart);
+          replacePreview.current = undefined;
           setPendingFile(null);
           setPendingStart(null);
         }}
         onCancel={() => {
+          replacePreview.current = undefined;
           setPendingFile(null);
           setPendingStart(null);
         }}
@@ -528,6 +673,49 @@ export function App() {
         cancelLabel="Cancel"
         onConfirm={confirmNewResume}
         onCancel={() => setNewConfirmOpen(false)}
+      />
+
+      {pdfReport && (
+        <PdfExportReport
+          key={pdfReport.id}
+          report={pdfReport}
+          open={pdfReportOpen}
+          onClose={() => setPdfReportOpen(false)}
+          onAfterClose={() => setPdfReport(null)}
+          onBusyChange={(busy) => {
+            exportInFlight.current = busy;
+            setExporting(busy);
+          }}
+        />
+      )}
+      <DraftLibrary
+        open={draftsOpen}
+        current={opened.key}
+        applicationLabel={applicationLabel}
+        onClose={() => setDraftsOpen(false)}
+        onSelect={(draft) => {
+          if (!flushInPlace()) return;
+          if (draft.key === opened.key) {
+            setDraftsOpen(false);
+            setShowLanding(false);
+          } else switchDraft(draft);
+        }}
+        onCreate={(name) => {
+          if (!flushInPlace()) return;
+          const original = readDraft(opened.key)?.content ?? persisted;
+          const review = original.resume.review?.language
+            ? { language: original.resume.review.language }
+            : undefined;
+          switchDraft(
+            createApplication(
+              { ...original, resume: { ...original.resume, review }, jobDescription: "" },
+              name,
+            ),
+          );
+        }}
+        onDeleted={(key) => {
+          if (key === opened.key) returnToBase();
+        }}
       />
 
       <ReloadPrompt beforeReload={beforeReload} />

@@ -25,10 +25,11 @@ Build, tailor, review and export a résumé in your browser. The application kee
 
 CloakResume is a browser-native editor for the complete résumé workflow:
 
-- **Build** — edit profile, contact, experience, education, projects, skills, certifications, awards, languages, interests, tools, stats, extras, and custom sections.
-- **Tailor** — keep a target job description beside the draft, review structure and keyword coverage, and run local writing checks with Harper.
-- **Design** — choose from 17 live résumé layouts, set the template colour, reorder sections, and preview A4 or US Letter pages.
-- **Carry** — export PDF, save or load editable JSON, start with realistic sample content, and return to a browser-saved local draft.
+- **Build** — edit profile, contact, experience, education, projects, skills, certifications, awards, languages, interests, tools, stats, extras, and custom sections. Copy individual jobs and education entries as plain text for application forms.
+- **Tailor** — create a named application copy from your base résumé or another draft. Give the copy its own target posting, link requirements to supporting passages, and mark gaps. The base and copies can be edited independently.
+- **Review** — choose a document language. English (US and UK) supports local writing checks with Harper. Other languages support structural review and comparison with the job posting.
+- **Design** — choose from 17 live résumé layouts, set the template colour, reorder entries within a section, and preview A4 or US Letter pages.
+- **Carry** — export a PDF, inspect the extracted text and file size, or download a smaller version. Save or load an individual draft as editable JSON.
 
 The application follows [Cloakyard Air](DESIGN.md): quiet neutral surfaces,
 readable system typography, shared controls and a green career path that gathers
@@ -39,14 +40,16 @@ author-selected colours and pagination in both application themes.
 ### Portable files
 
 **Save** writes a versioned `.cloakresume.json` file containing the résumé, selected
-template, document colour, paper size, and optional job description. **Load** checks
+template, document colour, paper size, application name, review choices and optional job description. **Load** checks
 the CloakResume discriminator, normalises older or partial résumé data including nested rows, and
 restores that workbench state. The JSON workflow was verified with a real browser
 save→load round trip.
 
 **Export PDF** renders the selected A4 or US Letter document locally. Exported pages
 retain the template's visual layout while adding selectable text and link annotations.
-Export reports content outside a page or column instead of silently cropping it.
+The export report reads the finished bytes on your device, checks your name and contact details,
+and shows the text that could be extracted from each page. Both download sizes retain links and
+selectable Unicode text. Export reports content outside a page or column before download.
 The profile title supports manual line breaks and displays at most four lines in every
 template. The editor flags titles that exceed that space, and PDF export asks you to
 shorten them before continuing. The complete title remains in saved drafts.
@@ -115,14 +118,14 @@ Run `vp check`, `npx --yes knip@6.50.0`, `vp run build` and the production brows
 
 ### Technology
 
-| Area              | Technology                                                                                                    |
-| ----------------- | ------------------------------------------------------------------------------------------------------------- |
-| Application       | [React 19](https://react.dev/) + [TypeScript 7](https://www.typescriptlang.org/)                              |
-| Styling           | [Tailwind CSS 4](https://tailwindcss.com/) + app-wide design tokens                                           |
-| Build and tooling | [Vite+ (`vp`)](https://viteplus.dev/)                                                                         |
-| Writing review    | [Harper](https://writewithharper.com/) WebAssembly in a dedicated worker                                      |
-| PDF export        | [html2canvas-pro](https://github.com/yorickshan/html2canvas-pro) + [jsPDF](https://github.com/parallax/jsPDF) |
-| PWA               | [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) + Workbox                                                |
+| Area              | Technology                                                                                                                                                       |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Application       | [React 19](https://react.dev/) + [TypeScript 7](https://www.typescriptlang.org/)                                                                                 |
+| Styling           | [Tailwind CSS 4](https://tailwindcss.com/) + app-wide design tokens                                                                                              |
+| Build and tooling | [Vite+ (`vp`)](https://viteplus.dev/)                                                                                                                            |
+| Writing review    | [Harper](https://writewithharper.com/) WebAssembly in a dedicated worker                                                                                         |
+| PDF export        | [html2canvas-pro](https://github.com/yorickshan/html2canvas-pro), [pdf-lib](https://github.com/Hopding/pdf-lib), and [PDF.js](https://github.com/mozilla/pdf.js) |
+| PWA               | [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) + Workbox                                                                                                   |
 
 ## Design and assets
 

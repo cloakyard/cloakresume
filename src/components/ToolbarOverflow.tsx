@@ -10,6 +10,7 @@ import {
   Download,
   FileText,
   FilePlus2,
+  Folders,
   LayoutTemplate,
   MoreVertical,
   Palette,
@@ -36,6 +37,7 @@ interface ToolbarOverflowProps {
   exportStatus: string;
   loadingFile: boolean;
   onNewResume: () => void;
+  onDrafts: () => void;
   onSaveFile: () => void;
   onLoadFile: (file: File) => void;
 }
@@ -51,6 +53,7 @@ export function ToolbarOverflow({
   exportStatus,
   loadingFile,
   onNewResume,
+  onDrafts,
   onSaveFile,
   onLoadFile,
 }: ToolbarOverflowProps) {
@@ -172,6 +175,11 @@ export function ToolbarOverflow({
             <PaperSizeToggle value={paperSize} onChange={onPaperSizeChange} />
           </div>
           <hr />
+          <OverflowItem
+            icon={<Folders />}
+            label="Local drafts"
+            onClick={() => closeThenOpen(onDrafts)}
+          />
           <OverflowItem
             icon={<FilePlus2 />}
             label="New résumé"

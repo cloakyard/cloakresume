@@ -328,6 +328,105 @@ describe.skipIf(!existsSync(chromePath))(
       await page.keyboard.sendCharacter(value);
     }
 
+    it("restores a document language chosen before entering résumé text", async () => {
+      await page.setViewport({ width: 1440, height: 900 });
+      await page.goto(url);
+      await page.locator(".resume-hero-actions button").click();
+      await page.locator('button[aria-label="Target JD"]').click();
+      await page.select('select[name="document-language"]', "Spanish");
+      await page.reload();
+      await page.locator(".resume-continue .air-button--primary").click();
+      await page.waitForSelector('select[name="document-language"]');
+      expect(
+        await page.$eval(
+          'select[name="document-language"]',
+          (field) => (field as HTMLSelectElement).value,
+        ),
+      ).toBe("Spanish");
+    });
+
+    it("copies one role as clean application text and keeps keyboard focus", async () => {
+      await openDraft(
+        {
+          ...blankResume,
+          experience: [
+            {
+              id: "one",
+              title: "Engineer",
+              company: "North Studio",
+              location: "Pune",
+              start: "2022",
+              end: "Present",
+              bullets: ["**Built** accessible tools.", "  ", "Mentored\nnew hires."],
+            },
+            { id: "two", title: "", company: "", location: "", start: "", end: "", bullets: [] },
+          ],
+        },
+        { activeSection: "experience" },
+      );
+      await context.setPermission(
+        url,
+        { permission: { name: "clipboard-read" }, state: "granted" },
+        { permission: { name: "clipboard-write" }, state: "granted" },
+      );
+      await page.focus('button[aria-label="Copy role 1"]');
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(
+        () =>
+          document.querySelector(".resume-writing-actions [role=status]")?.textContent === "Copied",
+      );
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+        "Engineer — North Studio\nPune\n2022 – Present\n• Built accessible tools.\n• Mentored\nnew hires.",
+      );
+      expect(await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))).toBe(
+        "Copy role 1",
+      );
+      expect(
+        await page.$eval(
+          'button[aria-label="Copy role 2"]',
+          (el) => (el as HTMLButtonElement).disabled,
+        ),
+      ).toBe(true);
+    });
+
+    it("offers selectable education text when clipboard access is denied on a phone", async () => {
+      await openDraft(
+        {
+          ...blankResume,
+          education: [
+            {
+              id: "ed",
+              degree: "BSc",
+              school: "यूनिवर्सिटी",
+              location: "",
+              start: "",
+              end: "2024",
+              detail: "First class",
+            },
+          ],
+        },
+        { activeSection: "education" },
+        390,
+        true,
+      );
+      await page.evaluate(() =>
+        Object.defineProperty(navigator, "clipboard", {
+          value: {
+            writeText: () => Promise.reject(new DOMException("Unavailable", "NotAllowedError")),
+          },
+        }),
+      );
+      await page.tap('button[aria-label="Copy education entry 1"]');
+      const selector = 'textarea[aria-label="Application text for education entry 1"]';
+      await page.waitForSelector(selector, { visible: true });
+      expect(
+        await page.$eval(selector, (el) => {
+          const field = el as HTMLTextAreaElement;
+          return field.value.slice(field.selectionStart, field.selectionEnd);
+        }),
+      ).toBe("BSc — यूनिवर्सिटी\n2024\nFirst class");
+    });
+
     it.each([
       "classic-impact",
       "ledger",
@@ -828,6 +927,37 @@ describe.skipIf(!existsSync(chromePath))(
       },
     );
 
+    it("reports actual PDF text when a template loses a name, and releases the report on dismissal", async () => {
+      const name = "Original Candidate";
+      await openDraft({
+        ...blankResume,
+        profile: { name, title: "Analyst", summary: "Works in 東京." },
+        contact: [{ id: "m", kind: "email", value: "candidate@example.org" }],
+      });
+      // Simulate a template regression after it has laid out. The draft and
+      // expected identity stay intact; the report must inspect the file bytes.
+      await page.waitForSelector(".resume-root[data-template-ready] .resume-page .ats-name");
+      await page.$eval(".resume-page .ats-name", (heading) => {
+        heading.textContent = "Different Person";
+      });
+      await page.click('[aria-label="Export to PDF"]');
+      await page.waitForSelector(".resume-pdf-report");
+      expect(
+        await page.$$eval(".resume-pdf-report dd", (nodes) =>
+          nodes.map((node) => node.textContent),
+        ),
+      ).toEqual([`Could not find “${name}”`, "candidate@example.org"]);
+      await page.click(".resume-pdf-report summary");
+      expect(await page.$eval(".resume-pdf-report pre", (node) => node.textContent)).toContain(
+        "Different Person",
+      );
+      await page.click('[aria-label="Close PDF export"]');
+      await page.waitForSelector(".resume-pdf-report", { hidden: true });
+      expect(await page.evaluate(() => document.activeElement?.matches("[data-export-pdf]"))).toBe(
+        true,
+      );
+    });
+
     it("keeps extra title lines editable and blocks a truncated PDF", async () => {
       await openDraft(
         {
@@ -879,6 +1009,7 @@ describe.skipIf(!existsSync(chromePath))(
       await page.select(select, "Professional");
       expect((await savedResume()).languages[0].level).toBe("Professional");
       await page.click('nav button[aria-label="Profile"]');
+      await page.setViewport({ width: 390, height: 844, hasTouch: true });
       await resumeEditing();
       expect(
         await page.$eval(
@@ -887,9 +1018,9 @@ describe.skipIf(!existsSync(chromePath))(
         ),
       ).toBe(title);
       expect((await savedResume()).languages[0].level).toBe("Professional");
-      expect(await page.$eval(".resume-page", (element) => element.textContent)).toContain(
-        "Professional",
-      );
+      const proof = '.resume-root[data-template-ready="true"] .resume-page[data-paper-size]';
+      await page.waitForSelector(proof, { visible: true });
+      expect(await page.$eval(proof, (element) => element.textContent)).toContain("Professional");
     });
 
     async function clickText(label: string, scope = "") {
@@ -912,6 +1043,342 @@ describe.skipIf(!existsSync(chromePath))(
         { label, scope },
       );
     }
+
+    async function openSecondEditor() {
+      page.setDefaultTimeout(4000);
+      const second = await context.newPage();
+      second.setDefaultTimeout(4000);
+      await second.setViewport({ width: 1440, height: 900 });
+      await second.goto(url);
+      await second.locator(".resume-continue button:first-child").click();
+      await second.waitForSelector(".cr-editor-panel");
+      return second;
+    }
+
+    async function enterField(target: Page, selector: string, value: string) {
+      await target.$eval(
+        selector,
+        (node, text) => {
+          const el = node as HTMLInputElement | HTMLTextAreaElement;
+          const proto =
+            el.tagName === "INPUT" ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype;
+          Object.getOwnPropertyDescriptor(proto, "value")!.set!.call(el, text);
+          el.dispatchEvent(new Event("input", { bubbles: true }));
+        },
+        value,
+      );
+    }
+
+    it("merges a stale tab name with the newer headline and keeps idle tabs read-only", async () => {
+      await openDraft();
+      const original = await page.evaluate(() => localStorage.getItem("cloakresume:v1"));
+      const second = await openSecondEditor();
+      expect(await second.evaluate(() => localStorage.getItem("cloakresume:v1"))).toBe(original);
+      await enterField(page, '[name="profile-headline"]', "First tab headline");
+      await page.waitForFunction(
+        () =>
+          JSON.parse(localStorage.getItem("cloakresume:v1")!).resume.profile.title ===
+          "First tab headline",
+        { polling: 50 },
+      );
+      await enterField(second, '[name="profile-name"]', "Second tab name");
+      await second.waitForFunction(
+        () =>
+          JSON.parse(localStorage.getItem("cloakresume:v1")!).resume.profile.name ===
+          "Second tab name",
+        { polling: 50 },
+      );
+      await second.reload();
+      await second.locator(".resume-continue button:first-child").click();
+      expect(
+        await second.$eval(
+          '[name="profile-headline"]',
+          (field) => (field as HTMLTextAreaElement).value,
+        ),
+      ).toBe("First tab headline");
+      expect(
+        await second.$eval('[name="profile-name"]', (field) => (field as HTMLInputElement).value),
+      ).toBe("Second tab name");
+      expect(
+        await second.evaluate(() =>
+          Object.keys(localStorage).filter((k) => k.startsWith("cloakresume:application:")),
+        ),
+      ).toEqual([]);
+    });
+
+    it("serializes simultaneous writes and preserves both sides of a conflicting edit", async () => {
+      await openDraft();
+      const second = await openSecondEditor();
+      await Promise.all([
+        enterField(page, '[name="profile-name"]', "Shared name"),
+        enterField(second, '[name="profile-headline"]', "Shared title"),
+      ]);
+      await page.waitForFunction(
+        () => {
+          const record = JSON.parse(localStorage.getItem("cloakresume:v1")!);
+          return (
+            record.resume.profile.name === "Shared name" &&
+            record.resume.profile.title === "Shared title"
+          );
+        },
+        { polling: 50 },
+      );
+      await Promise.all([
+        enterField(page, '[name="profile-headline"]', "Version A"),
+        enterField(second, '[name="profile-headline"]', "Version B"),
+      ]);
+      await page.waitForFunction(
+        () => Object.keys(localStorage).some((k) => k.startsWith("cloakresume:application:")),
+        { polling: 50 },
+      );
+      const versions = await page.evaluate(() =>
+        Object.entries(localStorage)
+          .filter(([k]) => k === "cloakresume:v1" || k.startsWith("cloakresume:application:"))
+          .map(([, v]) => String(JSON.parse(v).resume.profile.title))
+          .sort((a, b) => a.localeCompare(b)),
+      );
+      expect(versions).toEqual(["Version A", "Version B"]);
+    });
+
+    it("saves repeated edits in a lockless browser and restores the original record", async () => {
+      await page.evaluateOnNewDocument(() => {
+        Object.defineProperty(navigator, "locks", { value: undefined });
+        Object.defineProperty(crypto, "randomUUID", { value: undefined });
+      });
+      await openDraft();
+      await fillTitle("One");
+      await page.waitForFunction(
+        () => JSON.parse(localStorage.getItem("cloakresume:v1")!).resume.profile.title === "One",
+      );
+      await fillTitle("Two");
+      await page.waitForFunction(
+        () => JSON.parse(localStorage.getItem("cloakresume:v1")!).resume.profile.title === "Two",
+      );
+      await resumeEditing();
+      expect(
+        await page.$eval(
+          '[name="profile-headline"]',
+          (field) => (field as HTMLTextAreaElement).value,
+        ),
+      ).toBe("Two");
+      expect(
+        await page.evaluate(() =>
+          Object.keys(localStorage).filter((k) => k.startsWith("cloakresume:application:")),
+        ),
+      ).toEqual([]);
+    });
+
+    it("keeps application copies independent, clears posting-specific review, and removes a copy across tabs", async () => {
+      await openDraft(
+        {
+          ...resume,
+          review: {
+            language: "es",
+            jobDescription: "Previous posting",
+            decisions: [{ requirement: "python", gap: true }],
+          },
+        },
+        { jobDescription: "Previous posting" },
+      );
+      await page.click('button[aria-label="Local drafts"]');
+      await page.type('[name="application-name"]', "Contoso Engineer");
+      await clickText("Create application copy", '[role="dialog"]');
+      await page.waitForSelector(".resume-draft-context");
+      const key = await page.evaluate(() =>
+        Object.keys(localStorage).find((k) => k.startsWith("cloakresume:application:"))!,
+      );
+      const copy = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), key);
+      expect(copy).toMatchObject({
+        applicationLabel: "Contoso Engineer",
+        jobDescription: "",
+        resume: { review: { language: "es" } },
+      });
+      expect(copy.resume.review.decisions).toBeUndefined();
+      expect(copy.resume.review.jobDescription).toBeUndefined();
+      const secondary = await openSecondEditor();
+      await page.bringToFront();
+      await fillTitle("Only this application");
+      await page.waitForFunction(
+        (k) =>
+          JSON.parse(localStorage.getItem(k)!).resume.profile.title === "Only this application",
+        { polling: 50 },
+        key,
+      );
+      expect((await savedResume()).profile.title).not.toBe("Only this application");
+      await page.click('nav button[aria-label="Experience"]');
+      await page.click('button[aria-label="Remove role 1, bullet 1"]');
+      await page.click('button[aria-label="Confirm removal of role 1, bullet 1"]');
+      await page.waitForFunction(
+        (k) => JSON.parse(localStorage.getItem(k)!).resume.experience[0].bullets.length === 0,
+        { polling: 50 },
+        key,
+      );
+      expect((await savedResume()).experience[0].bullets).toHaveLength(1);
+      await page.click('button[aria-label="Local drafts"]');
+      await page.click('button[aria-label="Remove Contoso Engineer"]');
+      await clickText("Cancel", '[role="dialog"]');
+      expect(await page.evaluate((k) => !!localStorage.getItem(k), key)).toBe(true);
+      await page.click('button[aria-label="Remove Contoso Engineer"]');
+      await clickText("Remove copy", '[role="dialog"]');
+      await secondary.waitForFunction(
+        () => document.body.textContent?.includes("The application copy was removed."),
+        { polling: 50 },
+      );
+      await secondary.reload();
+      expect(await secondary.evaluate((k) => localStorage.getItem(k), key)).toBeNull();
+      expect(
+        await secondary.evaluate(
+          () => JSON.parse(localStorage.getItem("cloakresume:v1")!).jobDescription,
+        ),
+      ).toBe("Previous posting");
+    });
+
+    it("preserves a new revision from another tab while a file replacement is pending", async () => {
+      await openDraft();
+      const second = await openSecondEditor();
+      await second.evaluate(() => {
+        const input = document.querySelector<HTMLInputElement>('input[name="resume-file"]')!;
+        const files = new DataTransfer();
+        files.items.add(
+          new File(
+            [
+              JSON.stringify({
+                kind: "cloakresume.v1",
+                templateId: "ats-plain",
+                resume: { profile: { name: "Imported candidate" } },
+              }),
+            ],
+            "saved.json",
+            { type: "application/json" },
+          ),
+        );
+        input.files = files.files;
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      await second.waitForSelector('[role="dialog"]');
+      await enterField(page, '[name="profile-headline"]', "Work during import");
+      await page.waitForFunction(
+        () =>
+          JSON.parse(localStorage.getItem("cloakresume:v1")!).resume.profile.title ===
+          "Work during import",
+        { polling: 50 },
+      );
+      await second.locator('[role="dialog"] .air-button--danger').click();
+      await second.waitForFunction(
+        () => Object.keys(localStorage).some((k) => k.startsWith("cloakresume:application:")),
+        { polling: 50 },
+      );
+      expect(
+        await second.evaluate(
+          () => JSON.parse(localStorage.getItem("cloakresume:v1")!).resume.profile.title,
+        ),
+      ).toBe("Work during import");
+      expect(
+        await second.evaluate(() => {
+          const k = Object.keys(localStorage).find((key) =>
+            key.startsWith("cloakresume:application:"),
+          )!;
+          return JSON.parse(localStorage.getItem(k)!).resume.profile.name;
+        }),
+      ).toBe("Imported candidate");
+    });
+
+    it("keeps the base and the requested name when an application copy exceeds storage quota", async () => {
+      await openDraft();
+      await page.click('[aria-label="Local drafts"]');
+      await page.type('[name="application-name"]', "Target role");
+      await page.evaluate(() => {
+        const original = Object.getOwnPropertyDescriptor(Storage.prototype, "setItem")!
+          .value as typeof Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key, value) {
+          if (key.startsWith("cloakresume:application:"))
+            throw new DOMException("Storage is full", "QuotaExceededError");
+          original.call(this, key, value);
+        };
+      });
+      await clickText("Create application copy", '[role="dialog"]');
+      await page.waitForSelector('[role="alert"]');
+      expect(
+        await page.$eval('[name="application-name"]', (field) => (field as HTMLInputElement).value),
+      ).toBe("Target role");
+      expect(
+        await page.evaluate(() =>
+          Object.keys(localStorage).some((key) => key.startsWith("cloakresume:application:")),
+        ),
+      ).toBe(false);
+      expect((await savedResume()).profile.summary).toBe("Draft for audit");
+    });
+
+    it("recovers fresh edits when the base record is malformed without changing other local drafts", async () => {
+      await page.goto(url);
+      const broken = '{"resume":{"profile":{"name":"Partial data';
+      const other = JSON.stringify({
+        resume,
+        applicationLabel: "Other role",
+        templateId: "ats-plain",
+      });
+      await page.evaluate(
+        ({ broken, other }) => {
+          localStorage.setItem("cloakresume:v1", broken);
+          localStorage.setItem("cloakresume:application:other", other);
+        },
+        { broken, other },
+      );
+      await page.reload();
+      await page.locator(".resume-hero-actions button").click();
+      await fillTitle("Fresh work");
+      await page.waitForFunction(() =>
+        document
+          .querySelector('[role="alertdialog"]')
+          ?.textContent?.includes("previous local record could not be read"),
+      );
+      expect(await page.evaluate(() => localStorage.getItem("cloakresume:v1"))).toBe(broken);
+      expect(await page.evaluate(() => localStorage.getItem("cloakresume:application:other"))).toBe(
+        other,
+      );
+      await clickText("Dismiss", '[role="alertdialog"]');
+      await resumeEditing();
+      expect(
+        await page.$eval(
+          '[name="profile-headline"]',
+          (field) => (field as HTMLTextAreaElement).value,
+        ),
+      ).toBe("Fresh work");
+    });
+
+    it("keeps an open application's edits when its saved value has an invalid shape", async () => {
+      await openDraft();
+      const base = await page.evaluate(() => localStorage.getItem("cloakresume:v1"));
+      await page.click('[aria-label="Local drafts"]');
+      await page.type('[name="application-name"]', "Existing application");
+      await clickText("Create application copy", '[role="dialog"]');
+      await page.waitForSelector(".resume-draft-context");
+      const key = await page.evaluate(() => {
+        const current = sessionStorage.getItem("cloakresume:current-draft")!;
+        localStorage.setItem(current, '{"resume":[]}');
+        return current;
+      });
+      await fillTitle("New local edit");
+      await page.waitForFunction(() =>
+        document
+          .querySelector('[role="alertdialog"]')
+          ?.textContent?.includes("previous local record could not be read"),
+      );
+      const records = await page.evaluate((original) => {
+        const recovered = sessionStorage.getItem("cloakresume:current-draft")!;
+        return {
+          base: localStorage.getItem("cloakresume:v1"),
+          broken: localStorage.getItem(original),
+          recovered: JSON.parse(localStorage.getItem(recovered)!),
+        };
+      }, key);
+      expect(records.base).toBe(base);
+      expect(records.broken).toBe('{"resume":[]}');
+      expect(records.recovered).toMatchObject({
+        applicationLabel: "Existing application (recovered copy)",
+        resume: { profile: { title: "New local edit", summary: "Draft for audit" } },
+      });
+    });
 
     async function savedResume() {
       return page.evaluate(() => {
@@ -3101,6 +3568,100 @@ describe.skipIf(!existsSync(chromePath))(
       }
     }, 15_000);
 
+    it.each([320, 390, 768, 1024, 1280, 1440])(
+      "links and marks requirement evidence with keyboard and touch layouts at %spx",
+      async (width) => {
+        page.setDefaultTimeout(5000);
+        const reportRequests: string[] = [];
+        page.on("request", (req) => {
+          if (req.url().includes("harper_wasm")) reportRequests.push(req.url());
+        });
+        await openDraft(
+          {
+            ...blankResume,
+            profile: {
+              ...blankResume.profile,
+              summary: "Started a pantry initiative that fed 200 local families.",
+            },
+          },
+          { activeSection: "jd", jobDescription: "Food distribution\nJava" },
+          width,
+          width <= 1024,
+        );
+        await page.select('select[name="document-language"]', "Spanish");
+        const openRequirements = async () => {
+          await page.locator(".cr-editor-panel .air-button--primary").click();
+          await page.locator('[role="tab"][id$="tab-keywords"]').click();
+        };
+        await openRequirements();
+        const evidenceButton = 'button[aria-label="Review evidence for Food distribution"]';
+        await page.waitForSelector(evidenceButton, { visible: true });
+        await page.focus(evidenceButton);
+        await page.keyboard.press("Enter");
+        await page.keyboard.press("Tab");
+        expect(
+          await page.$eval(
+            'select[name="requirement-evidence"]',
+            (el) => el === document.activeElement,
+          ),
+        ).toBe(true);
+        await page.select('select[name="requirement-evidence"]', "0");
+        await page.waitForFunction(() =>
+          document
+            .querySelector(".resume-review-requirements")
+            ?.textContent?.includes("Linked by you"),
+        );
+        await page.locator('button[aria-label="Review evidence for Java"]').click();
+        await page.select('select[name="requirement-evidence"]', "gap");
+        for (const theme of ["light", "dark"]) {
+          await page.emulateMediaFeatures([
+            { name: "prefers-color-scheme", value: theme },
+            { name: "prefers-reduced-motion", value: "reduce" },
+          ]);
+          expect(
+            await page.$eval(".resume-review-body", (el) => el.scrollWidth <= el.clientWidth + 1),
+          ).toBe(true);
+        }
+        expect(reportRequests).toHaveLength(0);
+        await page.locator('button[aria-label="Close ATS review"]').click();
+        expect((await savedResume()).review).toMatchObject({
+          language: "es",
+          decisions: [{ requirement: "food distribution" }, { requirement: "java" }],
+        });
+        await resumeEditing();
+        await openRequirements();
+        expect(await page.$eval(".resume-review-requirements", (el) => el.textContent)).toContain(
+          "Marked as a gap",
+        );
+        expect(await page.$eval(".resume-review-requirements", (el) => el.textContent)).toContain(
+          "Started a pantry initiative",
+        );
+      },
+    );
+
+    it("checks UK and US spelling with the chosen dialect and clears stale writing results", async () => {
+      const summary =
+        "I improved the colour contrast of our organisation's website to make navigation easier for people who rely on clear labels and strong visual cues.";
+      await openDraft(
+        { ...blankResume, profile: { ...blankResume.profile, summary } },
+        { activeSection: "jd" },
+      );
+      await page.locator(".cr-editor-panel .air-button--primary").click();
+      await page.waitForSelector(".resume-review time");
+      await page.locator('[role="tab"][id$="tab-insights"]').click();
+      const findings = ".resume-review-findings";
+      expect(await page.$eval(findings, (el) => el.textContent)).toContain("colour");
+      await page.select('.resume-review select[name="document-language"]', "English (UK)");
+      await page.waitForSelector(".resume-review time");
+      expect(await page.$(findings)).toBeNull();
+      await page.select('.resume-review select[name="document-language"]', "Spanish");
+      expect(await page.$(".resume-review time")).toBeNull();
+      expect(await page.$('[aria-label="Re-scan"]')).toBeNull();
+      expect(await page.$eval(".resume-review-scores", (el) => el.textContent)).toContain(
+        "English only",
+      );
+    }, 30_000);
+
     it("returns from mobile preview to the job description editor through ATS keywords", async () => {
       await openDraft();
       await page.setViewport({ width: 390, height: 900 });
@@ -3533,12 +4094,16 @@ describe.skipIf(!existsSync(chromePath))(
         const opener = 'button[aria-label="Scan résumé for ATS and writing issues"]';
         await page.click(opener);
         await page.waitForFunction(() => "releaseReviewEngine" in window);
-        await page.waitForSelector('[role="progressbar"]');
+        await page.waitForSelector('.resume-review-progress [role="progressbar"]');
         if (mode === "known")
-          await page.waitForSelector('[role="progressbar"][aria-valuenow="25"]');
+          await page.waitForSelector(
+            '.resume-review-progress [role="progressbar"][aria-valuenow="25"]',
+          );
         else {
-          expect(await page.$('[role="progressbar"][aria-valuenow]')).toBeNull();
-          expect(await page.$('[role="progressbar"] > span')).toBeNull();
+          expect(
+            await page.$('.resume-review-progress [role="progressbar"][aria-valuenow]'),
+          ).toBeNull();
+          expect(await page.$('.resume-review-progress [role="progressbar"] > span')).toBeNull();
         }
         expect(await page.$(".resume-review time")).toBeNull();
         await page.click('button[aria-label="Scanning résumé"]');
@@ -3623,9 +4188,11 @@ describe.skipIf(!existsSync(chromePath))(
       expect(
         await page.$('[role="tab"][id$="tab-keywords"][aria-selected="true"]:focus'),
       ).not.toBeNull();
-      expect(await page.$eval('[role="tabpanel"]:not([hidden])', (el) => el.textContent)).toContain(
-        "typescript",
-      );
+      expect(
+        await page.$$eval('[role="tabpanel"]:not([hidden]) h4', (els) =>
+          els.map((el) => el.textContent),
+        ),
+      ).toContain("TypeScript");
       await page.keyboard.press("End");
       await page.keyboard.press("Tab");
       expect(await page.$('[role="tabpanel"]:not([hidden]):focus')).not.toBeNull();

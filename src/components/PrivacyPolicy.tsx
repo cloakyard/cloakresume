@@ -1,7 +1,7 @@
 import { PrivacyPage, type PrivacySection } from "../../docs/air/privacy.tsx";
 const REPO_URL = "https://github.com/cloakyard/cloakresume";
 const CLOAKYARD_URL = "https://cloakyard.com";
-export const PRIVACY_DATE = "2026-11-14";
+export const PRIVACY_DATE = "2026-12-02";
 export const PRIVACY_LEAD =
   "Your résumé and target job description stay on your device. App and language assets may download when needed.";
 export const privacySections: PrivacySection[] = [
@@ -28,13 +28,14 @@ export const privacySections: PrivacySection[] = [
     body: (
       <>
         <p>
-          CloakResume stores your résumé, target job description, chosen template, document colour,
-          paper size, and current editor section in your browser’s local storage so work can survive
-          between sessions on this device.
+          This browser stores your base résumé and any application copies you create. Each draft
+          includes its job description, review language, linked evidence, template, colour and paper
+          size. The editor remembers which draft you opened.
         </p>
         <p>
-          This data is never sent anywhere by CloakResume. Clear it through your browser’s site-data
-          settings or start a new document from the toolbar.
+          Clearing this site’s data in your browser removes all local drafts. Save a JSON file first
+          to keep a copy. When you choose to copy a role or education entry, its text goes to your
+          device’s clipboard.
         </p>
       </>
     ),

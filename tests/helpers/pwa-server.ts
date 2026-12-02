@@ -42,6 +42,7 @@ self.addEventListener('message', event => {
           {
             ".html": "text/html",
             ".js": "text/javascript",
+            ".mjs": "text/javascript",
             ".css": "text/css",
             ".svg": "image/svg+xml",
             ".json": "application/json",
