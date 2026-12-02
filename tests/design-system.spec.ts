@@ -393,7 +393,9 @@ describe("CloakResume family contract", () => {
     expect(notice).toContain('className="air-update"');
     expect(notice).toContain("Update and reload");
     expect(notice).toContain("Updating…");
-    expect(reload).toContain("Check your connection, then try again.");
+    expect(notice).toContain(
+      "The update could not be applied. Your work is still here. Try again.",
+    );
     expect(notice).toContain("The core app is cached. Some features may still need a connection.");
     expect(notice).toContain("aria-disabled={busy || undefined}");
     expect(notice).toContain('role={state === "error" ? "alert" : "status"}');
