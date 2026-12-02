@@ -146,14 +146,29 @@ try {
                 if (root.scrollWidth > root.clientWidth + 1)
                   problems.push("notice horizontal overflow");
                 if (state !== "404") {
-                  const card = root.querySelector(".air-update-panel");
-                  const skin = getComputedStyle(card);
+                  const skin = getComputedStyle(root);
                   if (skin.borderRadius !== "18px" || skin.borderTopWidth !== "1px")
                     problems.push("notice does not use the Air panel shell");
                   if (/Archivo|JetBrains/.test(getComputedStyle(root).fontFamily))
                     problems.push("legacy notice typography");
                   const editor = document.querySelector(".resume-editor").getBoundingClientRect();
-                  if (rect.bottom > editor.top + 1) problems.push("notice covers editor");
+                  if (skin.position !== "fixed" || Math.abs(editor.height - innerHeight) > 1)
+                    problems.push("notice consumes editor space");
+                  if (root.dataset.state !== (state === "blocked" ? "error" : state))
+                    problems.push("unexpected notice state");
+                  const preview = document
+                    .querySelector("[data-air-notice-preview]")
+                    .getBoundingClientRect();
+                  if (preview.width > 0 && preview.height > 0) {
+                    if (rect.right > preview.right - 15 || rect.bottom > preview.bottom - 15)
+                      problems.push("notice overlaps the preview controls");
+                  }
+                  if (
+                    rect.left < 15 ||
+                    rect.right > innerWidth - 15 ||
+                    rect.bottom > innerHeight - 15
+                  )
+                    problems.push("notice exceeds viewport gutters");
                   if (editor.height < 1) problems.push("editor not reachable");
                   if (rect.height > innerHeight * 0.45 + 1)
                     problems.push("notice exceeds available height");
@@ -183,7 +198,7 @@ try {
                       height: r.height,
                     };
                   });
-                return { problems, targets, height: rect.height, text: root.textContent };
+                return { problems, targets, noticeHeight: rect.height, text: root.textContent };
               },
               { state, coarse },
             );

@@ -1,3 +1,15 @@
 # Preserve audited static asset bytes; prevent edge-injected scripts.
 /*
   Cache-Control: no-transform
+
+# Revalidate the launch document, update worker, install details and current previews.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+/screenshots/*
+  Cache-Control: no-cache

@@ -203,7 +203,11 @@ describe("brand, social, and install asset contracts", () => {
       source("docs/brand-assets.md"),
     ]);
     const expected = {
-      "landing-narrow": { sizes: "860x1864", formFactor: "narrow", label: /landing.*Start blank/i },
+      "preview-narrow": {
+        sizes: "780x1688",
+        formFactor: "narrow",
+        label: /sample résumé.*phone.*Preview/i,
+      },
       "editor-wide": {
         sizes: "1440x900",
         formFactor: "wide",

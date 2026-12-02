@@ -1,4 +1,4 @@
-/** Capture real Air landing/editor states from a production build. See docs/brand-assets.md. */
+/** Capture real Air editor and preview states from a production build. See docs/brand-assets.md. */
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -9,7 +9,7 @@ const root = resolve(import.meta.dirname, "..");
 const url = process.env.SCREENSHOT_URL || "http://127.0.0.1:4180/";
 const output = resolve(process.env.PREVIEW_OUTPUT_DIR || resolve(root, "public"), "screenshots");
 const targets = [
-  { name: "landing-narrow", width: 430, height: 932, deviceScaleFactor: 2 },
+  { name: "preview-narrow", width: 390, height: 844, deviceScaleFactor: 2 },
   { name: "editor-wide", width: 1440, height: 900, deviceScaleFactor: 1 },
 ];
 let server, browser;
@@ -52,6 +52,8 @@ try {
     executablePath:
       process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     headless: true,
+    // Software rasterization keeps repeated captures stable at subpixel glyph edges.
+    args: ["--disable-gpu"],
   });
   for (const target of targets)
     for (const theme of ["light", "dark"]) {
@@ -66,7 +68,7 @@ try {
         page.on("response", (response) => {
           if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
         });
-        await page.setViewport({ ...target, hasTouch: target.name === "landing-narrow" });
+        await page.setViewport({ ...target, hasTouch: target.name === "preview-narrow" });
         await page.emulateMediaFeatures([
           { name: "prefers-color-scheme", value: theme },
           { name: "prefers-reduced-motion", value: "reduce" },
@@ -100,13 +102,15 @@ try {
           "Use a production preview",
         );
         await page.waitForSelector("#landing-title", { visible: true });
+        await page.locator("::-p-aria(Load sample)").click();
         if (target.name === "editor-wide") {
-          await page.locator("::-p-aria(Load sample)").click();
           await page.waitForSelector(".resume-editor-panel .air-field", { visible: true });
-          await page.waitForSelector('.resume-root[data-template-ready="true"] .resume-page', {
-            visible: true,
-          });
+        } else {
+          await page.waitForSelector('[data-mobile-view="preview"]', { visible: true });
         }
+        await page.waitForSelector('.resume-root[data-template-ready="true"] .resume-page', {
+          visible: true,
+        });
         await page.evaluate(async () => {
           await document.fonts.ready;
           await Promise.all([...document.images].map((image) => image.decode()));

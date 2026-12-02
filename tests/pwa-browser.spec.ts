@@ -19,6 +19,7 @@ describe("PWA recovery on production assets", { timeout: 20_000 }, () => {
     Object.assign(server.state, {
       version: 1,
       hold: false,
+      claimClients: true,
       failInstall: false,
       production: false,
       swRequests: 0,
@@ -219,7 +220,7 @@ describe("PWA recovery on production assets", { timeout: 20_000 }, () => {
     await page.click('[aria-label="Update and reload"]');
     await page.waitForSelector('.air-update [aria-label="Try again"]:focus');
     expect(await page.$eval('.air-update [role="alert"]', (e) => e.textContent)).toContain(
-      "Check your connection",
+      "The update could not be applied. Your work is still here. Try again.",
     );
     await page.click('.air-update [aria-label="Try again"]');
     await page.waitForSelector('.air-update [aria-busy="true"]');
@@ -270,7 +271,60 @@ describe("PWA recovery on production assets", { timeout: 20_000 }, () => {
     await offerUpdate();
     expect(await page.$('[aria-label="Update and reload"]')).not.toBeNull();
   });
-  it("polls at the existing interval and skips offline or overlapping checks", async () => {
+  it("offers the observed update after it activates on a first visit without a controller", async () => {
+    server.state.claimClients = false;
+    await startEditor();
+    expect(await page.evaluate(() => navigator.serviceWorker.controller)).toBeNull();
+    await offerUpdate();
+    await page.waitForFunction(async () => {
+      const reg = await navigator.serviceWorker.getRegistration();
+      return !reg?.waiting && !reg?.installing && reg?.active?.state === "activated";
+    });
+    await page.type("[name='profile-name']", " on first visit");
+    const navigation = page.waitForNavigation({ waitUntil: "networkidle0" });
+    await page.click('[aria-label="Update and reload"]');
+    await navigation;
+    expect(
+      await page.evaluate(
+        () => JSON.parse(localStorage.getItem("cloakresume:v1")!).resume.profile.name,
+      ),
+    ).toContain("on first visit");
+  });
+
+  it("offers a retry after a stalled activation and requires fresh consent for a late completion", async () => {
+    await startEditor();
+    await offerUpdate(true);
+    // Trigger the production deadline on demand while the real worker remains activating.
+    await page.evaluate(() => {
+      const original = window.setTimeout.bind(window);
+      Object.defineProperty(window, "setTimeout", {
+        configurable: true,
+        value: (handler: TimerHandler, delay?: number, ...args: unknown[]) =>
+          original(handler, delay === 15_000 ? 200 : delay, ...args),
+      });
+      (window as unknown as { beforeUpdate?: boolean }).beforeUpdate = true;
+    });
+    await page.click('[aria-label="Update and reload"]');
+    await page.waitForSelector('[aria-label="Try again"]');
+    await page.type("[name='profile-name']", " after timeout");
+    await finishActivation();
+    await page.waitForFunction(
+      async () => (await navigator.serviceWorker.getRegistration())?.active?.state === "activated",
+    );
+    expect(
+      await page.evaluate(() => (window as unknown as { beforeUpdate?: boolean }).beforeUpdate),
+    ).toBe(true);
+    const navigate = page.waitForNavigation({ waitUntil: "networkidle0" });
+    await page.click('[aria-label="Try again"]');
+    await navigate;
+    expect(
+      await page.evaluate(
+        () => JSON.parse(localStorage.getItem("cloakresume:v1")!).resume.profile.name,
+      ),
+    ).toContain("after timeout");
+  });
+
+  it("checks on a foreground return and coalesces interval, focus and visibility checks", async () => {
     await page.evaluateOnNewDocument(() => {
       const schedule = window.setInterval.bind(window);
       Object.defineProperty(window, "setInterval", {
@@ -297,27 +351,40 @@ describe("PWA recovery on production assets", { timeout: 20_000 }, () => {
     });
     expect(server.state.swRequests).toBeGreaterThan(initial);
     expect(await page.$('[aria-label="Update and reload"]')).toBeNull();
+    server.state.version++;
     const requests = await page.evaluate(async () => {
-      const original = window.fetch.bind(window);
+      const original = Object.getOwnPropertyDescriptor(
+        ServiceWorkerRegistration.prototype,
+        "update",
+      )!.value as ServiceWorkerRegistration["update"];
       let count = 0;
       let release!: () => void;
       const gate = new Promise<void>((resolve) => {
         release = resolve;
       });
-      window.fetch = async (...args) => {
+      ServiceWorkerRegistration.prototype.update = async function () {
         count++;
         await gate;
-        return original(...args);
+        return original.call(this);
       };
       const poll = (window as unknown as { poll: () => Promise<void> }).poll;
-      const first = poll();
+      // The previous check was just completed. Neither foreground signal should refetch.
+      window.dispatchEvent(new Event("focus"));
+      document.dispatchEvent(new Event("visibilitychange"));
+      await poll();
+      const duringCooldown = count;
+      const originalNow = Date.now;
+      Date.now = () => originalNow() + 60_001;
+      window.dispatchEvent(new Event("focus"));
+      document.dispatchEvent(new Event("visibilitychange"));
       await poll();
       release();
-      await first;
-      window.fetch = original;
-      return count;
+      Date.now = originalNow;
+      ServiceWorkerRegistration.prototype.update = original;
+      return { duringCooldown, count };
     });
-    expect(requests).toBe(1);
+    expect(requests).toEqual({ duringCooldown: 0, count: 1 });
+    await page.waitForSelector('[aria-label="Update and reload"]');
   });
   it("serves a standalone noindex 404 with safe text and working no-script recovery", async () => {
     const violations: string[] = [];

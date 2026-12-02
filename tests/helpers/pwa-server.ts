@@ -5,7 +5,14 @@ import { extname, resolve, sep } from "node:path";
 
 export async function startPwaServer() {
   const root = resolve("dist");
-  const state = { version: 1, hold: false, failInstall: false, production: false, swRequests: 0 };
+  const state = {
+    version: 1,
+    hold: false,
+    claimClients: true,
+    failInstall: false,
+    production: false,
+    swRequests: 0,
+  };
   const server = createServer(async (request, response) => {
     const path = new URL(request.url || "/", "http://localhost").pathname;
     response.setHeader("Cache-Control", "no-store");
@@ -13,10 +20,11 @@ export async function startPwaServer() {
       state.swRequests++;
       response.setHeader("Content-Type", "text/javascript");
       if (!state.production) {
+        const claim = state.claimClients ? "self.clients.claim()" : "Promise.resolve()";
         response.end(`// Lifecycle fixture version ${state.version}
 let finish; const gate = new Promise(resolve => { finish = resolve; });
 self.addEventListener('install', event => { ${state.failInstall ? "event.waitUntil(Promise.reject(new Error('Fixture install failed')));" : ""} });
-self.addEventListener('activate', event => event.waitUntil(${state.hold ? "gate.then(() => self.clients.claim())" : "self.clients.claim()"}));
+self.addEventListener('activate', event => event.waitUntil(${state.hold ? `gate.then(() => ${claim})` : claim}));
 self.addEventListener('message', event => {
  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
  if (event.data?.type === 'FINISH') finish();

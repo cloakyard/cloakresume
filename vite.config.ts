@@ -6,6 +6,7 @@ import { defineConfig } from "vite-plus";
 
 declare const process: { env: Record<string, string | undefined> };
 
+const appBase = process.env.VITE_APP_BASE_PATH || "/";
 const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf-8")) as {
   version: string;
 };
@@ -20,7 +21,7 @@ export default defineConfig({
     // https://vitest.dev/guide/migration/#clearmocks-is-enabled-by-default
     clearMocks: false,
   },
-  base: process.env.VITE_APP_BASE_PATH || "/",
+  base: appBase,
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
@@ -55,8 +56,9 @@ export default defineConfig({
         background_color: "#fafbfc",
         display: "standalone",
         orientation: "any",
-        scope: process.env.VITE_APP_BASE_PATH || "/",
-        start_url: process.env.VITE_APP_BASE_PATH || "/",
+        id: appBase,
+        scope: appBase,
+        start_url: appBase,
         icons: [
           {
             src: "icons/pwa-64x64.png",
@@ -85,18 +87,18 @@ export default defineConfig({
         ],
         screenshots: [
           {
-            src: "screenshots/landing-narrow-light.png",
-            sizes: "860x1864",
+            src: "screenshots/preview-narrow-light.png",
+            sizes: "780x1688",
             type: "image/png",
             form_factor: "narrow",
-            label: "CloakResume landing and Start blank action on a phone, light appearance",
+            label: "CloakResume sample résumé in the phone editor’s Preview view, light appearance",
           },
           {
-            src: "screenshots/landing-narrow-dark.png",
-            sizes: "860x1864",
+            src: "screenshots/preview-narrow-dark.png",
+            sizes: "780x1688",
             type: "image/png",
             form_factor: "narrow",
-            label: "CloakResume landing and Start blank action on a phone, dark appearance",
+            label: "CloakResume sample résumé in the phone editor’s Preview view, dark appearance",
           },
           {
             src: "screenshots/editor-wide-light.png",
@@ -118,7 +120,7 @@ export default defineConfig({
         // Only the editor root is an app route. Missing URLs must reach the real 404.
         navigateFallbackAllowlist: [
           new RegExp(
-            `^${(process.env.VITE_APP_BASE_PATH || "/").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:index\\.html)?(?:\\?.*)?$`,
+            `^${appBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:index\\.html)?(?:\\?.*)?$`,
           ),
         ],
         globPatterns: ["**/*.{js,css,html,svg,woff2}"],

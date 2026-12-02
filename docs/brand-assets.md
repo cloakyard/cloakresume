@@ -1,7 +1,7 @@
 # Brand and install assets
 
 CloakResume’s previews follow [Cloakyard Air](../DESIGN.md). PWA and README images
-capture actual production landing/editor states. The 1200×630 social card uses
+capture actual production editor and document preview states. The 1200×630 social card uses
 [artwork/social.json](../artwork/social.json), the shared Air template, the canonical
 mark and the static landing résumé. It shares the family’s typography and spacing;
 see [the portable workflow](air/social-previews.md).
@@ -13,8 +13,8 @@ see [the portable workflow](air/social-previews.md).
 | `public/cloakresume-mark.svg`                 |   256×256 | Adaptive circular web mark and social card |
 | `public/icons/cloakresume-app-icon.svg`       | 1024×1024 | Full-bleed launcher source                 |
 | `public/icons/og-image.png`                   |  1200×630 | Open Graph and X/Twitter metadata          |
-| `public/screenshots/landing-narrow-light.png` |  860×1864 | Narrow PWA screenshot, light               |
-| `public/screenshots/landing-narrow-dark.png`  |  860×1864 | Narrow PWA screenshot, dark                |
+| `public/screenshots/preview-narrow-light.png` |  780×1688 | Narrow PWA screenshot, light               |
+| `public/screenshots/preview-narrow-dark.png`  |  780×1688 | Narrow PWA screenshot, dark                |
 | `public/screenshots/editor-wide-light.png`    |  1440×900 | Wide PWA and README fallback               |
 | `public/screenshots/editor-wide-dark.png`     |  1440×900 | Wide PWA and dark README picture source    |
 | `public/icons/pwa-64x64.png`                  |     64×64 | Small PWA launcher                         |
@@ -55,13 +55,10 @@ loopback server for the production landing; `AIR_SOCIAL_OUTPUT` writes a compari
 card. It rejects external requests and uses a static reduced-motion pose.
 
 Each screenshot uses a fresh browser context, reduced motion and system light or
-dark appearance. Phone landing: 430×932 CSS pixels at 2×, with coarse input. Desktop
-editor: 1440×900 at 1×. The editor activates the actual **Load sample** action and
-waits for visible Air fields, the ready paginated template, decoded images and
-local fonts. A capture-only random seed and fixed 21 October 2026 date keep the
+dark appearance. Phone captures show the sample in the editor’s Preview view at 390×844 CSS pixels and 2× resolution with coarse input. Desktop captures show the editor fields beside the preview at 1440×900 and 1× resolution. Both views activate **Load sample** and wait for its paginated template, decoded images and local fonts. A capture-only random seed and fixed 21 October 2026 date keep the
 built-in synthetic sample reproducible. Registration is disabled only in these
 isolated capture contexts so an offline-ready notice cannot obscure the UI.
-Capture waits for repeated identical pixel frames after font/layout readiness so
+The capture browser uses software rasterization and waits for repeated identical pixel frames after font/layout readiness so
 fresh dark-theme glyphs are painted before the preview is saved.
 No personal profile, saved user draft, markup replacement or hidden controls are
 used. Browser/resource failures stop generation.
@@ -73,7 +70,13 @@ light page `#fafbfc`; HTML declares `#fafbfc` / `#101216` system-theme chrome.
 The green header belongs to the app identity. Résumé exports use the document colour selected in the editor.
 Social and store images stay outside the offline application-shell precache.
 
+## Installed app updates
+
+The manifest explicitly identifies the app by its existing launch path, including a configured base path. The worker, manifest, launch documents and install screenshots use HTTP revalidation. Opening a visible app checks for a new worker on return to the foreground and every ten minutes, with a one-minute cooldown. Each tab chooses when to update. CloakResume flushes the current draft before activation and again before reloading. A file operation or failed save keeps the draft open. If the requested worker stalls, the notice offers a retry after 15 seconds.
+
 ## Verification
+
+The 2 December PWA audit regenerated all four install images from the built editor. Three cold capture runs produced identical PNGs. Chrome exercised 13 worker journeys, including offline launch, failed installation, late activation, another tab approving an update, retry and last-keystroke preservation. The responsive notice matrix checked six states at sixteen viewport sizes, both appearances and two text sizes.
 
 The December Air icon update was checked on the production landing, editor, privacy and recovery views at 390×844, 820×1180, 1280×800 and 1440×900 in both appearances. Each rendered 36px mark contained its exact header and Air field colors. A live system appearance change in WebKit selected the matching image without a reload.
 
