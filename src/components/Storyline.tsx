@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { mountAirArtwork } from "../../docs/air/artwork.mjs";
+import { ResumeGlassDefinitions } from "./ResumeGlass.tsx";
 import "../styles/storyline.css";
 
 const milestones = [0.12, 0.5, 0.88];
@@ -122,23 +123,35 @@ export function Storyline() {
         return animate(steps);
       },
     });
-    const resize = new ResizeObserver(() => {
-      if (stage.clientWidth !== width) {
-        width = stage.clientWidth;
-        artwork.finish();
-      }
-    });
-    resize.observe(stage);
+    const resize =
+      typeof ResizeObserver === "function"
+        ? new ResizeObserver(() => {
+            if (stage.clientWidth !== width) {
+              width = stage.clientWidth;
+              artwork.finish();
+            }
+          })
+        : undefined;
+    resize?.observe(stage);
     return () => {
-      resize.disconnect();
+      resize?.disconnect();
       artwork.destroy();
     };
   }, []);
 
   return (
     <div className="resume-story air-artwork" ref={root}>
+      <ResumeGlassDefinitions />
       <div className="resume-story-stage" aria-hidden="true">
-        <div className="resume-story-paper" />
+        <svg className="resume-story-paper" viewBox="0 0 236 344" preserveAspectRatio="none">
+          <use href="#resume-glass-leaf" x="-15" y="-12" width="266" height="372" />
+          <g className="resume-field-etch" fill="none" strokeLinecap="round">
+            <path d="M24 85H208" opacity=".55" />
+            <path d="m168 48 7-8 8 3 13-14m-7 0h8v8" strokeWidth="2" />
+            <path d="M20 114h10m-10 87h10m-10 87h10" strokeWidth="2" />
+            <path d="M43 172h51m-51 87h62m-62 76h40" opacity=".55" />
+          </g>
+        </svg>
         <div className="resume-story-name">
           <strong>Alex Morgan</strong>
           <span>Product designer · Berlin</span>

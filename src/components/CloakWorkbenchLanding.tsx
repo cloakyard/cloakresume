@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { TEMPLATE_COUNT } from "../templates/meta.ts";
 import { Storyline } from "./Storyline.tsx";
+import { ExportCopies } from "./ExportCopies.tsx";
 import { PrivacyPolicy } from "./PrivacyPolicy.tsx";
 
 const GITHUB_URL = "https://github.com/cloakyard/cloakresume";
@@ -89,8 +90,28 @@ export function CloakWorkbenchLanding({
   }, []);
 
   useEffect(() => {
-    if (!privacyPage && mainRef.current)
-      return mountLandingReveals(mainRef.current, { restoreFragment: true });
+    const main = mainRef.current;
+    if (privacyPage || !main) return;
+    const device = navigator as Navigator & {
+      deviceMemory?: number;
+      connection?: EventTarget & { saveData?: boolean };
+    };
+    const stop = mountLandingReveals(main, { restoreFragment: true, followReadingLine: true });
+    const updateResources = () => {
+      const eligible =
+        typeof main.animate === "function" &&
+        typeof window.IntersectionObserver === "function" &&
+        !device.connection?.saveData &&
+        (device.deviceMemory ?? Infinity) > 4;
+      main.toggleAttribute("data-chapter-motion", eligible);
+      if (!eligible) stop?.();
+    };
+    updateResources();
+    device.connection?.addEventListener?.("change", updateResources);
+    return () => {
+      device.connection?.removeEventListener?.("change", updateResources);
+      stop?.();
+    };
   }, [privacyPage]);
 
   const activate = (event: React.MouseEvent<HTMLButtonElement>, action: () => void) => {
@@ -339,13 +360,16 @@ export function CloakWorkbenchLanding({
                   </p>
                   <span className="air-reveal-veil" aria-hidden="true" />
                 </article>
-                <article data-air-reveal="">
-                  <h3>Keep a copy</h3>
-                  <p>
-                    Export a PDF to share and a JSON file to edit again. Browser-saved drafts make
-                    it easy to return on this device.
-                  </p>
-                  <span className="air-reveal-veil" aria-hidden="true" />
+                <article className="resume-export-chapter">
+                  <div data-air-reveal="">
+                    <h3>Keep a copy</h3>
+                    <p>
+                      Export a PDF to share and a JSON file to edit again. Browser-saved drafts make
+                      it easy to return on this device.
+                    </p>
+                    <span className="air-reveal-veil" aria-hidden="true" />
+                  </div>
+                  <ExportCopies />
                 </article>
               </div>
             </section>

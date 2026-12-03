@@ -20,7 +20,7 @@ body:has(.resume-site) {
   outline: 2px solid var(--air-accent);
   outline-offset: 3px;
 }
-.resume-site svg,
+.resume-site svg:not(:where(.resume-story *, .resume-copy-study)),
 .resume-overlay svg {
   width: 18px;
   height: 18px;

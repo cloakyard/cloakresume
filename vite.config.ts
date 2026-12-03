@@ -124,7 +124,7 @@ export default defineConfig({
             `^${appBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:index\\.html)?(?:\\?.*)?$`,
           ),
         ],
-        globPatterns: ["**/*.{js,mjs,css,html,svg,woff2}"],
+        globPatterns: ["**/*.{js,mjs,css,html,svg,woff2}", "glass/*.webp"],
         // Presentation captures are not offline-shell essentials.
         globIgnores: ["icons/og-image.png", "screenshots/**"],
         runtimeCaching: [

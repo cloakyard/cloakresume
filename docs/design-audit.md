@@ -39,7 +39,7 @@ Air bundle owns application design. See `air/code-cleanup.md` for remaining work
 
 ## Result
 
-All 86 TSX files in `src/` were examined. No application route, common component,
+All 88 TSX files in `src/` were examined. No application route, common component,
 editor section, review pane, résumé output, or TSX support module was omitted.
 
 The September product chrome followed the CloakPDF-family language with CloakResume
@@ -187,6 +187,8 @@ Status key:
 | 84 | `src/components/FactCorrections.tsx` | Aligned | Review a changed base fact and explicitly select matching local application copies. |
 | 85 | `src/components/PageFitDialog.tsx` | Aligned | Measure template pagination, pin and hide bullets, and review job evidence. |
 | 86 | `src/components/ScreeningAnswerBank.tsx` | Aligned | Application-specific answers, counting, editing, reuse, copy and removal. |
+| 87 | `src/components/ResumeGlass.tsx` | Aligned | Photographic glass, emerald header and pearl portrait for illustrative landing content. |
+| 88 | `src/components/ExportCopies.tsx` | Aligned | Illustrative PDF and JSON copies separate as the capability chapter enters view. |
 
 ## Non-TSX surfaces
 

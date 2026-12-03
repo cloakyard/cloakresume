@@ -83,7 +83,7 @@ describe("brand, social, and install asset contracts", () => {
     expect(metaContent(html, "property", "og:image:width")).toBe("1200");
     expect(metaContent(html, "property", "og:image:height")).toBe("630");
     expect(metaContent(html, "property", "og:image:alt")).toMatch(
-      /white résumé.*green career timeline/i,
+      /three green milestones.*clear frosted folio.*chapters of a résumé/i,
     );
     expect(metaContent(html, "name", "twitter:card")).toBe("summary_large_image");
     expect(metaContent(html, "name", "twitter:image")).toBe(canonicalImage);

@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import puppeteer from "puppeteer-core";
+import sharp from "sharp";
 const url = process.env.SITE_URL || "http://127.0.0.1:8184/";
 const out = process.env.AIR_EVIDENCE_DIR || "/tmp/resume-storyline-2026-10-26";
 await mkdir(out, { recursive: true });
@@ -99,6 +100,30 @@ try {
           },
           JSON.stringify({ width, height, theme, text, result }),
         );
+        if (width === 1440 && text === 16) {
+          // A clear area beside the section text. Green belongs to the path and milestones.
+          const pane = await p.$(".resume-story-paper");
+          const image = sharp(await pane.screenshot());
+          const { width: w, height: h } = await image.metadata();
+          const patch = await image
+            .extract({
+              left: Math.round(w * 0.72),
+              top: Math.round(h * 0.55),
+              width: Math.round(w * 0.08),
+              height: Math.round(h * 0.04),
+            })
+            .toBuffer();
+          const { channels } = await sharp(patch).stats();
+          const rgb = channels.slice(0, 3).map(({ mean }) => Math.round(mean));
+          assert.ok(
+            Math.max(...rgb) - Math.min(...rgb) <= 24,
+            `Frosted face in ${theme}: ${rgb.join("/")}`,
+          );
+          assert.ok(
+            Math.min(...rgb) >= (theme === "dark" ? 115 : 183),
+            `Readable face in ${theme}: ${rgb.join("/")}`,
+          );
+        }
         evidence.layouts.push({ width, height, theme, text, ...result });
         if (text === 16 && [390, 1280, 1440].includes(width))
           await p.screenshot({ path: `${out}/home-${width}-${theme}.png`, fullPage: true });
@@ -155,6 +180,35 @@ try {
         await page.$eval(".resume-story", (e) => e.getAnimations({ subtree: true }).length),
         0,
       );
+      const copySpread = (fraction) =>
+        page.$eval(
+          ".resume-copy-study",
+          async (study, at) => {
+            scrollTo({
+              top: scrollY + study.getBoundingClientRect().top - innerHeight * at,
+              behavior: "instant",
+            });
+            await new Promise(requestAnimationFrame);
+            await new Promise(requestAnimationFrame);
+            const [pdf, json] = [...study.querySelectorAll("[data-export-copy]")].map((copy) =>
+              copy.getBoundingClientRect(),
+            );
+            return json.right - pdf.left;
+          },
+          fraction,
+        );
+      if (
+        await page.evaluate(() =>
+          CSS.supports("(animation-timeline: view()) and (animation-range: entry)"),
+        )
+      ) {
+        const original = await copySpread(0.94);
+        const midpoint = await copySpread(0.7);
+        const separate = await copySpread(0.34);
+        assert.ok(original < midpoint && midpoint < separate);
+        assert.equal(await copySpread(0.7), midpoint);
+        await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+      }
       await page.evaluate(() => dispatchEvent(new PageTransitionEvent("pagehide")));
       await page.evaluate(() => dispatchEvent(new PageTransitionEvent("pageshow")));
       await state(page, "complete");
@@ -188,6 +242,10 @@ try {
       );
     } else {
       await state(page, mode);
+      assert.equal(
+        await page.$eval(".resume-copy-study", (e) => e.getAnimations({ subtree: true }).length),
+        0,
+      );
       assert.equal(
         await page.$eval(
           ".resume-story",

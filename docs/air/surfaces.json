@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contractVersion": "1.8.8",
+  "contractVersion": "1.8.9",
   "note": "Presence in this inventory is not audit or validation. Preserve evidence when updating.",
   "surfaces": [
     {
@@ -280,7 +280,8 @@
         "evidence/privacy-2026-10-29/policies.json.gz",
         "docs/air/family-2026-10-29.md",
         "docs/air/family-consistency-2026-10-30.md",
-        "application-workflows-2026-12-02.md"
+        "application-workflows-2026-12-02.md",
+        "docs/air/landing-story-2026-12-03.md"
       ],
       "notes": "2026-10-19 entry/recovery software checkpoint. Physical touch, software keyboards and spoken assistive acceptance remain open. States apply where relevant to each source; editor/PWA/static404 and previews remain separate. 2026-10-19: app logo colour in both GPU and static artwork; 12 theme/viewport cases and both GPU themes pass. Physical GPU/battery acceptance remains open. 2026-10-26: Air 1.2.0 public-shell/Storyline software audit passes; see current validation. Physical/assistive gates stay separate. Public header/footer content, spacing, rendering and navigation verified in Air 1.2.2; this evidence does not close unrelated product/device gates. Air 1.2.3 compares footer heights/content directly across products and uses the pinned PWA notice; current software checks pass. Separate product/device gates remain open. Air 1.2.5 public privacy/navigation software audit passes; policy meaning/dates and editor work preserved. Full product/device gates remain separate. Air 1.2.6 support link and footer software conformance pass across home/privacy/recovery; full product/device acceptance remains separate."
     },
@@ -495,6 +496,24 @@
         "docs/air/surface-motion-2026-11-03.md"
       ],
       "notes": "2026-10-19 entry/recovery software checkpoint. Physical touch, software keyboards and spoken assistive acceptance remain open. States apply where relevant to each source; editor/PWA/static404 and previews remain separate. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
+    },
+    {
+      "path": "src/components/ExportCopies.tsx",
+      "kind": "app-surface",
+      "sourceReviewed": true,
+      "airImplemented": true,
+      "validated": true,
+      "states": [
+        "light",
+        "dark",
+        "reduced motion",
+        "forced colours",
+        "constrained device",
+        "static composition"
+      ],
+      "viewports": ["390x844", "768x1024", "1280x720", "1440x900"],
+      "evidence": ["docs/air/landing-story-2026-12-03.md"],
+      "notes": "Photographic glass with logo-derived engraving, reviewed in the static state and in motion."
     },
     {
       "path": "src/components/FactCorrections.tsx",
@@ -855,6 +874,24 @@
       "notes": " PWA/static recovery software-validated in 2026-10-21 piece. Root 404.html and its enhancement are explicitly inventoried alongside source surfaces. Physical/assistive acceptance remains open. 2026-10-21 privacy/dialog follow-up: Update alignment: neutral opaque Air panel and shared actions, semantic error icon, honest cached-assets copy; actual activation/draft preservation/error recovery retained. Software matrix rechecked; physical/assistive gates remain open. Air 1.2.3 compares footer heights/content directly across products and uses the pinned PWA notice; current software checks pass. Separate product/device gates remain open. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
     },
     {
+      "path": "src/components/ResumeGlass.tsx",
+      "kind": "app-surface",
+      "sourceReviewed": true,
+      "airImplemented": true,
+      "validated": true,
+      "states": [
+        "light",
+        "dark",
+        "reduced motion",
+        "forced colours",
+        "constrained device",
+        "static composition"
+      ],
+      "viewports": ["390x844", "768x1024", "1280x720", "1440x900"],
+      "evidence": ["docs/air/landing-story-2026-12-03.md"],
+      "notes": "Photographic glass with logo-derived engraving, reviewed in the static state and in motion."
+    },
+    {
       "path": "src/components/ReviewLanguageField.tsx",
       "kind": "app-surface",
       "sourceReviewed": true,
@@ -1037,7 +1074,8 @@
       "evidence": [
         "evidence/storyline-family-2026-10-26/checks.json",
         "docs/air/safari-startup-2026-10-29.md",
-        "docs/air/artwork-replay-2026-10-29.md"
+        "docs/air/artwork-replay-2026-10-29.md",
+        "docs/air/landing-story-2026-12-03.md"
       ],
       "notes": "2026-10-26: Air 1.2.0 public-shell/Storyline software audit passes; see current validation. Physical/assistive gates stay separate. Air 1.3.0 replay passes Chrome/WebKit software checks; physical/assistive acceptance remains separate. Air 1.3.1 waits for CSS before token reads; two-second delayed styles pass in Chrome/WebKit."
     },
@@ -2044,7 +2082,8 @@
         "evidence/storyline-family-2026-10-26/chrome.json.gz",
         "evidence/public-shell-2026-10-26/checks.json.gz",
         "docs/air/consistency-2026-10-28.md",
-        "application-workflows-2026-12-02.md"
+        "application-workflows-2026-12-02.md",
+        "docs/air/landing-story-2026-12-03.md"
       ],
       "notes": "2026-10-19 entry/recovery software checkpoint. Physical touch, software keyboards and spoken assistive acceptance remain open. States apply where relevant to each source; editor/PWA/static404 and previews remain separate. 2026-10-19: app logo colour in both GPU and static artwork; 12 theme/viewport cases and both GPU themes pass. Physical GPU/battery acceptance remains open. 2026-10-21 privacy/dialog follow-up: Privacy now consumes shared air-prose and the standard dialog width with fixed close heading; duplicate paragraph-link/list/section styles retired. Shared 3px focus offset for entry and overlays. 2026-10-26: Air 1.2.0 public-shell/Storyline software audit passes; see current validation. Physical/assistive gates stay separate. Public header/footer content, spacing, rendering and navigation verified in Air 1.2.2; this evidence does not close unrelated product/device gates."
     },
@@ -2159,7 +2198,10 @@
         "light/dark",
         "16/32px root text"
       ],
-      "evidence": ["evidence/storyline-family-2026-10-26/checks.json"],
+      "evidence": [
+        "evidence/storyline-family-2026-10-26/checks.json",
+        "docs/air/landing-story-2026-12-03.md"
+      ],
       "notes": "2026-10-26: Air 1.2.0 public-shell/Storyline software audit passes; see current validation. Physical/assistive gates stay separate."
     },
     {
