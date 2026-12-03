@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
-import { defineConfig } from "vite-plus";
+import { defaultExclude, defineConfig } from "vite-plus";
 
 declare const process: { env: Record<string, string | undefined> };
 
@@ -15,6 +15,7 @@ process.env.VITE_APP_VERSION = pkg.version;
 
 export default defineConfig({
   test: {
+    exclude: [...defaultExclude, ".agents/skills/**", ".claude/skills/**"],
     // Vitest v4 compatibility: preserve mock call history.
     // Remove after tests no longer rely on calls from setup or earlier tests.
     // https://viteplus.dev/guide/vitest-v5#remove-unneeded-compatibility-settings
