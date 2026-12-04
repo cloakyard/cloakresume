@@ -124,13 +124,51 @@ try {
       }
     }
   }
-  for (const year of ["2021", "2018", "2024"]) {
-    await p.click(".resume-story-caption button");
-    assert.equal(await p.$eval(".resume-story", (e) => e.dataset.year), year);
-    assert.equal(
-      await p.$eval(`[data-career-year="${year}"]`, (e) => getComputedStyle(e).display),
-      "inline",
-    );
+  // SVG use clones can lose the active role while the unobscured sheet still renders.
+  // Sample the three painted milestones through the glass in the built page.
+  await p.setViewport({ width: 1440, height: 900 });
+  await p.evaluate(() => document.documentElement.style.removeProperty("font-size"));
+  for (const theme of ["light", "dark"]) {
+    await p.emulateMediaFeatures([
+      { name: "prefers-color-scheme", value: theme },
+      { name: "prefers-reduced-motion", value: "reduce" },
+    ]);
+    for (const year of ["2021", "2018", "2024"]) {
+      await p.click(".resume-story-caption button");
+      assert.equal(await p.$eval(".resume-story", (el) => el.dataset.year), year);
+      const layer = await p.$(`[data-career-year="${year}"]`);
+      assert.equal(await layer.evaluate((el) => getComputedStyle(el).display), "inline");
+      const stage = await p.$(".resume-story-stage");
+      const { data, info } = await sharp(await stage.screenshot())
+        .removeAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      const dots = await layer.evaluate((el) => {
+        const frame = el.closest(".resume-story-stage").getBoundingClientRect();
+        return [...el.querySelectorAll("circle[cy='178']")].map((dot) => {
+          const center = new DOMPoint(dot.cx.baseVal.value, dot.cy.baseVal.value).matrixTransform(
+            dot.getScreenCTM(),
+          );
+          return {
+            x: (center.x - frame.x) / frame.width,
+            y: (center.y - frame.y) / frame.height,
+            selected: dot.classList.contains("career-tone-4"),
+          };
+        });
+      });
+      assert.equal(dots.length, 3);
+      const samples = dots.map(({ x, y, selected }) => {
+        const index =
+          (Math.floor(y * info.height) * info.width + Math.floor(x * info.width)) * info.channels;
+        const [r, g, b] = data.subarray(index, index + 3);
+        return { selected, brightness: (r + g + b) / 3 };
+      });
+      const active = samples.find((dot) => dot.selected).brightness;
+      assert.ok(
+        samples.filter((dot) => !dot.selected).every((dot) => dot.brightness - active > 10),
+        `${theme}: the selected ${year} milestone must show through the frosted sleeve`,
+      );
+    }
   }
   for (const study of await p.$$(".resume-paper-study")) {
     const before = await study.$eval("img", (img) => img.src);

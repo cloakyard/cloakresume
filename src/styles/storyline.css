@@ -14,13 +14,24 @@
   width: 100%;
   height: 100%;
 }
-[data-career-year] {
-  display: none;
+/* Pass the selected sheet into the SVG instance that paints the paper through the sleeve. */
+.resume-story[data-year="2024"] {
+  --career-sheet-2024: inline;
 }
-[data-year="2024"] [data-career-year="2024"],
-[data-year="2021"] [data-career-year="2021"],
-[data-year="2018"] [data-career-year="2018"] {
-  display: inline;
+.resume-story[data-year="2021"] {
+  --career-sheet-2021: inline;
+}
+.resume-story[data-year="2018"] {
+  --career-sheet-2018: inline;
+}
+[data-career-year="2024"] {
+  display: var(--career-sheet-2024, none);
+}
+[data-career-year="2021"] {
+  display: var(--career-sheet-2021, none);
+}
+[data-career-year="2018"] {
+  display: var(--career-sheet-2018, none);
 }
 .resume-story-caption {
   display: flex;
