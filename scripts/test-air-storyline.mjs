@@ -61,26 +61,25 @@ try {
           );
           const root = document.querySelector(".resume-story"),
             stage = root.querySelector(".resume-story-stage"),
-            paper = root.querySelector(".resume-story-paper").getBoundingClientRect();
-          const content = [
-            ...root.querySelectorAll(".resume-story-name,.resume-story-chapter"),
-          ].map((n) => n.getBoundingClientRect());
+            paper = stage.querySelector("svg").getBoundingClientRect();
+          const roles = [...stage.querySelectorAll("[data-career-year]")];
+          const visible = roles.filter((role) => role.getBoundingClientRect().width > 0);
+          const leaf = visible[0]?.getBoundingClientRect();
           return {
             overflow: document.documentElement.scrollWidth > innerWidth + 1,
-            contained: content.every(
-              (r) =>
-                r.left >= paper.left &&
-                r.right <= paper.right + 1 &&
-                r.top >= paper.top &&
-                r.bottom <= paper.bottom + 1,
+            contained: Boolean(
+              leaf &&
+              leaf.left >= paper.left &&
+              leaf.right <= paper.right + 1 &&
+              leaf.top >= paper.top &&
+              leaf.bottom <= paper.bottom + 1,
             ),
-            overlap: content.some((a, i) =>
-              content.some((b, j) => i !== j && a.top < b.bottom && a.bottom > b.top),
-            ),
+            years: roles.map((r) => r.dataset.careerYear),
+            selected: visible.map((r) => r.dataset.careerYear),
             state: root.dataset.artState,
             running: root.getAnimations({ subtree: true }).length,
             decorative: stage.getAttribute("aria-hidden"),
-            ink: getComputedStyle(root.querySelector(".resume-story-name")).color,
+
             replayHidden: root.querySelector(".air-artwork-replay").hidden,
             input: !document.querySelector("input[name=resume-file]").disabled,
           };
@@ -90,38 +89,33 @@ try {
           {
             overflow: false,
             contained: true,
-            overlap: false,
+            years: ["2024", "2021", "2018"],
+            selected: ["2024"],
             state: "reduced",
             running: 0,
             decorative: "true",
-            ink: "rgb(32, 35, 41)",
+
             replayHidden: true,
             input: true,
           },
           JSON.stringify({ width, height, theme, text, result }),
         );
         if (width === 1440 && text === 16) {
-          // A clear area beside the section text. Green belongs to the path and milestones.
-          const pane = await p.$(".resume-story-paper");
-          const image = sharp(await pane.screenshot());
-          const { width: w, height: h } = await image.metadata();
-          const patch = await image
-            .extract({
-              left: Math.round(w * 0.72),
-              top: Math.round(h * 0.55),
-              width: Math.round(w * 0.08),
-              height: Math.round(h * 0.04),
-            })
-            .toBuffer();
-          const { channels } = await sharp(patch).stats();
-          const rgb = channels.slice(0, 3).map(({ mean }) => Math.round(mean));
+          const pane = await p.$(".resume-story-stage svg");
+          const { data, info } = await sharp(await pane.screenshot())
+            .removeAlpha()
+            .raw()
+            .toBuffer({ resolveWithObject: true });
+          let pigment = 0;
+          let paper = 0;
+          for (let i = 0; i < data.length; i += info.channels) {
+            const [r, g, b] = data.subarray(i, i + 3);
+            if (g > r + 15 && g > b + 6) pigment++;
+            if (r > 190 && r > b + 7 && g > 185) paper++;
+          }
           assert.ok(
-            Math.max(...rgb) - Math.min(...rgb) <= 24,
-            `Frosted face in ${theme}: ${rgb.join("/")}`,
-          );
-          assert.ok(
-            Math.min(...rgb) >= (theme === "dark" ? 115 : 183),
-            `Readable face in ${theme}: ${rgb.join("/")}`,
+            Math.min(pigment, paper) > info.width * info.height * 0.01,
+            `Green edge and paper in ${theme}`,
           );
         }
         evidence.layouts.push({ width, height, theme, text, ...result });
@@ -129,6 +123,23 @@ try {
           await p.screenshot({ path: `${out}/home-${width}-${theme}.png`, fullPage: true });
       }
     }
+  }
+  for (const year of ["2021", "2018", "2024"]) {
+    await p.click(".resume-story-caption button");
+    assert.equal(await p.$eval(".resume-story", (e) => e.dataset.year), year);
+    assert.equal(
+      await p.$eval(`[data-career-year="${year}"]`, (e) => getComputedStyle(e).display),
+      "inline",
+    );
+  }
+  for (const study of await p.$$(".resume-paper-study")) {
+    const before = await study.$eval("img", (img) => img.src);
+    await (await study.$("button")).click();
+    const after = await study.$eval("img", async (img) => {
+      await img.decode();
+      return img.src;
+    });
+    assert.notEqual(before, after);
   }
   await p.close();
   for (const mode of ["normal", "unsupported", "constrained", "save-data", "forced"]) {
@@ -153,7 +164,7 @@ try {
       await page.screenshot({ path: `${out}/story-arrival.png` });
       assert.equal(
         await page.$$eval(
-          ".resume-story button",
+          ".resume-story .air-artwork-replay",
           (buttons) => buttons.length === 1 && buttons[0].className === "air-artwork-replay",
         ),
         true,
@@ -179,6 +190,12 @@ try {
       assert.equal(
         await page.$eval(".resume-story", (e) => e.getAnimations({ subtree: true }).length),
         0,
+      );
+      await page.click(".resume-story-caption button");
+      assert.equal(
+        await page.$eval(".resume-story", (e) => e.dataset.year),
+        "2021",
+        "The replay hit area must leave career-file controls available",
       );
       const copySpread = (fraction) =>
         page.$eval(
@@ -286,19 +303,16 @@ try {
           a.currentTime = 0;
         });
         await new Promise(requestAnimationFrame);
-        const labels = [...root.querySelectorAll(".resume-story-label")].map((n) =>
-          n.getBoundingClientRect(),
-        );
-        const lines = [...root.querySelectorAll(".resume-story-line")].map((n) =>
-          n.getBoundingClientRect(),
-        );
+        const leaf = root.querySelector(".career-inserts").getBoundingClientRect();
+        const caption = root.querySelector(".resume-story-caption").getBoundingClientRect();
+        const action = document.querySelector(".resume-hero-actions").getBoundingClientRect();
         const intersects = (a, b) =>
           a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
         return {
           effects: root.getAnimations({ subtree: true }).length,
-          inBounds: labels.every((r) => r.left >= 0 && r.right <= innerWidth),
-          overlaps: labels.some((r, i) => labels.some((s, j) => i !== j && intersects(r, s))),
-          crosses: labels.some((r) => lines.some((s) => intersects(r, s))),
+          inBounds: leaf.width > 0 && leaf.left >= 0 && leaf.right <= innerWidth,
+          overlaps: intersects(leaf, caption),
+          crosses: intersects(leaf, action),
         };
       });
       assert.ok(result.effects > 0, "Inspect moving artwork, not its fallback");

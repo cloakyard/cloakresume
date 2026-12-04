@@ -20,7 +20,7 @@ body:has(.resume-site) {
   outline: 2px solid var(--air-accent);
   outline-offset: 3px;
 }
-.resume-site svg:not(:where(.resume-story *, .resume-copy-study)),
+.resume-site svg:not(:where(.resume-story *, .resume-copy-study *)),
 .resume-overlay svg {
   width: 18px;
   height: 18px;
@@ -103,7 +103,7 @@ body:has(.resume-site) {
   padding-top: 64px;
   text-align: center;
 }
-.resume-hero > p {
+.resume-hero-copy > p {
   max-width: 53ch;
   margin: 24px auto;
   font-size: 1.125rem;

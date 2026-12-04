@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { TEMPLATE_COUNT } from "../templates/meta.ts";
 import { Storyline } from "./Storyline.tsx";
+import { PaperStudy } from "./PaperStudy.tsx";
 import { ExportCopies } from "./ExportCopies.tsx";
 import { PrivacyPolicy } from "./PrivacyPolicy.tsx";
 
@@ -201,59 +202,61 @@ export function CloakWorkbenchLanding({
         ) : (
           <>
             <section className="resume-hero resume-frame" aria-labelledby="landing-title">
-              <h1 id="landing-title">
-                Your story.
-                <br />
-                <span>Taking shape.</span>
-              </h1>
-              <p>
-                Build, tailor and export your résumé in your browser. Your draft and job description
-                stay on your device.
-              </p>
-              {onResumeEditing && (
-                <div className="resume-continue">
-                  <button
-                    type="button"
-                    className="air-button air-button--primary"
-                    disabled={loading}
-                    onClick={onResumeEditing}
-                  >
-                    Resume editing <ArrowRight aria-hidden="true" />
-                  </button>
-                  <span>
-                    {applicationLabel ? `${applicationLabel} · ${savedLabel}` : savedLabel}
-                  </span>
-                  {onDrafts && (
+              <div className="resume-hero-copy">
+                <h1 id="landing-title">
+                  Your story.
+                  <br />
+                  <span>Taking shape.</span>
+                </h1>
+                <p>
+                  Build, tailor and export your résumé in your browser. Your draft and job
+                  description stay on your device.
+                </p>
+                {onResumeEditing && (
+                  <div className="resume-continue">
                     <button
                       type="button"
-                      className="air-button air-button--quiet"
+                      className="air-button air-button--primary"
                       disabled={loading}
-                      onClick={(event) => activate(event, onDrafts)}
+                      onClick={onResumeEditing}
                     >
-                      Local drafts
+                      Resume editing <ArrowRight aria-hidden="true" />
                     </button>
-                  )}
-                </div>
-              )}
-              {!onResumeEditing && (
-                <div className="resume-hero-actions">
-                  <button
-                    type="button"
-                    className="air-button air-button--primary"
-                    disabled={loading}
-                    onClick={(event) => activate(event, onStartBlank)}
-                  >
-                    Start blank <ArrowRight aria-hidden="true" />
-                  </button>
-                  <a
-                    className="air-button air-button--quiet"
-                    href={privacyPage ? `${import.meta.env.BASE_URL}#start` : "#start"}
-                    onClick={navigate}
-                  >
-                    Explore options <ArrowRight aria-hidden="true" />
-                  </a>
-                </div>
-              )}
+                    <span>
+                      {applicationLabel ? `${applicationLabel} · ${savedLabel}` : savedLabel}
+                    </span>
+                    {onDrafts && (
+                      <button
+                        type="button"
+                        className="air-button air-button--quiet"
+                        disabled={loading}
+                        onClick={(event) => activate(event, onDrafts)}
+                      >
+                        Local drafts
+                      </button>
+                    )}
+                  </div>
+                )}
+                {!onResumeEditing && (
+                  <div className="resume-hero-actions">
+                    <button
+                      type="button"
+                      className="air-button air-button--primary"
+                      disabled={loading}
+                      onClick={(event) => activate(event, onStartBlank)}
+                    >
+                      Start blank <ArrowRight aria-hidden="true" />
+                    </button>
+                    <a
+                      className="air-button air-button--quiet"
+                      href={privacyPage ? `${import.meta.env.BASE_URL}#start` : "#start"}
+                      onClick={navigate}
+                    >
+                      Explore options <ArrowRight aria-hidden="true" />
+                    </a>
+                  </div>
+                )}
+              </div>
               <Storyline />
             </section>
             <section
@@ -341,24 +344,30 @@ export function CloakWorkbenchLanding({
             >
               <h2 id="features-title">From first draft to ready to send.</h2>
               <div>
-                <article data-air-reveal="">
-                  <h3>Find the right shape</h3>
-                  <p>
-                    Choose from {TEMPLATE_COUNT} templates, set your colour, and preview every page
-                    in A4 or Letter.
-                  </p>
-                  <span className="air-reveal-veil" aria-hidden="true" />
+                <article>
+                  <div data-air-reveal="">
+                    <h3>Find the right shape</h3>
+                    <p>
+                      Choose from {TEMPLATE_COUNT} templates, set your colour, and preview every
+                      page in A4 or Letter.
+                    </p>
+                    <span className="air-reveal-veil" aria-hidden="true" />
+                  </div>
+                  <PaperStudy kind="proof" />
                 </article>
-                <article data-air-reveal="">
-                  <h3>Write for the role</h3>
-                  <p>
-                    Compare your draft with a job description. Local writing checks and keyword
-                    review help you spot what to improve.
-                  </p>
-                  <p className="resume-note">
-                    Review scores are guidance, not a guarantee of hiring-system success.
-                  </p>
-                  <span className="air-reveal-veil" aria-hidden="true" />
+                <article>
+                  <div data-air-reveal="">
+                    <h3>Write for the role</h3>
+                    <p>
+                      Compare your draft with a job description. Local writing checks and keyword
+                      review help you spot what to improve.
+                    </p>
+                    <p className="resume-note">
+                      Review scores are guidance, not a guarantee of hiring-system success.
+                    </p>
+                    <span className="air-reveal-veil" aria-hidden="true" />
+                  </div>
+                  <PaperStudy kind="application" />
                 </article>
                 <article className="resume-export-chapter">
                   <div data-air-reveal="">

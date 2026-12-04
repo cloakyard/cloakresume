@@ -41,12 +41,12 @@ light/dark, reduced motion and keyboard/touch modes as specified in DESIGN.md.
 | `src/components/PageFitDialog.tsx`                | app-surface         | Done         | Done               | Done       |
 | `src/components/PaginatedCanvas.tsx`              | app-surface         | Done         | Done               | Pending    |
 | `src/components/PaperSizeToggle.tsx`              | app-surface         | Done         | Done               | Pending    |
+| `src/components/PaperStudy.tsx`                   | app-surface         | Done         | Done               | Done       |
 | `src/components/PdfExportReport.tsx`              | app-surface         | Done         | Done               | Done       |
 | `src/components/Preview.tsx`                      | app-surface         | Done         | Pending            | Pending    |
 | `src/components/PrivacyPolicy.tsx`                | app-surface         | Done         | Done               | Pending    |
 | `src/components/PrivacyPolicyModal.tsx`           | app-surface         | Done         | Done               | Pending    |
 | `src/components/ReloadPrompt.tsx`                 | app-surface         | Done         | Done               | Pending    |
-| `src/components/ResumeGlass.tsx`                  | app-surface         | Done         | Done               | Done       |
 | `src/components/ReviewLanguageField.tsx`          | app-surface         | Done         | Done               | Done       |
 | `src/components/RichTextArea.tsx`                 | app-surface         | Done         | Done               | Pending    |
 | `src/components/ScreeningAnswerBank.tsx`          | app-surface         | Done         | Done               | Done       |

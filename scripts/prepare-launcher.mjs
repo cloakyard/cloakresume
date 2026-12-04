@@ -1,5 +1,5 @@
 import { generateFavicon } from "@vite-pwa/assets-generator/api";
-import { copyFile, readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 
 const icons = new URL("../public/icons/", import.meta.url);
 const master = await readFile(new URL("cloakresume-square.svg", icons), "utf8");
@@ -20,10 +20,9 @@ const fullBleed = master
 
 await writeFile(new URL("logo.svg", icons), fullBleed);
 await writeFile(new URL("cloakresume-app-icon.svg", icons), fullBleed);
-await copyFile(new URL("../cloakresume-mark.svg", icons), new URL("favicon.svg", icons));
 
 // Legacy browsers select one 48px circular image from the ICO container.
-const circle = await readFile(new URL("../cloakresume-mark-light.svg", icons), "utf8");
+const circle = await readFile(new URL("favicon.svg", icons), "utf8");
 const favicon = circle.replace(/<svg\b[^>]*>/, (tag) =>
   tag.replace(/(width|height)="\d+"/g, '$1="48"'),
 );

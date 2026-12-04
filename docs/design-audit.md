@@ -103,7 +103,7 @@ Status key:
 |   3 | `src/components/OptionsDialog.tsx`                | Aligned | Air Options dialog/sheet, inertness, fixed heading, scrollable commands and immediate handoff; software proof in options-export-2026-10-21.json.                                  |
 |   4 | `src/components/BrandLogo.tsx`                    | Aligned | Canonical 36px mark and 44px home target; Air wordmark, accessible home label and no independent distortion.                                                                      |
 |   5 | `src/components/CloakWorkbenchLanding.tsx`        | Aligned | Shared Air header/footer, 1200px content width, approved Storyline and immediate start/load/restore flows; version/author provenance retained.                                    |
-|   6 | `src/components/Storyline.tsx`                    | Aligned | Air 1.2.0 decorative storyline; no document-state access.                                                                                                                         |
+|   6 | `src/components/Storyline.tsx`                    | Aligned | Dated career-file illustration with three selectable roles and a finite paper arrival.                                                                                            |
 |   7 | `src/components/ColorPickerContent.tsx`           | Aligned | Emerald-aware document control, keyboard/pointer parity, slider semantics, focus, and input naming.                                                                               |
 |   8 | `src/components/ConfirmDialog.tsx`                | Aligned | Standard dialog width, destructive-action hierarchy, focus lifecycle, and stable action order.                                                                                    |
 |   9 | `src/components/DragList.tsx`                     | Aligned | Reorder handles, practical targets, keyboard names, drag state, and destructive-action affordance.                                                                                |
@@ -187,7 +187,7 @@ Status key:
 | 84 | `src/components/FactCorrections.tsx` | Aligned | Review a changed base fact and explicitly select matching local application copies. |
 | 85 | `src/components/PageFitDialog.tsx` | Aligned | Measure template pagination, pin and hide bullets, and review job evidence. |
 | 86 | `src/components/ScreeningAnswerBank.tsx` | Aligned | Application-specific answers, counting, editing, reuse, copy and removal. |
-| 87 | `src/components/ResumeGlass.tsx` | Aligned | Photographic glass, emerald header and pearl portrait for illustrative landing content. |
+| 87 | `src/components/PaperStudy.tsx` | Aligned | Selectable application copies and type proofs use printed samples from the landing artwork. |
 | 88 | `src/components/ExportCopies.tsx` | Aligned | Illustrative PDF and JSON copies separate as the capability chapter enters view. |
 
 ## Non-TSX surfaces
