@@ -2,7 +2,7 @@ import type { ResumeData } from "../types.ts";
 
 /**
  * Generates a fresh sample résumé on every call. Content is drawn from
- * realistic tech-industry pools — names, companies, bullets, skills — so
+ * realistic tech-industry pools — companies, bullets, skills — so
  * the preview feels like a person rather than placeholder Lorem Ipsum.
  *
  * Density is intentionally high: long titles, long URLs, long skill lists,
@@ -40,70 +40,6 @@ const MONTHS = [
   "Oct",
   "Nov",
   "Dec",
-] as const;
-
-const FIRST_NAMES = [
-  "Ava",
-  "Ryan",
-  "Maya",
-  "Lucas",
-  "Zara",
-  "Hiroshi",
-  "Elena",
-  "Diego",
-  "Priya",
-  "Noah",
-  "Isla",
-  "Mateo",
-  "Nadia",
-  "Ezra",
-  "Amara",
-  "Kai",
-  "Sofia",
-  "Jamal",
-  "Yusuf",
-  "Lena",
-  "Theo",
-  "Anya",
-  "Felix",
-  "Camille",
-  "Rohan",
-  "Mila",
-  "Omar",
-  "Nina",
-  "Arjun",
-  "Emilia",
-] as const;
-
-const LAST_NAMES = [
-  "Thompson",
-  "Patel",
-  "Chen",
-  "Kim",
-  "Okafor",
-  "Tanaka",
-  "Rossi",
-  "Alvarez",
-  "Sharma",
-  "Anderson",
-  "Nguyen",
-  "Silva",
-  "Lindqvist",
-  "Fernandez",
-  "Walsh",
-  "Hassan",
-  "Rivera",
-  "Mukherjee",
-  "Bennett",
-  "Nakamura",
-  "Kowalski",
-  "Petrov",
-  "Abebe",
-  "Johansson",
-  "Moreau",
-  "Vasquez",
-  "Schmidt",
-  "Delacroix",
 ] as const;
 
 const LOCATIONS: ReadonlyArray<{ city: string; region: string }> = [
@@ -746,14 +682,6 @@ const ADVISORY_POOL = [
   "Guest lecturer for the university's capstone systems course, running a workshop on production-readiness reviews.",
 ];
 
-function slugifyName(first: string, last: string): string {
-  return `${first}.${last}`.toLowerCase().replace(/[^a-z.]/g, "");
-}
-
-function handle(first: string, last: string): string {
-  return `${first}${last}`.toLowerCase().replace(/[^a-z]/g, "");
-}
-
 function buildTimeline(): Array<{ start: string; end: string }> {
   const currentYear = new Date().getFullYear();
   const jobs: Array<{ start: string; end: string }> = [];
@@ -786,11 +714,6 @@ function buildTimeline(): Array<{ start: string; end: string }> {
 }
 
 export function generateSampleResume(): ResumeData {
-  const firstName = pick(FIRST_NAMES);
-  const lastName = pick(LAST_NAMES);
-  const fullName = `${firstName} ${lastName}`;
-  const userSlug = slugifyName(firstName, lastName);
-  const userHandle = handle(firstName, lastName);
   const primaryLocation = pick(LOCATIONS);
 
   const timeline = buildTimeline();
@@ -975,7 +898,7 @@ export function generateSampleResume(): ResumeData {
     {
       id: "c1",
       kind: "email",
-      value: `${userSlug}@${userHandle}.dev`,
+      value: "john.doe@example.com",
     },
     {
       id: "c2",
@@ -987,15 +910,15 @@ export function generateSampleResume(): ResumeData {
       kind: "location",
       value: `${primaryLocation.city}, ${primaryLocation.region}`,
     },
-    { id: "c4", kind: "website", value: `${userHandle}.dev` },
-    { id: "c5", kind: "linkedin", value: `linkedin.com/in/${userSlug.replace(/\./g, "-")}` },
-    { id: "c6", kind: "github", value: `github.com/${userHandle}` },
-    { id: "c7", kind: "medium", value: `medium.com/@${userHandle}` },
+    { id: "c4", kind: "website", value: "johndoe.example" },
+    { id: "c5", kind: "linkedin", value: "linkedin.com/in/john-doe" },
+    { id: "c6", kind: "github", value: "github.com/johndoe" },
+    { id: "c7", kind: "medium", value: "medium.com/@johndoe" },
   ];
 
   return {
     profile: {
-      name: fullName,
+      name: "John Doe",
       title: pick(HEADLINES),
       summary: pick(SUMMARIES),
     },

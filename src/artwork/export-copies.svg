@@ -74,7 +74,7 @@
           <path d="M3 0h184q3 0 3 3v243q0 3-3 3h-184q-3 0-3-3v-243q0-3 3-3Z" fill="#182b35" opacity="0.2" filter="url(#export-copies-contact)" />
         </g>
         <path d="M3 0h184q3 0 3 3v243q0 3-3 3h-184q-3 0-3-3v-243q0-3 3-3Z" fill="url(#export-copies-paper)" stroke="#a2ada9" stroke-width=".84" />
-        <text x="22" y="44" fill="#254c3b" font-family="Georgia, serif" font-size="30" font-weight="400">Mira Chen</text>
+        <text x="22" y="44" fill="#254c3b" font-family="Georgia, serif" font-size="30" font-weight="400">John Doe</text>
         <text x="23" y="68" fill="#254c3b" font-family="Arial, sans-serif" font-size="13" font-weight="400">Product designer</text>
         <path d="M22 84h143" fill="none" stroke="#a8b9aa" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
         <path d="M29 108v93" fill="none" stroke="#248665" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" class="export-tone-4" />
@@ -98,7 +98,7 @@
         <path d="M5 0h123q5 0 5 5v142q0 5-5 5h-123q-5 0-5-5v-142q0-5 5-5Z" fill="url(#export-copies-paper)" stroke="#a2ada9" stroke-width=".84" />
         <text x="14" y="37" fill="#235b49" font-family="Georgia, serif" font-size="23" font-weight="400" class="export-tone-6">{  }</text>
         <text x="14" y="62" fill="#254c3b" font-family="Arial, sans-serif" font-size="16" font-weight="700">JSON</text>
-        <text x="14" y="94" fill="#254c3b" font-family="Arial, sans-serif" font-size="13" font-weight="400">Mira Chen</text>
+        <text x="14" y="94" fill="#254c3b" font-family="Arial, sans-serif" font-size="13" font-weight="400">John Doe</text>
         <path d="M15 109h80m-80 8h62" fill="none" stroke="#93a59b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
       </g>
     </g>
