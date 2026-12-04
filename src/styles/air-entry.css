@@ -101,23 +101,22 @@ body:has(.resume-site) {
 }
 .resume-hero {
   padding-top: 64px;
-  text-align: center;
+  text-align: start;
 }
 .resume-hero-copy > p {
   max-width: 53ch;
-  margin: 24px auto;
+  margin: 24px 0;
   font-size: 1.125rem;
 }
 .resume-hero-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: var(--air-space-12);
 }
 .resume-continue {
   display: grid;
   gap: 8px;
-  justify-items: center;
+  justify-items: start;
   color: var(--air-ink-muted);
   font-size: var(--air-text-label);
 }

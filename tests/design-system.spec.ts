@@ -124,15 +124,16 @@ describe("CloakResume family contract", () => {
   });
 
   it("uses Air for entry and policy while retaining provenance and the complete policy", async () => {
-    const [landing, privacy, main, entryCss, familyCss, policy] = await Promise.all([
+    const [landing, shell, privacy, main, entryCss, familyCss, policy] = await Promise.all([
       source("src/components/CloakWorkbenchLanding.tsx"),
+      source("src/components/PublicShell.tsx"),
       source("src/components/PrivacyPolicyModal.tsx"),
       source("src/main.tsx"),
       source("src/styles/air-entry.css"),
       source("src/cloak-family.css"),
       source("src/components/PrivacyPolicy.tsx"),
     ]);
-    const footer = landing.match(
+    const footer = shell.match(
       /<footer className="air-page-footer resume-footer resume-frame">([\s\S]*?)<\/footer>/,
     )?.[1];
     expect(footer).toBeDefined();
@@ -146,8 +147,9 @@ describe("CloakResume family contract", () => {
     ])
       expect(footer).toContain(content);
     expect(main).toContain('import "./styles/air.css"');
-    expect(landing).toContain("<BrandMark />");
-    expect(landing).toContain('className="resume-menu"');
+    expect(landing).toContain("<PublicShell");
+    expect(shell).toContain("<BrandMark />");
+    expect(shell).toContain('className="resume-menu"');
     expect(landing).toContain("<Storyline />");
     expect(landing).not.toContain("mountAirLight");
     expect(privacy).toContain('className="air-modal resume-policy"');

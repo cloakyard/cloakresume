@@ -73,16 +73,6 @@
     gap: var(--air-space-48);
     align-items: center;
     padding-block: var(--air-space-64);
-    text-align: left;
-  }
-  .resume-hero-copy > p {
-    margin-inline: 0;
-  }
-  .resume-hero-actions {
-    justify-content: flex-start;
-  }
-  .resume-continue {
-    justify-items: start;
   }
   .resume-story {
     margin-block: 0;

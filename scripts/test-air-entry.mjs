@@ -217,7 +217,7 @@ try {
         }
         await Promise.all([
           page.waitForNavigation({ waitUntil: "networkidle0" }),
-          page.click('a[href$="?view=privacy"]'),
+          page.click('a[href$="/privacy/"]'),
         ]);
         await page.evaluate(
           (text) => (document.documentElement.style.fontSize = `${text}px`),
@@ -255,7 +255,7 @@ try {
   journeys.push("compact menu Space, Tab, anchor Enter and next action");
   await Promise.all([
     page.waitForNavigation({ waitUntil: "networkidle0" }),
-    page.click('a[href$="?view=privacy"]'),
+    page.click('a[href$="/privacy/"]'),
   ]);
   assert.ok(await page.$(".air-policy"));
   assert.equal(await page.$('[role="dialog"]'), null);

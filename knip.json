@@ -1,4 +1,11 @@
 {
-  "entry": ["index.html", "404.html", "scripts/**/*.mjs", "src/styles/air-recovery.css"],
+  "entry": [
+    "index.html",
+    "404.html",
+    "scripts/**/*.mjs",
+    "src/styles/air-recovery.css",
+    "privacy/index.html",
+    "src/privacy-document.tsx"
+  ],
   "project": ["src/**/*.{ts,tsx,css,mjs}", "scripts/**/*.mjs", "tests/**/*.{ts,tsx}"]
 }

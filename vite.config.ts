@@ -1,3 +1,4 @@
+import { privacyPage } from "./scripts/privacy-build";
 import { readFileSync } from "node:fs";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
@@ -31,6 +32,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    privacyPage(),
     tailwindcss(),
     VitePWA({
       // `prompt` rather than `autoUpdate` so the user gets the
@@ -151,7 +153,11 @@ export default defineConfig({
     }),
   ],
   // Build the standalone recovery page with the same pinned Air CSS; no React required.
-  build: { rolldownOptions: { input: { main: "index.html", notFound: "404.html" } } },
+  build: {
+    rolldownOptions: {
+      input: { main: "index.html", privacy: "privacy/index.html", notFound: "404.html" },
+    },
+  },
   // ES module worker output so the grammar worker can use top-level await
   // (dictionary-en ships an ESM module that decodes its data at load time).
   worker: { format: "es" },

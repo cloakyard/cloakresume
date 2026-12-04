@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contractVersion": "1.8.11",
+  "contractVersion": "1.8.12",
   "note": "Presence in this inventory is not audit or validation. Preserve evidence when updating.",
   "surfaces": [
     {
@@ -239,17 +239,6 @@
         "evidence/storyline-family-2026-10-26/chrome.json.gz"
       ],
       "notes": "Shell composition implemented; child editor/widget sources are tracked independently. Physical touch, OS keyboard/IME and spoken assistive gates remain open. 2026-10-26: Air 1.2.0 public-shell/Storyline software audit passes; see current validation. Physical/assistive gates stay separate."
-    },
-    {
-      "path": "src/components/SavedFileDrop.tsx",
-      "kind": "app-surface",
-      "sourceReviewed": true,
-      "airImplemented": true,
-      "validated": false,
-      "states": ["rest", "drag", "invalid", "keyboard", "pending", "replacement"],
-      "viewports": ["phone", "tablet", "laptop", "desktop"],
-      "evidence": ["docs/air/evidence/file-intake-2026-12-04.json"],
-      "notes": "Landing import for one saved CloakResume JSON file."
     },
     {
       "path": "src/components/CloakWorkbenchLanding.tsx",
@@ -873,6 +862,24 @@
       "notes": "2026-10-19 entry/recovery software checkpoint. Physical touch, software keyboards and spoken assistive acceptance remain open. States apply where relevant to each source; editor/PWA/static404 and previews remain separate. 2026-10-21 privacy/dialog follow-up: Privacy alignment: standard 576px Air dialog, 16px/1.6 air-prose, fixed heading/close and one scrolling body; shared neutral underlined links. Software matrix rechecked; physical/assistive acceptance remains open. Air 1.2.5 public privacy/navigation software audit passes; policy meaning/dates and editor work preserved. Full product/device gates remain separate. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
     },
     {
+      "path": "src/components/PublicShell.tsx",
+      "kind": "app-surface",
+      "sourceReviewed": true,
+      "airImplemented": true,
+      "validated": false,
+      "states": [
+        "direct visit",
+        "script disabled",
+        "keyboard navigation",
+        "Back and Forward",
+        "enlarged text",
+        "light and dark"
+      ],
+      "viewports": ["phone", "tablet", "laptop", "desktop"],
+      "evidence": ["evidence/public-policy-2026-12-04.json"],
+      "notes": "Public policy and shared shell verified in local browser builds. Physical-device and screen-reader checks remain open."
+    },
+    {
       "path": "src/components/ReloadPrompt.tsx",
       "kind": "app-surface",
       "sourceReviewed": true,
@@ -947,6 +954,17 @@
         "docs/air/evidence/writing-hints-2026-10-21.json"
       ],
       "notes": "Shared rich writing/formatting uses Air; optional writing-hint popup and repeated entry geometry remain separate sources. Physical keyboard/touch/IME and spoken assistive gates remain open."
+    },
+    {
+      "path": "src/components/SavedFileDrop.tsx",
+      "kind": "app-surface",
+      "sourceReviewed": true,
+      "airImplemented": true,
+      "validated": false,
+      "states": ["rest", "drag", "invalid", "keyboard", "pending", "replacement"],
+      "viewports": ["phone", "tablet", "laptop", "desktop"],
+      "evidence": ["docs/air/evidence/file-intake-2026-12-04.json"],
+      "notes": "Landing import for one saved CloakResume JSON file."
     },
     {
       "path": "src/components/ScreeningAnswerBank.tsx",
@@ -1977,6 +1995,24 @@
       "viewports": [],
       "evidence": [],
       "notes": "Entry and shell use Air. Header triggers, paper segments and preview surround/dock are migrated; template loading, export busy-label stability and widget/sheet/section/PWA interiors remain open. Three nested formatting action rows wrap to preserve 320px containment. Do not infer whole-source migration."
+    },
+    {
+      "path": "src/privacy-document.tsx",
+      "kind": "app-surface",
+      "sourceReviewed": true,
+      "airImplemented": true,
+      "validated": false,
+      "states": [
+        "direct visit",
+        "script disabled",
+        "keyboard navigation",
+        "Back and Forward",
+        "enlarged text",
+        "light and dark"
+      ],
+      "viewports": ["phone", "tablet", "laptop", "desktop"],
+      "evidence": ["evidence/public-policy-2026-12-04.json"],
+      "notes": "Public policy and shared shell verified in local browser builds. Physical-device and screen-reader checks remain open."
     },
     {
       "path": "src/static-recovery.ts",

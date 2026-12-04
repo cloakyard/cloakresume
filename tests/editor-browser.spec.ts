@@ -1424,10 +1424,13 @@ describe.skipIf(!existsSync(chromePath))(
       );
       expect((await savedResume()).experience[0].bullets).toHaveLength(1);
       await page.click('button[aria-label="Local drafts"]');
-      await page.click('button[aria-label="Remove Contoso Engineer"]');
+      const removeCopy = page.locator(
+        '[role="dialog"] button[aria-label="Remove Contoso Engineer"]',
+      );
+      await removeCopy.click();
       await clickText("Cancel", '[role="dialog"]');
       expect(await page.evaluate((k) => !!localStorage.getItem(k), key)).toBe(true);
-      await page.click('button[aria-label="Remove Contoso Engineer"]');
+      await removeCopy.click();
       await clickText("Remove copy", '[role="dialog"]');
       await secondary.waitForFunction(
         () => document.body.textContent?.includes("The application copy was removed."),

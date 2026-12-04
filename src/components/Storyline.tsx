@@ -18,11 +18,13 @@ export function Storyline() {
     const element = root.current;
     if (!element) return;
     const stage = element.querySelector<HTMLElement>(".resume-story-stage")!;
-    let width = stage.clientWidth;
+    let playbackWidth: number | undefined;
     const artwork = mountAirArtwork(element, {
       settle() {}, // The paper rests inside its sleeve in the authored SVG.
-      run: (animate) =>
-        animate([
+      run: (animate) => {
+        // The lifecycle starts playback after the page stylesheet has loaded.
+        playbackWidth = stage.clientWidth;
+        return animate([
           {
             element: stage.querySelector(".career-inserts")!,
             keyframes: [{ transform: "translateY(-10px)" }, { transform: "none" }],
@@ -31,13 +33,14 @@ export function Storyline() {
               easing: getComputedStyle(element).getPropertyValue("--air-ease-in-out").trim(),
             },
           },
-        ]),
+        ]);
+      },
     });
     const resize =
       typeof ResizeObserver === "function"
         ? new ResizeObserver(() => {
-            if (stage.clientWidth !== width) {
-              width = stage.clientWidth;
+            if (playbackWidth !== undefined && stage.clientWidth !== playbackWidth) {
+              playbackWidth = undefined;
               artwork.finish();
             }
           })
