@@ -339,7 +339,7 @@ try {
   await page.waitForSelector('.resume-root[data-template-ready="true"]');
   if (await page.evaluate(() => matchMedia("(max-width: 1023px)").matches))
     await page.waitForSelector("[data-all-sections]");
-  assert.notEqual((await saved()).resume.profile.name, "Imported Person");
+  assert.equal((await saved()).resume.profile.name, "John Doe");
   assert.ok((await saved()).resume.experience.length);
   journeys.push("confirmed sample enters populated editor");
   await page.reload({ waitUntil: "networkidle0" });
