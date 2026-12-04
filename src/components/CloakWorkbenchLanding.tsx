@@ -2,18 +2,12 @@ import { BrandMark } from "./BrandLogo.tsx";
 import { mountLandingReveals } from "../../docs/air/landing-reveal.mjs";
 import "../../docs/air/landing-reveal.css";
 import { useEffect, useMemo, useRef } from "react";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  ChevronDown,
-  FilePlus2,
-  FolderOpen,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, FilePlus2, Sparkles } from "lucide-react";
 import { TEMPLATE_COUNT } from "../templates/meta.ts";
 import { Storyline } from "./Storyline.tsx";
 import { PaperStudy } from "./PaperStudy.tsx";
 import { ExportCopies } from "./ExportCopies.tsx";
+import { SavedFileDrop } from "./SavedFileDrop.tsx";
 import { PrivacyPolicy } from "./PrivacyPolicy.tsx";
 
 const GITHUB_URL = "https://github.com/cloakyard/cloakresume";
@@ -57,7 +51,6 @@ export function CloakWorkbenchLanding({
   loading = false,
 }: Props) {
   const mainRef = useRef<HTMLElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
   const menuRef = useRef<HTMLDetailsElement>(null);
   const privacyPage =
     new URLSearchParams(location.search).get("view") === "privacy" ||
@@ -294,20 +287,7 @@ export function CloakWorkbenchLanding({
                   <span className="air-reveal-veil" aria-hidden="true" />
                 </div>
                 <div data-air-reveal="">
-                  <FolderOpen aria-hidden="true" />
-                  <h3>Your saved file</h3>
-                  <p>
-                    Bring a CloakResume JSON file back into the editor and pick up where you left
-                    off.
-                  </p>
-                  <button
-                    className="air-button"
-                    disabled={loading}
-                    aria-busy={loading}
-                    onClick={(event) => activate(event, () => fileRef.current?.click())}
-                  >
-                    {loading ? "Opening file…" : "Load saved file"}
-                  </button>
+                  <SavedFileDrop onLoadFile={onLoadFile} loading={loading} />
                   {!onResumeEditing && onDrafts && (
                     <button
                       type="button"
@@ -321,20 +301,6 @@ export function CloakWorkbenchLanding({
                   <span className="air-reveal-veil" aria-hidden="true" />
                 </div>
               </div>
-              <input
-                ref={fileRef}
-                className="hidden"
-                type="file"
-                name="resume-file"
-                accept=".json,application/json"
-                aria-label="Choose a saved CloakResume JSON file"
-                disabled={loading}
-                onChange={(event) => {
-                  const file = event.currentTarget.files?.[0];
-                  event.currentTarget.value = "";
-                  if (file) onLoadFile(file);
-                }}
-              />
             </section>
             <section
               id="features"

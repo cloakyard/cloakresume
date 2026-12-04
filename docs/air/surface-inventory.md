@@ -21,6 +21,7 @@ light/dark, reduced motion and keyboard/touch modes as specified in DESIGN.md.
 | `src/components/AtsReviewContent.tsx`             | app-surface         | Done         | Done               | Pending    |
 | `src/components/AtsReviewDialog.tsx`              | app-surface         | Done         | Done               | Pending    |
 | `src/components/BrandLogo.tsx`                    | app-surface         | Done         | Done               | Pending    |
+| `src/components/SavedFileDrop.tsx`                | app-surface         | Done         | Done               | Pending    |
 | `src/components/CloakWorkbenchLanding.tsx`        | app-surface         | Done         | Done               | Pending    |
 | `src/components/ColorPickerContent.tsx`           | app-surface         | Done         | Done               | Done       |
 | `src/components/ColorPickerPopover.tsx`           | app-surface         | Done         | Done               | Done       |

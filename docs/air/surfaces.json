@@ -83,6 +83,7 @@
         "forced colours"
       ],
       "evidence": [
+        "docs/air/evidence/file-intake-2026-12-04.json",
         "docs/air/evidence/writing-hints-2026-10-21.json",
         "docs/air/evidence/resume-review-2026-10-21.json",
         "evidence/pwa-recovery-2026-10-21.json",
@@ -240,6 +241,17 @@
       "notes": "Shell composition implemented; child editor/widget sources are tracked independently. Physical touch, OS keyboard/IME and spoken assistive gates remain open. 2026-10-26: Air 1.2.0 public-shell/Storyline software audit passes; see current validation. Physical/assistive gates stay separate."
     },
     {
+      "path": "src/components/SavedFileDrop.tsx",
+      "kind": "app-surface",
+      "sourceReviewed": true,
+      "airImplemented": true,
+      "validated": false,
+      "states": ["rest", "drag", "invalid", "keyboard", "pending", "replacement"],
+      "viewports": ["phone", "tablet", "laptop", "desktop"],
+      "evidence": ["docs/air/evidence/file-intake-2026-12-04.json"],
+      "notes": "Landing import for one saved CloakResume JSON file."
+    },
+    {
       "path": "src/components/CloakWorkbenchLanding.tsx",
       "kind": "app-surface",
       "sourceReviewed": true,
@@ -267,6 +279,7 @@
         "16/32px text"
       ],
       "evidence": [
+        "docs/air/evidence/file-intake-2026-12-04.json",
         "docs/air/evidence/header-mark-2026-12-01.png",
         "docs/air/landing-reveals-2026-11-24.md",
         "evidence/entry-recovery-2026-10-19.json",

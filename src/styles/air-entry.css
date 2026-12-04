@@ -147,6 +147,39 @@ body:has(.resume-site) {
 .resume-start-options .air-button {
   margin-top: auto;
 }
+.resume-file-drop {
+  width: 100%;
+  display: grid;
+  align-content: start;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--air-space-4) var(--air-space-12);
+  overflow-wrap: anywhere;
+}
+.resume-file-drop > svg {
+  width: 24px;
+  height: 24px;
+  grid-row: 1 / 3;
+  color: var(--air-ink-secondary);
+}
+.resume-file-drop > :is(h3, p, button) {
+  grid-column: 2;
+  margin: 0;
+}
+.resume-file-drop > h3 {
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+.resume-file-drop > .air-button {
+  min-block-size: 44px;
+  justify-self: start;
+  margin-top: var(--air-space-12);
+}
+.resume-file-drop > [role="alert"] {
+  color: var(--air-danger);
+}
+.resume-file-drop + .air-button {
+  margin-top: var(--air-space-8);
+}
 .resume-features {
   padding-block: 64px;
   border-block: 1px solid var(--air-line);

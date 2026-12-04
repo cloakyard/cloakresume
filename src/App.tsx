@@ -86,6 +86,19 @@ interface AppNotice {
 }
 
 export function App() {
+  useEffect(() => {
+    // Missing the acquisition target must not replace the app with a dropped
+    // file. Text/link dragging keeps its normal browser behaviour.
+    const preventFileNavigation = (event: DragEvent) => {
+      if (event.dataTransfer?.types.includes("Files")) event.preventDefault();
+    };
+    document.addEventListener("dragover", preventFileNavigation);
+    document.addEventListener("drop", preventFileNavigation);
+    return () => {
+      document.removeEventListener("dragover", preventFileNavigation);
+      document.removeEventListener("drop", preventFileNavigation);
+    };
+  }, []);
   const [session, setSession] = useState(() => ({
     draft: initialDraft(),
     editing: false,

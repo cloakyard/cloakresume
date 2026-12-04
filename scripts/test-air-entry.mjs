@@ -92,6 +92,19 @@ async function upload(content) {
     input.dispatchEvent(new Event("change", { bubbles: true }));
   }, content);
 }
+async function dropFiles(files) {
+  await page.$eval(
+    ".resume-file-drop",
+    (zone, files) => {
+      const transfer = new DataTransfer();
+      for (const { name, content } of files) transfer.items.add(new File([content], name));
+      zone.dispatchEvent(
+        new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: transfer }),
+      );
+    },
+    files,
+  );
+}
 async function seed() {
   await page.evaluate((d) => localStorage.setItem("cloakresume:v1", JSON.stringify(d)), draft);
   await page.reload({ waitUntil: "networkidle0" });
@@ -293,7 +306,17 @@ try {
     ...draft,
     resume: { ...draft.resume, profile: { ...draft.resume.profile, name: "Imported Person" } },
   };
-  await upload(JSON.stringify(payload));
+  await dropFiles([
+    { name: "one.json", content: "{}" },
+    { name: "two.json", content: "{}" },
+  ]);
+  await page.waitForSelector(".resume-file-drop [role=alert]");
+  assert.match(
+    await page.$eval(".resume-file-drop [role=alert]", (el) => el.textContent),
+    /one saved résumé/,
+  );
+  assert.equal(JSON.stringify((await saved()).resume), original);
+  await dropFiles([{ name: "example.json", content: JSON.stringify(payload) }]);
   await page.waitForSelector('[role="dialog"]');
   await click("Cancel", '[role="dialog"]');
   assert.equal(JSON.stringify((await saved()).resume), original);
