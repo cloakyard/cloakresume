@@ -142,10 +142,10 @@ export function Layout({
       <a className="resume-editor-skip" href="#editor-content" onClick={handleSkipToEditor}>
         Skip to résumé editor
       </a>
-      <h1 className="sr-only">CloakResume editor</h1>
       <header
         className={`cr-editor-header resume-editor-header print:hidden${isMobile ? " air-editor-header--compact" : ""}`}
       >
+        <h1 className="sr-only">CloakResume editor</h1>
         <BrandLogo />
 
         {/* Flex spacer pushes the remaining groups to the right edge. */}

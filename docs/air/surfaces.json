@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contractVersion": "1.8.12",
+  "contractVersion": "1.8.13",
   "note": "Presence in this inventory is not audit or validation. Preserve evidence when updating.",
   "surfaces": [
     {
@@ -605,6 +605,7 @@
         "native Firefox 200% / Safari"
       ],
       "evidence": [
+        "docs/air/evidence/element-audit-2026-12-04.json",
         "docs/air/evidence/editor-shell-2026-10-19.json",
         "docs/air/evidence/template-library-2026-10-21.json",
         "docs/air/surface-motion-2026-11-03.md",
@@ -628,6 +629,7 @@
         "native Safari and Firefox actual 200%"
       ],
       "evidence": [
+        "docs/air/evidence/element-audit-2026-12-04.json",
         "docs/air/editor-audit.md",
         "docs/air/editor-conditional-audit.json",
         "docs/air/evidence/logo-photo-2026-10-19.json",
@@ -1106,6 +1108,7 @@
         "16/32px root text"
       ],
       "evidence": [
+        "docs/air/evidence/element-audit-2026-12-04.json",
         "evidence/storyline-family-2026-10-26/checks.json",
         "docs/air/safari-startup-2026-10-29.md",
         "docs/air/artwork-replay-2026-10-29.md",
@@ -2083,6 +2086,7 @@
         "enlarged text"
       ],
       "evidence": [
+        "docs/air/evidence/element-audit-2026-12-04.json",
         "docs/air/evidence/editor-shell-2026-10-19.json",
         "docs/air/evidence/logo-photo-2026-10-19.json",
         "docs/air/evidence/colour-controls-2026-10-21.json",
