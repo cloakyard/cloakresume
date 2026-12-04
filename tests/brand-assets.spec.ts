@@ -83,7 +83,7 @@ describe("brand, social, and install asset contracts", () => {
     expect(metaContent(html, "property", "og:image:width")).toBe("1200");
     expect(metaContent(html, "property", "og:image:height")).toBe("630");
     expect(metaContent(html, "property", "og:image:alt")).toMatch(
-      /white résumé.*green career timeline/i,
+      /dated career file.*Mira Chen.*green frosted sleeve/i,
     );
     expect(metaContent(html, "name", "twitter:card")).toBe("summary_large_image");
     expect(metaContent(html, "name", "twitter:image")).toBe(canonicalImage);
@@ -142,20 +142,20 @@ describe("brand, social, and install asset contracts", () => {
       source("docs/brand-assets.md"),
     ]);
 
-    expect(mark).toContain('viewBox="0 0 128 128"');
-    expect(favicon).toBe(mark);
+    expect(mark).toContain('viewBox="0 0 160 160"');
+    expect(favicon).toContain('id="glass-cut"');
     expect(legacyLogo).toBe(appIcon);
     for (const svg of [mark, appIcon]) {
-      expect(svg).toContain('id="sheet"');
-      expect(svg).toContain('id="frosted-body"');
-      expect(svg).toContain("#26936A");
-      expect(svg).toContain("#26694F");
+      expect(svg).toContain('id="insert"');
+      expect(svg).toContain('id="glass-cut"');
+      expect(svg).toContain("#248665");
+      expect(svg).toContain("#235b49");
     }
     expect(pinnedTab).toContain('id="resume-cut"');
     for (const theme of ["dark", "light"]) {
       expect(brandLogo).toContain(`cloakresume-mark-${theme}.svg`);
       expect(await source(`public/cloakresume-mark-${theme}.svg`)).toContain(
-        theme === "light" ? "#F0F2F6" : "#232830",
+        theme === "light" ? "#f1f3f6" : "#22272f",
       );
     }
     expect(brandLogo).toContain("src={`${import.meta.env.BASE_URL}cloakresume-mark.svg`}");

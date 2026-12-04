@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import puppeteer from "puppeteer-core";
+import sharp from "sharp";
 const url = process.env.SITE_URL || "http://127.0.0.1:8184/";
 const out = process.env.AIR_EVIDENCE_DIR || "/tmp/resume-storyline-2026-10-26";
 await mkdir(out, { recursive: true });
@@ -60,26 +61,25 @@ try {
           );
           const root = document.querySelector(".resume-story"),
             stage = root.querySelector(".resume-story-stage"),
-            paper = root.querySelector(".resume-story-paper").getBoundingClientRect();
-          const content = [
-            ...root.querySelectorAll(".resume-story-name,.resume-story-chapter"),
-          ].map((n) => n.getBoundingClientRect());
+            paper = stage.querySelector("svg").getBoundingClientRect();
+          const roles = [...stage.querySelectorAll("[data-career-year]")];
+          const visible = roles.filter((role) => role.getBoundingClientRect().width > 0);
+          const leaf = visible[0]?.getBoundingClientRect();
           return {
             overflow: document.documentElement.scrollWidth > innerWidth + 1,
-            contained: content.every(
-              (r) =>
-                r.left >= paper.left &&
-                r.right <= paper.right + 1 &&
-                r.top >= paper.top &&
-                r.bottom <= paper.bottom + 1,
+            contained: Boolean(
+              leaf &&
+              leaf.left >= paper.left &&
+              leaf.right <= paper.right + 1 &&
+              leaf.top >= paper.top &&
+              leaf.bottom <= paper.bottom + 1,
             ),
-            overlap: content.some((a, i) =>
-              content.some((b, j) => i !== j && a.top < b.bottom && a.bottom > b.top),
-            ),
+            years: roles.map((r) => r.dataset.careerYear),
+            selected: visible.map((r) => r.dataset.careerYear),
             state: root.dataset.artState,
             running: root.getAnimations({ subtree: true }).length,
             decorative: stage.getAttribute("aria-hidden"),
-            ink: getComputedStyle(root.querySelector(".resume-story-name")).color,
+
             replayHidden: root.querySelector(".air-artwork-replay").hidden,
             input: !document.querySelector("input[name=resume-file]").disabled,
           };
@@ -89,21 +89,95 @@ try {
           {
             overflow: false,
             contained: true,
-            overlap: false,
+            years: ["2024", "2021", "2018"],
+            selected: ["2024"],
             state: "reduced",
             running: 0,
             decorative: "true",
-            ink: "rgb(32, 35, 41)",
+
             replayHidden: true,
             input: true,
           },
           JSON.stringify({ width, height, theme, text, result }),
         );
+        if (width === 1440 && text === 16) {
+          const pane = await p.$(".resume-story-stage svg");
+          const { data, info } = await sharp(await pane.screenshot())
+            .removeAlpha()
+            .raw()
+            .toBuffer({ resolveWithObject: true });
+          let pigment = 0;
+          let paper = 0;
+          for (let i = 0; i < data.length; i += info.channels) {
+            const [r, g, b] = data.subarray(i, i + 3);
+            if (g > r + 15 && g > b + 6) pigment++;
+            if (r > 190 && r > b + 7 && g > 185) paper++;
+          }
+          assert.ok(
+            Math.min(pigment, paper) > info.width * info.height * 0.01,
+            `Green edge and paper in ${theme}`,
+          );
+        }
         evidence.layouts.push({ width, height, theme, text, ...result });
         if (text === 16 && [390, 1280, 1440].includes(width))
           await p.screenshot({ path: `${out}/home-${width}-${theme}.png`, fullPage: true });
       }
     }
+  }
+  // SVG use clones can lose the active role while the unobscured sheet still renders.
+  // Sample the three painted milestones through the glass in the built page.
+  await p.setViewport({ width: 1440, height: 900 });
+  await p.evaluate(() => document.documentElement.style.removeProperty("font-size"));
+  for (const theme of ["light", "dark"]) {
+    await p.emulateMediaFeatures([
+      { name: "prefers-color-scheme", value: theme },
+      { name: "prefers-reduced-motion", value: "reduce" },
+    ]);
+    for (const year of ["2021", "2018", "2024"]) {
+      await p.click(".resume-story-caption button");
+      assert.equal(await p.$eval(".resume-story", (el) => el.dataset.year), year);
+      const layer = await p.$(`[data-career-year="${year}"]`);
+      assert.equal(await layer.evaluate((el) => getComputedStyle(el).display), "inline");
+      const stage = await p.$(".resume-story-stage");
+      const { data, info } = await sharp(await stage.screenshot())
+        .removeAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      const dots = await layer.evaluate((el) => {
+        const frame = el.closest(".resume-story-stage").getBoundingClientRect();
+        return [...el.querySelectorAll("circle[cy='178']")].map((dot) => {
+          const center = new DOMPoint(dot.cx.baseVal.value, dot.cy.baseVal.value).matrixTransform(
+            dot.getScreenCTM(),
+          );
+          return {
+            x: (center.x - frame.x) / frame.width,
+            y: (center.y - frame.y) / frame.height,
+            selected: dot.classList.contains("career-tone-4"),
+          };
+        });
+      });
+      assert.equal(dots.length, 3);
+      const samples = dots.map(({ x, y, selected }) => {
+        const index =
+          (Math.floor(y * info.height) * info.width + Math.floor(x * info.width)) * info.channels;
+        const [r, g, b] = data.subarray(index, index + 3);
+        return { selected, brightness: (r + g + b) / 3 };
+      });
+      const active = samples.find((dot) => dot.selected).brightness;
+      assert.ok(
+        samples.filter((dot) => !dot.selected).every((dot) => dot.brightness - active > 10),
+        `${theme}: the selected ${year} milestone must show through the frosted sleeve`,
+      );
+    }
+  }
+  for (const study of await p.$$(".resume-paper-study")) {
+    const before = await study.$eval("img", (img) => img.src);
+    await (await study.$("button")).click();
+    const after = await study.$eval("img", async (img) => {
+      await img.decode();
+      return img.src;
+    });
+    assert.notEqual(before, after);
   }
   await p.close();
   for (const mode of ["normal", "unsupported", "constrained", "save-data", "forced"]) {
@@ -128,7 +202,7 @@ try {
       await page.screenshot({ path: `${out}/story-arrival.png` });
       assert.equal(
         await page.$$eval(
-          ".resume-story button",
+          ".resume-story .air-artwork-replay",
           (buttons) => buttons.length === 1 && buttons[0].className === "air-artwork-replay",
         ),
         true,
@@ -155,6 +229,41 @@ try {
         await page.$eval(".resume-story", (e) => e.getAnimations({ subtree: true }).length),
         0,
       );
+      await page.click(".resume-story-caption button");
+      assert.equal(
+        await page.$eval(".resume-story", (e) => e.dataset.year),
+        "2021",
+        "The replay hit area must leave career-file controls available",
+      );
+      const copySpread = (fraction) =>
+        page.$eval(
+          ".resume-copy-study",
+          async (study, at) => {
+            scrollTo({
+              top: scrollY + study.getBoundingClientRect().top - innerHeight * at,
+              behavior: "instant",
+            });
+            await new Promise(requestAnimationFrame);
+            await new Promise(requestAnimationFrame);
+            const [pdf, json] = [...study.querySelectorAll("[data-export-copy]")].map((copy) =>
+              copy.getBoundingClientRect(),
+            );
+            return json.right - pdf.left;
+          },
+          fraction,
+        );
+      if (
+        await page.evaluate(() =>
+          CSS.supports("(animation-timeline: view()) and (animation-range: entry)"),
+        )
+      ) {
+        const original = await copySpread(0.94);
+        const midpoint = await copySpread(0.7);
+        const separate = await copySpread(0.34);
+        assert.ok(original < midpoint && midpoint < separate);
+        assert.equal(await copySpread(0.7), midpoint);
+        await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+      }
       await page.evaluate(() => dispatchEvent(new PageTransitionEvent("pagehide")));
       await page.evaluate(() => dispatchEvent(new PageTransitionEvent("pageshow")));
       await state(page, "complete");
@@ -188,6 +297,10 @@ try {
       );
     } else {
       await state(page, mode);
+      assert.equal(
+        await page.$eval(".resume-copy-study", (e) => e.getAnimations({ subtree: true }).length),
+        0,
+      );
       assert.equal(
         await page.$eval(
           ".resume-story",
@@ -228,19 +341,16 @@ try {
           a.currentTime = 0;
         });
         await new Promise(requestAnimationFrame);
-        const labels = [...root.querySelectorAll(".resume-story-label")].map((n) =>
-          n.getBoundingClientRect(),
-        );
-        const lines = [...root.querySelectorAll(".resume-story-line")].map((n) =>
-          n.getBoundingClientRect(),
-        );
+        const leaf = root.querySelector(".career-inserts").getBoundingClientRect();
+        const caption = root.querySelector(".resume-story-caption").getBoundingClientRect();
+        const action = document.querySelector(".resume-hero-actions").getBoundingClientRect();
         const intersects = (a, b) =>
           a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
         return {
           effects: root.getAnimations({ subtree: true }).length,
-          inBounds: labels.every((r) => r.left >= 0 && r.right <= innerWidth),
-          overlaps: labels.some((r, i) => labels.some((s, j) => i !== j && intersects(r, s))),
-          crosses: labels.some((r) => lines.some((s) => intersects(r, s))),
+          inBounds: leaf.width > 0 && leaf.left >= 0 && leaf.right <= innerWidth,
+          overlaps: intersects(leaf, caption),
+          crosses: intersects(leaf, action),
         };
       });
       assert.ok(result.effects > 0, "Inspect moving artwork, not its fallback");

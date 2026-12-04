@@ -1591,8 +1591,7 @@ button.resume-review-finding:focus-visible {
 
 /* This is application status on white paper, not authored document text. */
 .resume-template-loading {
-  color-scheme: light;
-  color: var(--air-ink-secondary);
+  color: var(--air-paper-ink);
   font: 400 var(--air-text-body)/1.5 var(--air-font);
 }
 

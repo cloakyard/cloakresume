@@ -20,7 +20,7 @@ body:has(.resume-site) {
   outline: 2px solid var(--air-accent);
   outline-offset: 3px;
 }
-.resume-site svg,
+.resume-site svg:not(:where(.resume-story *, .resume-copy-study *)),
 .resume-overlay svg {
   width: 18px;
   height: 18px;
@@ -101,23 +101,22 @@ body:has(.resume-site) {
 }
 .resume-hero {
   padding-top: 64px;
-  text-align: center;
+  text-align: start;
 }
-.resume-hero > p {
+.resume-hero-copy > p {
   max-width: 53ch;
-  margin: 24px auto;
+  margin: 24px 0;
   font-size: 1.125rem;
 }
 .resume-hero-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: var(--air-space-12);
 }
 .resume-continue {
   display: grid;
   gap: 8px;
-  justify-items: center;
+  justify-items: start;
   color: var(--air-ink-muted);
   font-size: var(--air-text-label);
 }
@@ -146,6 +145,39 @@ body:has(.resume-site) {
 }
 .resume-start-options .air-button {
   margin-top: auto;
+}
+.resume-file-drop {
+  width: 100%;
+  display: grid;
+  align-content: start;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--air-space-4) var(--air-space-12);
+  overflow-wrap: anywhere;
+}
+.resume-file-drop > svg {
+  width: 24px;
+  height: 24px;
+  grid-row: 1 / 3;
+  color: var(--air-ink-secondary);
+}
+.resume-file-drop > :is(h3, p, button) {
+  grid-column: 2;
+  margin: 0;
+}
+.resume-file-drop > h3 {
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+.resume-file-drop > .air-button {
+  min-block-size: 44px;
+  justify-self: start;
+  margin-top: var(--air-space-12);
+}
+.resume-file-drop > [role="alert"] {
+  color: var(--air-danger);
+}
+.resume-file-drop + .air-button {
+  margin-top: var(--air-space-8);
 }
 .resume-features {
   padding-block: 64px;

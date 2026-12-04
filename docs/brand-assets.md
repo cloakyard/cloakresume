@@ -10,7 +10,7 @@ see [the portable workflow](air/social-previews.md).
 
 | Asset                                         |      Size | Consumer                                   |
 | --------------------------------------------- | --------: | ------------------------------------------ |
-| `public/cloakresume-mark.svg`                 |   256×256 | Adaptive circular web mark and social card |
+| `public/cloakresume-mark.svg`                 |   160×160 | Adaptive circular web mark and social card |
 | `public/icons/cloakresume-app-icon.svg`       | 1024×1024 | Full-bleed launcher source                 |
 | `public/icons/og-image.png`                   |  1200×630 | Open Graph and X/Twitter metadata          |
 | `public/screenshots/preview-narrow-light.png` |  780×1688 | Narrow PWA screenshot, light               |
@@ -24,7 +24,7 @@ see [the portable workflow](air/social-previews.md).
 | `public/icons/apple-touch-icon.png`           |   180×180 | iOS launcher                               |
 | `public/icons/safari-pinned-tab.svg`          |       SVG | Monochrome Safari pinned tab               |
 
-The Air mark depicts one upright résumé file with a green profile header and a frosted paper body. The header uses `#26936A` in light and `#26694F` in dark on Air’s neutral gray and graphite surfaces. Header pictures select `public/cloakresume-mark-light.svg` or `public/cloakresume-mark-dark.svg` with the system appearance. Browser tabs use the circular drawing in `public/icons/favicon.svg` and the 48px fallback in `public/icons/favicon.ico`.
+The Air mark depicts a paper résumé inside an upright frosted file. A small green portrait and two name lines sit on the exposed paper. Two work-history entries show through the diagonal pocket. The pocket uses an emerald edge and a satin face. The paper keeps its warm tint in both appearances. Header pictures select `public/cloakresume-mark-light.svg` or `public/cloakresume-mark-dark.svg` with the system appearance. Browser tabs use the circular drawing in `public/icons/favicon.svg` and the 48px fallback in `public/icons/favicon.ico`.
 
 The editable `public/icons/cloakresume-square.svg` supplies the square artwork. Install generation extends its neutral field to the platform mask and fits the complete sheet inside the central 80% safe circle. Launcher PNGs remain RGB. `logo.svg` is a compatibility copy of the full-bleed launcher master.
 

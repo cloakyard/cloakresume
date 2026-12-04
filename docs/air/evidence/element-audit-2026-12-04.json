@@ -1,0 +1,111 @@
+{
+  "product": "CloakResume",
+  "date": "2026-12-04",
+  "airVersion": "1.8.13",
+  "viewports": [
+    [390, 844],
+    [768, 1024],
+    [1280, 720],
+    [1440, 900]
+  ],
+  "appearances": ["light", "dark"],
+  "coverage": {
+    "publicRoutes": {
+      "/": {
+        "axeScans": 8,
+        "unresolvedAutomatedViolations": 0,
+        "keyboardStopsChecked": 162,
+        "obscuredFocusStops": 0
+      },
+      "/404.html": {
+        "axeScans": 8,
+        "unresolvedAutomatedViolations": 0,
+        "keyboardStopsChecked": 96,
+        "obscuredFocusStops": 0
+      },
+      "/privacy/": {
+        "axeScans": 8,
+        "unresolvedAutomatedViolations": 0,
+        "keyboardStopsChecked": 178,
+        "obscuredFocusStops": 0
+      }
+    },
+    "artwork": {
+      "Career file": 8,
+      "Type proof": 8,
+      "Application copy": 8,
+      "Export copies": 8
+    },
+    "editorViews": {
+      "Awards": 8,
+      "Certifications": 8,
+      "Contact": 8,
+      "Custom": 8,
+      "Education": 8,
+      "Experience": 8,
+      "Interests & tools": 8,
+      "Languages": 8,
+      "Profile": 8,
+      "Projects": 8,
+      "Quick stats": 8,
+      "Skills": 8,
+      "Target JD": 8,
+      "Template library": 8,
+      "Workspace": 8
+    },
+    "dialogLayouts": 88,
+    "sectionLayouts": {
+      "Awards": 128,
+      "Certifications": 128,
+      "Contact": 128,
+      "Custom": 128,
+      "Education": 128,
+      "Experience": 128,
+      "Interests & tools": 128,
+      "Languages": 128,
+      "Profile": 128,
+      "Projects": 128,
+      "Quick stats": 128,
+      "Skills": 128,
+      "Target JD": 130
+    },
+    "entry": {
+      "entry": 72,
+      "forced-colours": 1,
+      "menu": 46,
+      "privacy": 72,
+      "render-error": 72,
+      "replacement": 72
+    },
+    "library": {
+      "filtered": 128,
+      "forced-colours-keyboard": 2,
+      "gallery": 128,
+      "no-results": 128
+    },
+    "ats": {
+      "insights": 192,
+      "keywords": 192,
+      "overview": 192,
+      "parse": 192,
+      "summary": 192
+    },
+    "templateLoadingChecks": 16
+  },
+  "observations": [
+    "Suspending the real template request exposed a dark-theme loading contrast of 1.87:1 on white paper. The corrected contrast measures 15.74:1 across 16 engine/viewport/appearance combinations.",
+    "The workspace heading is inside the header landmark. The empty logo chooser exposes its visible wording."
+  ],
+  "artworkLifecycle": "Movement, settled frame, replay, reduced motion and fallbacks were exercised in Chromium and WebKit.",
+  "build": {
+    "app": "cloakresume",
+    "entrySHA256": "44a99bbe90922ba6369608eb4d10a98bf67a0cbc9ce9eac585cc86c1d737ed72",
+    "socialImageSHA256": "5dff6859e2bcfe58844cbefead82e10e6bae14a85540f83d301ff06dd19b0204",
+    "policySHA256": "d137efa4b51a0de5d9d7ced1dcb3ababebe838f3c7e0b9fcdc0273ccb2095463"
+  },
+  "limits": [
+    "Physical devices, spoken assistive technology and voice control",
+    "Production routing, native Mac app interiors and external downloads",
+    "Live model inference; consent was declined and Ask PDF responses used controlled fixtures"
+  ]
+}

@@ -4,10 +4,10 @@
   "dist": "dist",
   "logo": "public/cloakresume-mark.svg",
   "output": "public/icons/og-image.png",
-  "artwork": ".resume-story-paper",
-  "headline": ["Your next chapter.", "In your words."],
+  "artwork": ".resume-story-stage svg",
+  "headline": ["Your story.", "Taking shape."],
   "description": ["Build, tailor and export your résumé.", "Your draft stays on your device."],
-  "artAlt": "A white résumé with a green career timeline.",
-  "imageAlt": "CloakResume — Your next chapter. In your words. A white résumé with a green career timeline.",
-  "imagePath": "/icons/og-image.png?v=air-icons-20261201"
+  "artAlt": "A dated career file holds Mira Chen’s résumé in a green frosted sleeve.",
+  "imageAlt": "CloakResume — Your story. Taking shape. A dated career file holds Mira Chen’s résumé in a green frosted sleeve.",
+  "imagePath": "/icons/og-image.png?v=5dff6859e2bc"
 }

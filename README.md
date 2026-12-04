@@ -1,6 +1,6 @@
 # CloakResume
 
-**Your next chapter. In your words.**
+**Your story. Taking shape.**
 
 [Website](https://resume.cloakyard.com/) · [Source](https://github.com/cloakyard/cloakresume) · [Support](https://ko-fi.com/sumitsahoo21)
 
@@ -34,8 +34,7 @@ CloakResume is a browser-native editor for the complete résumé workflow:
 Open **Application tools** in the desktop editor or **More actions** on smaller screens to fit a draft to a page limit, export an anonymous PDF, or save screening answers. Anonymous export previews the redacted document and verifies the finished file before download. Screening answers keep their employer-specific versions and word or character limits in this browser. To update a contact detail, employment date or credential in existing copies, edit the base résumé, then open **Local drafts → Review fact corrections** and choose the copies to update.
 
 The application follows [Cloakyard Air](DESIGN.md): quiet neutral surfaces,
-readable system typography, shared controls and a green career path that gathers
-into a résumé once, then rests without playback controls. Public hyperlinks stay neutral, including hover, with angled
+readable system typography, shared controls and a green frosted career file. Its dated tabs show three roles from a sample résumé. Public hyperlinks stay neutral, including hover, with angled
 cues where appropriate. Résumé templates preserve their individual typography,
 author-selected colours and pagination in both application themes.
 

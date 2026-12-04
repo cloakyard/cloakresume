@@ -87,7 +87,7 @@ export function LogoPicker({ value, onChange }: LogoPickerProps) {
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-controls={open ? dialogId : undefined}
-          aria-label={`Logo icon: ${value || "none"}`}
+          aria-label={value ? `Logo icon: ${value}` : undefined}
           className="air-field resume-logo-trigger"
         >
           {selected ? <selected.Icon aria-hidden="true" /> : <span aria-hidden="true">—</span>}

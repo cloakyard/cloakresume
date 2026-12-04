@@ -1,0 +1,45 @@
+<svg viewBox="76 16 407 303" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="application-copy-0-paper" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffef9" stop-opacity="1" />
+      <stop offset="48%" stop-color="#faf8f1" stop-opacity="1" />
+      <stop offset="100%" stop-color="#e9e6d9" stop-opacity="1" />
+    </linearGradient>
+    <filter id="application-copy-0-contact" x="-18%" y="-20%" width="142%" height="154%">
+      <feGaussianBlur stdDeviation="3.4" />
+    </filter>
+    <style>
+@media (prefers-color-scheme: dark) {
+  .application-copy-tone-4 { fill: #275845; }
+  .application-copy-tone-5 { stroke: #389773; }
+}
+</style>
+  </defs>
+  <g transform="translate(111 43) rotate(-5 86 109)">
+    <g transform="translate(2.3 3)">
+      <path d="M3 0h166q3 0 3 3v212q0 3-3 3h-166q-3 0-3-3v-212q0-3 3-3Z" fill="#182b35" opacity="0.2" filter="url(#application-copy-0-contact)" />
+    </g>
+    <path d="M3 0h166q3 0 3 3v212q0 3-3 3h-166q-3 0-3-3v-212q0-3 3-3Z" fill="url(#application-copy-0-paper)" stroke="#a2ada9" stroke-width=".84" />
+    <text x="15" y="25" fill="#235b49" font-family="Arial, sans-serif" font-size="12" font-weight="550" letter-spacing=".65" class="application-copy-tone-4">Base résumé</text>
+    <text x="14" y="63" fill="#254c3b" font-family="Georgia, serif" font-size="28" font-weight="400">Mira Chen</text>
+    <text x="15" y="83" fill="#254c3b" font-family="Arial, sans-serif" font-size="14" font-weight="400">Designer</text>
+    <path d="M15 100h140" fill="none" stroke="#a3b7a9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="15" y="124" fill="#235b49" font-family="Arial, sans-serif" font-size="12" font-weight="400" class="application-copy-tone-4">Projects</text>
+    <text x="15" y="151" fill="#254c3b" font-family="Georgia, serif" font-size="18" font-weight="400">Interview studies</text>
+    <text x="15" y="180" fill="#254c3b" font-family="Georgia, serif" font-size="18" font-weight="400">Print systems</text>
+  </g>
+  <g transform="translate(275 60) rotate(3 86 109)">
+    <g transform="translate(2.3 3)">
+      <path d="M3 0h166q3 0 3 3v212q0 3-3 3h-166q-3 0-3-3v-212q0-3 3-3Z" fill="#182b35" opacity="0.2" filter="url(#application-copy-0-contact)" />
+    </g>
+    <path d="M3 0h166q3 0 3 3v212q0 3-3 3h-166q-3 0-3-3v-212q0-3 3-3Z" fill="url(#application-copy-0-paper)" stroke="#a2ada9" stroke-width=".84" />
+    <text x="15" y="25" fill="#235b49" font-family="Arial, sans-serif" font-size="12" font-weight="550" letter-spacing=".65" class="application-copy-tone-4">Application copy</text>
+    <text x="14" y="63" fill="#254c3b" font-family="Georgia, serif" font-size="28" font-weight="400">Mira Chen</text>
+    <text x="15" y="83" fill="#254c3b" font-family="Arial, sans-serif" font-size="14" font-weight="400">Field research</text>
+    <path d="M15 100h140" fill="none" stroke="#a3b7a9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="15" y="124" fill="#235b49" font-family="Arial, sans-serif" font-size="12" font-weight="400" class="application-copy-tone-4">Selected work</text>
+    <text x="14" y="151" fill="#254c3b" font-family="Georgia, serif" font-size="19" font-weight="400">Interview studies</text>
+    <text x="15" y="173" fill="#254c3b" font-family="Arial, sans-serif" font-size="13" font-weight="400">Fieldwork Studio</text>
+    <path d="M15 185h36" fill="none" stroke="#248665" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="application-copy-tone-5" />
+  </g>
+</svg>

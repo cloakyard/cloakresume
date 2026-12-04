@@ -537,6 +537,32 @@ describe.skipIf(!existsSync(chromePath))(
       await page.keyboard.sendCharacter(value);
     }
 
+    it("keeps the template loading message legible on its white paper in dark mode", async () => {
+      await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "dark" }]);
+      await page.goto(url);
+      await page.setRequestInterception(true);
+      let held: import("puppeteer-core").HTTPRequest | undefined;
+      const intercept = (request: import("puppeteer-core").HTTPRequest) => {
+        if (/\/ClassicSidebar[-.]/.test(request.url())) held = request;
+        else void request.continue();
+      };
+      page.on("request", intercept);
+      try {
+        await page.locator(".resume-hero-actions button").click();
+        await page.waitForSelector(".resume-template-loading", { visible: true });
+        const colors = await page.$eval(".resume-template-loading", (message) => ({
+          ink: getComputedStyle(message).color,
+          paper: getComputedStyle(message.parentElement!).backgroundColor,
+        }));
+        expect(colors).toEqual({ ink: "rgb(32, 35, 41)", paper: "rgb(255, 255, 255)" });
+      } finally {
+        page.off("request", intercept);
+        await held?.continue();
+        await page.setRequestInterception(false);
+      }
+      await page.waitForSelector('.resume-root[data-template-ready="true"]');
+    });
+
     it("restores a document language chosen before entering résumé text", async () => {
       await page.setViewport({ width: 1440, height: 900 });
       await page.goto(url);
@@ -1424,10 +1450,13 @@ describe.skipIf(!existsSync(chromePath))(
       );
       expect((await savedResume()).experience[0].bullets).toHaveLength(1);
       await page.click('button[aria-label="Local drafts"]');
-      await page.click('button[aria-label="Remove Contoso Engineer"]');
+      const removeCopy = page.locator(
+        '[role="dialog"] button[aria-label="Remove Contoso Engineer"]',
+      );
+      await removeCopy.click();
       await clickText("Cancel", '[role="dialog"]');
       expect(await page.evaluate((k) => !!localStorage.getItem(k), key)).toBe(true);
-      await page.click('button[aria-label="Remove Contoso Engineer"]');
+      await removeCopy.click();
       await clickText("Remove copy", '[role="dialog"]');
       await secondary.waitForFunction(
         () => document.body.textContent?.includes("The application copy was removed."),
@@ -2778,7 +2807,7 @@ describe.skipIf(!existsSync(chromePath))(
           ],
         });
         await page.setViewport({ width, height: 1000 });
-        await page.locator('button[aria-label="Logo icon: none"]').click();
+        await page.locator('::-p-aria([name="Choose logo icon…"][role="button"])').click();
         await page.waitForSelector('[aria-label="Choose a logo icon"] .air-scroll button');
         async function checkEdges(selector: string, expectedExtent = 4) {
           await page.evaluate(
@@ -2830,7 +2859,7 @@ describe.skipIf(!existsSync(chromePath))(
 
     it("selects and clears a logo and an education month/year", async () => {
       await openDraft();
-      await page.click('button[aria-label="Logo icon: none"]');
+      await page.locator('::-p-aria([name="Choose logo icon…"][role="button"])').click();
       await page.type('input[aria-label="Search logo icons"]', "Code");
       const icon = await page.$('[role="dialog"][aria-label="Choose a logo icon"] button');
       const name = await icon!.evaluate((element) => element.getAttribute("aria-label"));

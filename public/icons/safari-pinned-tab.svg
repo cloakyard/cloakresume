@@ -1,5 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><title>CloakResume</title>
-  <mask id="resume-cut"><rect width="128" height="128" fill="white"/>
-    <g fill="black"><circle cx="50" cy="38" r="7"/><path d="M39 54q1-12 11-12t11 12Z"/></g>
-    <path d="M68 37h16m-16 9h10M43 72h27M43 81h40M43 91h23" fill="none" stroke="black" stroke-width="4" stroke-linecap="round"/>
-  </mask><rect x="32" y="19" width="64" height="91" rx="5" mask="url(#resume-cut)"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>CloakResume</title>
+  <mask id="resume-cut">
+    <rect width="128" height="128" fill="white"/>
+    <path d="m27 73 72-20" fill="none" stroke="black" stroke-width="4"/>
+    <g transform="rotate(-2.5 64 81)">
+      <circle cx="52" cy="34" r="4" fill="black"/>
+      <path d="M44 45q1-8 8-8t8 8Z" fill="black"/>
+      <path d="M66 33h15m-15 7h10" fill="none" stroke="black" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+  </mask>
+  <g mask="url(#resume-cut)">
+    <rect x="27" y="38" width="72" height="66" rx="4.5"/>
+    <rect x="38" y="18" width="52" height="80" rx="3" transform="rotate(-2.5 64 81)"/>
+  </g>
+</svg>
