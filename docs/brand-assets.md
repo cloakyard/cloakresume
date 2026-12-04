@@ -24,7 +24,7 @@ see [the portable workflow](air/social-previews.md).
 | `public/icons/apple-touch-icon.png`           |   180×180 | iOS launcher                               |
 | `public/icons/safari-pinned-tab.svg`          |       SVG | Monochrome Safari pinned tab               |
 
-The Air mark depicts one upright résumé file with a green profile header and a frosted paper body. The header uses `#26936A` in light and `#26694F` in dark on Air’s neutral gray and graphite surfaces. Header pictures select `public/cloakresume-mark-light.svg` or `public/cloakresume-mark-dark.svg` with the system appearance. Browser tabs use the circular drawing in `public/icons/favicon.svg` and the 48px fallback in `public/icons/favicon.ico`.
+The Air mark depicts a paper résumé inside an upright frosted file. A green portrait header sits above the pocket, with two work-history entries visible through its face. The header uses `#26936A` in light and `#26694F` in dark on Air’s neutral gray and graphite surfaces. Header pictures select `public/cloakresume-mark-light.svg` or `public/cloakresume-mark-dark.svg` with the system appearance. Browser tabs use the circular drawing in `public/icons/favicon.svg` and the 48px fallback in `public/icons/favicon.ico`.
 
 The editable `public/icons/cloakresume-square.svg` supplies the square artwork. Install generation extends its neutral field to the platform mask and fits the complete sheet inside the central 80% safe circle. Launcher PNGs remain RGB. `logo.svg` is a compatibility copy of the full-bleed launcher master.
 

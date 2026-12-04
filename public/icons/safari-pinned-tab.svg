@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><title>CloakResume</title>
   <mask id="resume-cut"><rect width="128" height="128" fill="white"/>
     <g fill="black"><circle cx="50" cy="38" r="7"/><path d="M39 54q1-12 11-12t11 12Z"/></g>
-    <path d="M68 37h16m-16 9h10M43 72h27M43 81h40M43 91h23" fill="none" stroke="black" stroke-width="4" stroke-linecap="round"/>
-  </mask><rect x="32" y="19" width="64" height="91" rx="5" mask="url(#resume-cut)"/></svg>
+    <path d="M68 37h16m-16 9h10M30 55h19l8 7h41M43 72h27M43 81h40M43 91h23" fill="none" stroke="black" stroke-width="4" stroke-linecap="round"/>
+  </mask><path d="M35 20h57v75H35Z M29 39h6v56h57V39h7l-2 66H31Z" mask="url(#resume-cut)"/></svg>
