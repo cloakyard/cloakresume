@@ -50,15 +50,11 @@ const sizes = [
   [1920, 1080],
 ];
 async function openOptions(page) {
-  const direct = page.locator(".resume-pdf-options-trigger");
-  if (await direct.isVisible()) await direct.click();
-  else {
-    await page.getByRole("button", { name: /^(More actions|Application tools)$/ }).click();
-    await page
-      .getByRole("dialog")
-      .getByRole("button", { name: "PDF export options", exact: true })
-      .click();
-  }
+  assert.equal(
+    await page.getByRole("button", { name: /^(Application tools|PDF export options)$/ }).count(),
+    0,
+  );
+  await page.getByRole("button", { name: "Export to PDF", exact: true }).click();
   return page.getByRole("dialog").filter({ has: page.locator(".resume-pdf-options") });
 }
 async function session(width, height, theme, textSize, full, allowWorker = false) {
@@ -285,14 +281,16 @@ async function responsiveFocus() {
     await page.emulateMedia({ forcedColors: "active" });
     await page.getByRole("button", { name: "More actions" }).tap();
     const actions = page.getByRole("dialog");
-    const buttons = await actions.getByRole("button").allTextContents();
-    const exportIndex = buttons.findIndex((text) => text.includes("Export PDF"));
-    assert.ok(exportIndex >= 0 && buttons[exportIndex + 1].includes("PDF export options"));
+    assert.equal(
+      await actions.getByRole("button", { name: /export|screening answers/i }).count(),
+      0,
+    );
+    await actions.getByRole("button", { name: "Close actions" }).tap();
     const root = page.locator(".resume-editor-preview .resume-root").first();
     await root.evaluate((el) => {
       el.dataset.templateReady = "false";
     });
-    await page.getByRole("button", { name: "PDF export options" }).tap();
+    await page.getByRole("button", { name: "Export to PDF" }).tap();
     await page.getByRole("button", { name: "Show PDF preview" }).tap();
     assert.equal(await page.evaluate(() => document.activeElement.textContent), "Back to options");
     await page

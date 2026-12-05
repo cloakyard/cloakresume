@@ -219,8 +219,8 @@ async function run(browser, template, paper, fixture, index) {
       await page.setOfflineMode(true);
     }
     await page.locator(".resume-continue button").click();
-    await page.locator('[aria-label="More actions"], [aria-label="Application tools"]').click();
-    await page.locator('[aria-label="Anonymous export"],[aria-label="Anonymous PDF"]').click();
+    await page.locator("[data-export-pdf]").click();
+    await page.locator("::-p-aria(Anonymous export)").click();
     if (fixture !== "sparse") {
       await page.locator("::-p-text(Employer names)").click();
       await page.locator(".resume-anonymous-settings textarea").fill("Cobalt Canary");

@@ -1,4 +1,4 @@
-// Exercise copy fallbacks in real editor headings and both one-click export entry points.
+// Exercise copy fallbacks in real editor headings and the shared Export dialog.
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -102,6 +102,8 @@ try {
           page.on("pageerror", (e) => errors.push(e.message));
           await page.addInitScript(
             ({ draft }) => {
+              // The PDF capture iframe shares this origin and must not reseed the edited draft.
+              if (window !== window.top) return;
               localStorage.setItem(
                 "cloakresume:v1",
                 JSON.stringify({
@@ -121,11 +123,8 @@ try {
           await page.evaluate((size) => {
             document.documentElement.style.fontSize = size + "px";
           }, textSize);
-          const toolsMenu = page.getByRole("button", {
-            name: compact ? "More actions" : "Application tools",
-            exact: true,
-          });
-          await toolsMenu.click();
+          const trigger = page.getByRole("button", { name: "Export to PDF", exact: true });
+          await trigger.click();
           await page.getByRole("button", { name: "Fit to a page limit", exact: true }).click();
           await page
             .locator(".resume-fit-bullet")
@@ -199,34 +198,37 @@ try {
               buttonHeight: box.height,
             });
           }
-          const viaMenu = compact && theme === "dark";
-          if (viaMenu)
-            await page.getByRole("button", { name: "More actions", exact: true }).click();
-          const trigger = viaMenu
-            ? page.locator('[role="dialog"] [data-export-pdf]')
-            : page.locator(".resume-editor-header [data-export-pdf]");
-          const [file] = await Promise.all([page.waitForEvent("download"), trigger.click()]);
+          await trigger.click();
+          await page
+            .locator("[data-download-pdf]:enabled, .resume-pdf-error")
+            .first()
+            .waitFor({ timeout: 30000 });
+          assert.deepEqual(
+            await page.locator(".resume-pdf-error").allTextContents(),
+            [],
+            JSON.stringify({ width, theme, textSize }),
+          );
+          const [file] = await Promise.all([
+            page.waitForEvent("download"),
+            page.getByRole("button", { name: "Download PDF", exact: true }).click(),
+          ]);
           assert.equal(await file.failure(), null);
-          assert.equal(await page.getByRole("dialog").count(), viaMenu ? 1 : 0);
+          await page.getByRole("dialog").waitFor({ state: "hidden" });
           assert.ok(await trigger.evaluate((el) => el === document.activeElement));
-          if (!viaMenu)
-            await page
-              .getByRole("button", {
-                name: compact ? "More actions" : "Application tools",
-                exact: true,
-              })
-              .click();
+          await trigger.click();
           const last = page.locator(".resume-last-export");
           await last.waitFor();
           assert.equal(await last.evaluate((el) => el.open), false);
           await last.locator(":scope > summary").click();
           assert.ok((await last.innerText()).includes(file.suggestedFilename()));
+          const extracted = (await last.locator("pre").allTextContents()).join(" ");
+          assert.ok(extracted.includes("Led research."));
+          assert.ok(!extracted.includes("Private planning."));
           downloads.push({
             width,
             height,
             theme,
             textSize,
-            viaMenu,
             filename: file.suggestedFilename(),
           });
         } finally {

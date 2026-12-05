@@ -7,14 +7,9 @@
  */
 
 import {
-  Download,
-  Settings2,
   FileText,
   FilePlus2,
   Folders,
-  NotebookPen,
-  ScanLine,
-  UserRoundMinus,
   LayoutTemplate,
   MoreVertical,
   Palette,
@@ -36,14 +31,6 @@ interface ToolbarOverflowProps {
   onPrimaryChange: (hex: string) => void;
   paperSize: PaperSize;
   onPaperSizeChange: (size: PaperSize) => void;
-  onExportPdf: () => void;
-  onPdfOptions: () => void;
-  onAnonymousExport: () => void;
-  onPageFit: () => void;
-  onAnswers: () => void;
-  lastExport: ReactNode;
-  exporting?: boolean;
-  exportStatus: string;
   loadingFile: boolean;
   onNewResume: () => void;
   onDrafts: () => void;
@@ -57,14 +44,6 @@ export function ToolbarOverflow({
   onPrimaryChange,
   paperSize,
   onPaperSizeChange,
-  onExportPdf,
-  onPdfOptions,
-  onAnonymousExport,
-  onPageFit,
-  onAnswers,
-  lastExport,
-  exporting = false,
-  exportStatus,
   loadingFile,
   onNewResume,
   onDrafts,
@@ -73,7 +52,6 @@ export function ToolbarOverflow({
 }: ToolbarOverflowProps) {
   const isMobile = useMediaQuery(BP.mobile);
   const [open, setOpen] = useState(false);
-  const [desktopTools, setDesktopTools] = useState(false);
   const [handoff, setHandoff] = useState(false);
   const [colorOpen, setColorOpen] = useState(false);
   const colorId = useId();
@@ -114,7 +92,6 @@ export function ToolbarOverflow({
           type="button"
           onClick={(event) => {
             event.currentTarget.focus();
-            setDesktopTools(false);
             setHandoff(false);
             setOpen(true);
           }}
@@ -128,157 +105,89 @@ export function ToolbarOverflow({
         </button>
       )}
 
-      {!isMobile && (
-        <button
-          type="button"
-          className="air-icon-button air-button--quiet resume-toolbar-action"
-          aria-label="Application tools"
-          title="Application tools"
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          aria-controls={open ? optionsId : undefined}
-          onClick={(event) => {
-            event.currentTarget.focus();
-            setHandoff(false);
-            setDesktopTools(true);
-            setOpen(true);
+      {(isMobile || open) && (
+        <input
+          ref={fileRef}
+          type="file"
+          name="resume-file"
+          aria-label="Load résumé JSON file"
+          accept="application/json,.json"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) {
+              closeThenOpen(() => onLoadFile(f));
+            }
+            e.target.value = "";
           }}
-        >
-          <MoreVertical size={18} strokeWidth={1.6} aria-hidden="true" />
-        </button>
+        />
       )}
-
-      <input
-        ref={fileRef}
-        type="file"
-        name="resume-file"
-        aria-label="Load résumé JSON file"
-        accept="application/json,.json"
-        className="hidden"
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) {
-            closeThenOpen(() => onLoadFile(f));
-          }
-          e.target.value = "";
-        }}
-      />
 
       <OptionsDialog
         open={open}
         instant={handoff}
         id={optionsId}
-        title={desktopTools ? "Application tools" : "Actions"}
+        title="Actions"
         onClose={() => setOpen(false)}
       >
         <div className="resume-options-actions air-editor-menu">
-          {!desktopTools && (
-            <>
-              <OverflowItem
-                icon={<Download />}
-                label="Export PDF"
-                busyLabel="Exporting PDF…"
-                busy={exporting}
-                onClick={onExportPdf}
-                primary
-              />
-              <p className="resume-options-status" role="status">
-                {exportStatus || "Download a PDF. Your draft stays here."}
-              </p>
-            </>
-          )}
           <OverflowItem
-            icon={<Settings2 />}
-            label="PDF export options"
-            busy={exporting}
-            busyLabel="PDF export in progress"
-            onClick={() => closeThenOpen(onPdfOptions)}
+            icon={<ScanSearch />}
+            label="Scan résumé"
+            onClick={() =>
+              closeThenOpen(() => {
+                window.dispatchEvent(new Event("cr:scan-ats"));
+              })
+            }
           />
-          {lastExport}
-          {!desktopTools && (
-            <>
-              <hr />
-              <OverflowItem
-                icon={<ScanSearch />}
-                label="Scan résumé"
-                onClick={() =>
-                  closeThenOpen(() => {
-                    window.dispatchEvent(new Event("cr:scan-ats"));
-                  })
-                }
-              />
-              <hr />
-              <OverflowItem icon={<LayoutTemplate />} label="Template" onClick={openTemplate} />
-              <OverflowItem
-                icon={<Palette />}
-                label="Primary colour"
-                trailing={
-                  <span className="resume-options-swatch" style={{ background: primary }} />
-                }
-                onClick={() =>
-                  closeThenOpen(() => {
-                    if (isMobile) setColorOpen(true);
-                    else
-                      document
-                        .querySelector<HTMLButtonElement>('button[aria-label="Primary colour"]')
-                        ?.click();
-                  })
-                }
-              />
-              {isMobile && <div ref={zoomHostRef} />}
-              <div className="resume-options-paper">
-                <span>
-                  <FileText aria-hidden="true" />
-                  Paper size
-                </span>
-                <PaperSizeToggle value={paperSize} onChange={onPaperSizeChange} />
-              </div>
-              <hr />
-            </>
-          )}
+          <hr />
+          <OverflowItem icon={<LayoutTemplate />} label="Template" onClick={openTemplate} />
           <OverflowItem
-            icon={<ScanLine />}
-            label="Fit to a page limit"
-            onClick={() => closeThenOpen(onPageFit)}
+            icon={<Palette />}
+            label="Primary colour"
+            trailing={<span className="resume-options-swatch" style={{ background: primary }} />}
+            onClick={() =>
+              closeThenOpen(() => {
+                if (isMobile) setColorOpen(true);
+                else
+                  document
+                    .querySelector<HTMLButtonElement>('button[aria-label="Primary colour"]')
+                    ?.click();
+              })
+            }
+          />
+          {isMobile && <div ref={zoomHostRef} />}
+          <div className="resume-options-paper">
+            <span>
+              <FileText aria-hidden="true" />
+              Paper size
+            </span>
+            <PaperSizeToggle value={paperSize} onChange={onPaperSizeChange} />
+          </div>
+          <hr />
+          <OverflowItem
+            icon={<Folders />}
+            label="Local drafts"
+            onClick={() => closeThenOpen(onDrafts)}
           />
           <OverflowItem
-            icon={<UserRoundMinus />}
-            label="Anonymous export"
-            onClick={() => closeThenOpen(onAnonymousExport)}
+            icon={<FilePlus2 />}
+            label="New résumé"
+            onClick={() => closeThenOpen(onNewResume)}
           />
           <OverflowItem
-            icon={<NotebookPen />}
-            label="Screening answers"
-            onClick={() => closeThenOpen(onAnswers)}
+            icon={<Save />}
+            label="Save to file"
+            onClick={() => closeThenOpen(onSaveFile)}
           />
-          {!desktopTools && (
-            <>
-              <hr />
-              <OverflowItem
-                icon={<Folders />}
-                label="Local drafts"
-                onClick={() => closeThenOpen(onDrafts)}
-              />
-              <OverflowItem
-                icon={<FilePlus2 />}
-                label="New résumé"
-                onClick={() => closeThenOpen(onNewResume)}
-              />
-              <OverflowItem
-                icon={<Save />}
-                label="Save to file"
-                onClick={() => closeThenOpen(onSaveFile)}
-              />
-              <OverflowItem
-                icon={<Upload />}
-                label="Load from file"
-                busyLabel="Opening file…"
-                busy={loadingFile}
-                onClick={() => fileRef.current?.click()}
-              />
-              <p className="resume-options-status">Open or save a CloakResume JSON file.</p>
-            </>
-          )}
+          <OverflowItem
+            icon={<Upload />}
+            label="Load from file"
+            busyLabel="Opening file…"
+            busy={loadingFile}
+            onClick={() => fileRef.current?.click()}
+          />
+          <p className="resume-options-status">Open or save a CloakResume JSON file.</p>
         </div>
       </OptionsDialog>
 
@@ -302,7 +211,6 @@ function OverflowItem({
   trailing,
   busy = false,
   busyLabel,
-  primary = false,
 }: {
   icon: ReactNode;
   label: string;
@@ -310,7 +218,6 @@ function OverflowItem({
   trailing?: ReactNode;
   busy?: boolean;
   busyLabel?: string;
-  primary?: boolean;
 }) {
   return (
     <button
@@ -318,12 +225,11 @@ function OverflowItem({
       aria-label={busy ? busyLabel : label}
       aria-disabled={busy || undefined}
       aria-busy={busy || undefined}
-      data-export-pdf={primary ? "" : undefined}
       onClick={(event) => {
         event.currentTarget.focus();
         if (!busy) onClick();
       }}
-      className={`air-button air-editor-menu__item resume-options-action${primary ? " air-button--primary" : " air-button--quiet"}`}
+      className="air-button air-editor-menu__item resume-options-action air-button--quiet"
     >
       <span aria-hidden="true" className="resume-options-icon">
         {icon}

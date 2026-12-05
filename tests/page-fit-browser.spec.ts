@@ -133,9 +133,7 @@ describe.skipIf(!existsSync(chrome))("page-limit workflows", () => {
     await resumeEditing();
   }
   async function openFit() {
-    await page
-      .locator('button[aria-label="Application tools"],button[aria-label="More actions"]')
-      .click();
+    await page.locator("[data-export-pdf]").click();
     await clickText('[role="dialog"] button', "Fit to a page limit");
     await page.waitForFunction(
       () =>
@@ -244,9 +242,7 @@ describe.skipIf(!existsSync(chrome))("page-limit workflows", () => {
     second.on("pageerror", (error) => errors.push(String(error)));
     await second.goto(url);
     await second.locator(".resume-continue button").click();
-    await second
-      .locator('button[aria-label="More actions"],button[aria-label="Application tools"]')
-      .click();
+    await second.locator("[data-export-pdf]").click();
     await clickText('[role="dialog"] button', "Fit to a page limit", second);
     await second
       .locator(panel + ' label:nth-of-type(1) input[aria-describedby="fit-bullet-1"]')
@@ -331,10 +327,11 @@ describe.skipIf(!existsSync(chrome))("page-limit workflows", () => {
           wait.abort();
         }
       }
-      const pdf = await download("[data-export-pdf]");
+      await page.locator("[data-export-pdf]").click();
+      const pdf = await download("[data-download-pdf]");
       expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
-      expect(await page.$('[role="dialog"]')).toBeNull();
-      await page.locator('button[aria-label="Application tools"]').click();
+      await page.waitForSelector('[role="dialog"]', { hidden: true });
+      await page.locator("[data-export-pdf]").click();
       await page.locator(".resume-last-export > summary").click();
       expect(await page.$eval(".resume-pdf-report > p", (el) => el.textContent)).toContain(
         "1 page",
@@ -347,7 +344,7 @@ describe.skipIf(!existsSync(chrome))("page-limit workflows", () => {
       );
       expect(extracted).toContain("Pinned community achievement.");
       expect(extracted).not.toContain("Built a SQL report.");
-      await page.locator('button[aria-label="Close actions"]').click();
+      await page.locator('button[aria-label="Close PDF export"]').click();
       const json = await download('button[aria-label="Save resume data as JSON file"]');
       const saved = JSON.parse(json.toString());
       expect(saved.resume.experience[0].bullets).toEqual(role.bullets);

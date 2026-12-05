@@ -1,5 +1,14 @@
-import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "lucide-react";
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, ScanLine, UserRoundMinus, ZoomIn, ZoomOut } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import type { CompressionLevel } from "../utils/pdfExport.ts";
 import { PAPER_SIZES, type PaperSize } from "../utils/paperSize.ts";
@@ -131,11 +140,17 @@ function PdfPagePreview({ file, page, zoomed }: { file: Blob; page: number; zoom
 
 export function PdfExportDialog({
   prepare,
+  onPageFit,
+  onAnonymousExport,
+  lastExport,
   paperSize,
   onDownload,
   onClose,
 }: {
   prepare: Prepare;
+  onPageFit: () => void;
+  onAnonymousExport: () => void;
+  lastExport: ReactNode;
   paperSize: PaperSize;
   onDownload: (report: ExportedResume) => void;
   onClose: () => void;
@@ -167,7 +182,12 @@ export function PdfExportDialog({
   const file = report?.compact ?? report?.original;
   useEffect(() => setDownloadFailed(false), [file]);
   const pageNumber = Math.min(page, file?.pages ?? 1);
+  const nextDialog = useRef<(() => void) | null>(null);
   const close = () => setOpen(false);
+  const openTool = (next: () => void) => {
+    nextDialog.current = next;
+    close();
+  };
   const showPreview = split || previewOpen;
   const previewOnly = previewOpen && !split;
   const showButton = useRef<HTMLButtonElement>(null);
@@ -208,10 +228,13 @@ export function PdfExportDialog({
       open={open}
       id={id}
       wide
-      title={previewOnly ? "PDF preview" : "PDF export options"}
-      closeLabel="Close PDF export options"
+      title={previewOnly ? "PDF preview" : "Export PDF"}
+      closeLabel="Close PDF export"
       onClose={close}
-      onAfterClose={onClose}
+      onAfterClose={() => {
+        onClose();
+        nextDialog.current?.();
+      }}
     >
       <div className="resume-pdf-options" data-split={split || undefined}>
         <div className="resume-pdf-settings" hidden={previewOnly}>
@@ -288,6 +311,7 @@ export function PdfExportDialog({
           <button
             type="button"
             className="air-button air-button--primary"
+            data-download-pdf=""
             disabled={!report}
             onClick={() => {
               if (open && report && report.isCurrent()) {
@@ -312,6 +336,25 @@ export function PdfExportDialog({
               Show PDF preview
             </button>
           )}
+          <div className="resume-pdf-tools">
+            <button
+              type="button"
+              className="air-button air-button--quiet"
+              aria-haspopup="dialog"
+              onClick={() => openTool(onPageFit)}
+            >
+              <ScanLine size={18} aria-hidden="true" /> Fit to a page limit
+            </button>
+            <button
+              type="button"
+              className="air-button air-button--quiet"
+              aria-haspopup="dialog"
+              onClick={() => openTool(onAnonymousExport)}
+            >
+              <UserRoundMinus size={18} aria-hidden="true" /> Anonymous export
+            </button>
+            {lastExport}
+          </div>
         </div>
         {showPreview && (
           <section id={id + "-preview"} className="resume-pdf-proof" aria-label="PDF preview">

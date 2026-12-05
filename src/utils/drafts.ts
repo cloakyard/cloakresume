@@ -227,7 +227,7 @@ export function mergeDraft(base: DraftContent, local: DraftContent, remote: Draf
   return { content, conflict };
 }
 
-export function uniqueDraftId() {
+function uniqueDraftId() {
   if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
     byte.toString(16).padStart(2, "0"),

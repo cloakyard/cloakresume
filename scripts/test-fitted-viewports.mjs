@@ -57,8 +57,8 @@ async function checkTemplate(template) {
         await page.$eval('[aria-label^="Template:"]', (b) => b.getAttribute("aria-label")),
         "Template: " + template.name,
       );
-      await page.click('[aria-label="Application tools"]');
-      await page.click('[aria-label="Fit to a page limit"]');
+      await page.click("[data-export-pdf]");
+      await page.click("::-p-aria(Fit to a page limit)");
       await page.waitForSelector('input[aria-describedby="fit-bullet-1"]');
       assert.equal(await page.$eval("#fit-bullet-1", (el) => el.textContent), cut);
       await page.click('input[aria-describedby="fit-bullet-1"]');

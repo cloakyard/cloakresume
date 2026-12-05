@@ -96,8 +96,8 @@ describe("anonymous privacy verification", { timeout: 30_000 }, () => {
   });
   async function openProof() {
     await page.locator(".resume-continue button").click();
-    await page.locator('[aria-label="More actions"],[aria-label="Application tools"]').click();
-    await page.locator('[aria-label="Anonymous export"]').click();
+    await page.locator("[data-export-pdf]").click();
+    await page.locator("::-p-aria(Anonymous export)").click();
     await page.waitForSelector(
       ".resume-anonymous-proof .resume-root[data-template-ready=true] .resume-page",
     );

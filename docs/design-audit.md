@@ -39,7 +39,7 @@ Air bundle owns application design. See `air/code-cleanup.md` for remaining work
 
 ## Result
 
-All 92 TSX files in `src/` were examined. No application route, common component,
+All 91 TSX files in `src/` were examined. No application route, common component,
 editor section, review pane, résumé output, or TSX support module was omitted.
 
 The September product chrome followed the CloakPDF-family language with CloakResume
@@ -186,13 +186,12 @@ Status key:
 | 83 | `src/components/CopyTextButton.tsx` | Aligned | Labeled and icon-only clipboard actions, keyboard feedback and a dismissible manual-copy field. |
 | 84 | `src/components/FactCorrections.tsx` | Aligned | Review a changed base fact and explicitly select matching local application copies. |
 | 85 | `src/components/PageFitDialog.tsx` | Aligned | Measure template pagination, pin and hide bullets, and review job evidence. |
-| 86 | `src/components/ScreeningAnswerBank.tsx` | Aligned | Application-specific answers, counting, editing, reuse, copy and removal. |
-| 87 | `src/components/PaperStudy.tsx` | Aligned | Selectable application copies and type proofs use printed samples from the landing artwork. |
-| 88 | `src/components/ExportCopies.tsx` | Aligned | Illustrative PDF and JSON copies separate as the capability chapter enters view. |
-| 89 | `src/components/SavedFileDrop.tsx` | Aligned | Drop or browse for one saved résumé and recover from an invalid selection. |
-| 90 | `src/components/PublicShell.tsx` | Aligned | Shared navigation, skip link and footer for the landing and public policy. |
-| 91 | `src/privacy-document.tsx` | Support | Build entry renders the shared policy and public shell as HTML. |
-| 92 | `src/components/PdfExportDialog.tsx` | Aligned | Pre-download PDF proof, page navigation, grayscale and compression controls across split and compact layouts. |
+| 86 | `src/components/PaperStudy.tsx` | Aligned | Selectable application copies and type proofs use printed samples from the landing artwork. |
+| 87 | `src/components/ExportCopies.tsx` | Aligned | Illustrative PDF and JSON copies separate as the capability chapter enters view. |
+| 88 | `src/components/SavedFileDrop.tsx` | Aligned | Drop or browse for one saved résumé and recover from an invalid selection. |
+| 89 | `src/components/PublicShell.tsx` | Aligned | Shared navigation, skip link and footer for the landing and public policy. |
+| 90 | `src/privacy-document.tsx` | Support | Build entry renders the shared policy and public shell as HTML. |
+| 91 | `src/components/PdfExportDialog.tsx` | Aligned | Single Export entry for preview, grayscale, compression, page fitting, anonymous export and last-download details. |
 
 ## Non-TSX surfaces
 

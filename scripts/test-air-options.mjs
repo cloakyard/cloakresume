@@ -72,29 +72,20 @@ try {
       );
       await p.waitForSelector('.resume-root[data-template-ready="true"]');
       await p.evaluate(() => document.fonts.ready);
-      await p.click('[aria-label="More actions"]');
-      await p.waitForSelector(".resume-options");
-      // Measure and activate controls after the real entrance settles; presence
-      // and interruption are covered by the family's normal-motion suite.
-      await p.$eval(".resume-options", async (dialog) => {
-        await Promise.all(
-          dialog.getAnimations({ subtree: true }).map((animation) => animation.finished),
-        );
-      });
       if (state === "busy") {
         await p.setRequestInterception(true);
         p.on("request", (r) => {
           if (!/\/pdfExport-[^/]+\.js/.test(r.url())) void r.continue();
         });
-        await p.click(".resume-options [data-export-pdf]");
-        await p.waitForSelector('.resume-options [aria-busy="true"]');
       } else if (state === "failure") {
         await p.evaluate(
           () => (document.querySelector(".resume-root").dataset.templateReady = "false"),
         );
-        await p.click(".resume-options [data-export-pdf]");
-        await p.waitForSelector('[role="alertdialog"]');
       }
+      await p.click(state === "ready" ? '[aria-label="More actions"]' : "[data-export-pdf]");
+      await p.waitForSelector(".resume-options");
+      if (state === "failure") await p.waitForSelector(".resume-pdf-error");
+      if (state === "busy") await p.waitForSelector("[data-download-pdf]:disabled");
       for (const [width, height] of sizes.filter(([w]) => w <= 1024 === coarse))
         for (const theme of ["light", "dark"])
           for (const text of [16, 32]) {
@@ -111,10 +102,8 @@ try {
             });
             await frame(p);
             const info = await p.evaluate(
-              ({ coarse, state }) => {
-                const d = document.querySelector(
-                    state === "failure" ? '[role="alertdialog"]' : ".resume-options",
-                  ),
+              ({ coarse }) => {
+                const d = document.querySelector(".resume-options"),
                   r = d.getBoundingClientRect(),
                   body = d.querySelector(".resume-options-body") || d,
                   problems = [];
@@ -128,6 +117,7 @@ try {
                 if (body.scrollWidth > body.clientWidth + 1) problems.push("horizontal overflow");
                 for (const e of d.querySelectorAll("button")) {
                   const b = e.getBoundingClientRect();
+                  if (!e.checkVisibility()) continue;
                   if (b.width < (coarse ? 44 : 32) - 0.5 || b.height < (coarse ? 44 : 32) - 0.5)
                     problems.push("small target");
                   if (b.left < r.left - 0.5 || b.right > r.right + 0.5)

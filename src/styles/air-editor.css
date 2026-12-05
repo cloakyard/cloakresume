@@ -1746,30 +1746,6 @@ button.resume-review-finding:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.resume-answer-form,
-.resume-answer-fields {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  min-inline-size: 0;
-}
-.resume-answer-form > *,
-.resume-answer-fields > * {
-  min-inline-size: 0;
-  margin-block: 0;
-}
-.resume-answer-fields {
-  border: 0;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-}
-.resume-answer-limits {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
 .resume-fit-body,
 .resume-fit-bullet,
 .resume-fit-bullets {
@@ -2021,10 +1997,17 @@ button.resume-review-finding:focus-visible {
   min-height: 0;
   object-fit: contain;
 }
-@media (max-width: 1279px) {
-  .resume-pdf-options-trigger {
-    display: none;
-  }
+.resume-pdf-tools {
+  display: grid;
+  gap: 4px;
+  margin-block-start: 4px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--air-line);
+}
+.resume-pdf-tools > button {
+  justify-content: start;
+  white-space: normal;
+  text-align: start;
 }
 
 .resume-pdf-settings[hidden] {

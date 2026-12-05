@@ -147,215 +147,6 @@ describe.skipIf(!existsSync(chromePath))(
       });
     }
 
-    async function openAnswers(width: number) {
-      await page.click(
-        width < 1024 ? '[aria-label="More actions"]' : '[aria-label="Application tools"]',
-      );
-      await page.click('[aria-label="Screening answers"]');
-      await page.waitForSelector('textarea[name="screening-question"]', { visible: true });
-    }
-
-    it.each([390, 1440])(
-      "saves, reuses and copies application-specific screening answers at %spx",
-      async (width) => {
-        await openDraft(undefined, {}, width, width < 1024);
-        await openAnswers(width);
-        await page.locator('[name="screening-question"]').fill("How did you resolve a conflict?");
-        await page.locator('[name="your-answer"]').fill("We listened first.");
-        await page.locator('[name="answer-limit"]').fill("2");
-        expect(await page.$eval("[data-answer-count]", (el) => el.textContent)).toContain(
-          "1 over the limit",
-        );
-        await clickText("Save answer", ".resume-options");
-        await page.waitForFunction(() =>
-          document
-            .querySelector(".resume-options form")
-            ?.textContent?.includes("Answer saved for Base résumé."),
-        );
-        await page.select('[name="answer-unit"]', "characters");
-        await page.locator('[name="your-answer"]').fill("é👩‍🔬");
-        expect(await page.$eval("[data-answer-count]", (el) => el.textContent)).toContain(
-          "2 of 2 characters",
-        );
-        await page.keyboard.press("Escape");
-        await page.waitForFunction(() =>
-          document.querySelector(".resume-overlay")?.textContent?.includes("Discard answer edits?"),
-        );
-        await clickText("Keep editing", ".resume-overlay");
-        await clickText("Save changes", ".resume-options");
-        await page.waitForFunction(() =>
-          document.querySelector(".resume-options form")?.textContent?.includes("Changes saved."),
-        );
-        await page.keyboard.press("Escape");
-        await page.waitForSelector(".resume-options", { hidden: true });
-        await page.evaluate(() => {
-          const key = "cloakresume:application:bank-test";
-          const base = JSON.parse(localStorage.getItem("cloakresume:v1")!);
-          localStorage.setItem(key, JSON.stringify({ ...base, applicationLabel: "North Studio" }));
-          sessionStorage.setItem("cloakresume:current-draft", key);
-        });
-        await resumeEditing();
-        await openAnswers(width);
-        await page.waitForFunction(
-          () =>
-            (document.querySelector<HTMLSelectElement>('[name="saved-answer"]')?.options.length ??
-              0) > 1,
-        );
-        const oldId = await page.$eval(
-          '[name="saved-answer"]',
-          (s) => (s as HTMLSelectElement).options[1].value,
-        );
-        await page.select('[name="saved-answer"]', oldId);
-        expect(
-          await page.$eval('[name="your-answer"]', (el) => (el as HTMLTextAreaElement).value),
-        ).toBe("é👩‍🔬");
-        await page.locator('[name="your-answer"]').fill("My North Studio example.");
-        await clickText("Save answer", ".resume-options");
-        await page.waitForFunction(() =>
-          document
-            .querySelector(".resume-options form")
-            ?.textContent?.includes("Answer saved for North Studio."),
-        );
-        const saved = await page.evaluate(() =>
-          Object.keys(localStorage)
-            .filter((k) => k.startsWith("cloakresume:screening-answer:v1:"))
-            .map((k) => JSON.parse(localStorage.getItem(k)!)),
-        );
-        expect(new Set(saved.map((item) => item.answer))).toEqual(
-          new Set(["My North Studio example.", "é👩‍🔬"]),
-        );
-        expect(await page.evaluate(() => localStorage.getItem("cloakresume:v1"))).not.toContain(
-          "resolve a conflict",
-        );
-        await page.evaluate(() =>
-          Object.defineProperty(navigator, "clipboard", {
-            configurable: true,
-            value: { writeText: () => Promise.reject(new Error("Denied")) },
-          }),
-        );
-        await clickText("Copy answer", ".resume-options");
-        await page.waitForSelector('[aria-label="Answer to copy manually"]');
-        expect(
-          await page.$eval(
-            '[aria-label="Answer to copy manually"]',
-            (el) => (el as HTMLTextAreaElement).value,
-          ),
-        ).toBe("My North Studio example.");
-        await clickText("Remove answer", ".resume-options");
-        await page.waitForSelector(".resume-overlay [role=dialog]");
-        await clickText("Remove answer", ".resume-overlay");
-        await page.waitForFunction(
-          () => document.querySelector('[name="saved-answer"]')?.children.length === 2,
-        );
-        expect(
-          await page.evaluate(
-            () =>
-              Object.keys(localStorage).filter((k) =>
-                k.startsWith("cloakresume:screening-answer:v1:"),
-              ).length,
-          ),
-        ).toBe(1);
-      },
-    );
-
-    it("reopens a saved screening answer from a blank résumé after reload", async () => {
-      await openDraft();
-      await page.evaluate(() => {
-        window.dispatchEvent(new Event("pagehide"));
-        localStorage.clear();
-      });
-      await page.reload();
-      await page
-        .locator("button")
-        .filter((button) => button.textContent?.trim() === "Start blank")
-        .click();
-      await openAnswers(1440);
-      await page.locator('[name="screening-question"]').fill("Availability?");
-      await page.locator('[name="your-answer"]').fill("Next month.");
-      await clickText("Save answer", ".resume-options");
-      await page.waitForFunction(() =>
-        document
-          .querySelector(".resume-options form")
-          ?.textContent?.includes("Answer saved for Base résumé."),
-      );
-      await resumeEditing();
-      await openAnswers(1440);
-      await page.waitForFunction(
-        () =>
-          (document.querySelector<HTMLSelectElement>('[name="saved-answer"]')?.options.length ??
-            0) > 1,
-      );
-      const id = await page.$eval(
-        '[name="saved-answer"]',
-        (el) => (el as HTMLSelectElement).options[1].value,
-      );
-      await page.select('[name="saved-answer"]', id);
-      expect(
-        await page.$eval('[name="your-answer"]', (el) => (el as HTMLTextAreaElement).value),
-      ).toBe("Next month.");
-    });
-
-    it("keeps a screening answer during quota failure and preserves two conflicting revisions", async () => {
-      await openDraft();
-      await openAnswers(1440);
-      await page.locator('[name="screening-question"]').fill("Which project?");
-      await page.locator('[name="your-answer"]').fill("An accessibility audit.");
-      await page.evaluate(() => {
-        const write = Object.getOwnPropertyDescriptor(Storage.prototype, "setItem")!
-          .value as Storage["setItem"];
-        Storage.prototype.setItem = function (k, v) {
-          if (k.startsWith("cloakresume:screening-answer:v1:")) {
-            Storage.prototype.setItem = write;
-            throw new DOMException("Storage full", "QuotaExceededError");
-          }
-          return write.call(this, k, v);
-        };
-      });
-      await clickText("Save answer", ".resume-options");
-      await page.waitForSelector('.resume-options [role="alert"]');
-      expect(
-        await page.$eval('[name="your-answer"]', (el) => (el as HTMLTextAreaElement).value),
-      ).toBe("An accessibility audit.");
-      await clickText("Save answer", ".resume-options");
-      await page.waitForFunction(() =>
-        document
-          .querySelector(".resume-options form")
-          ?.textContent?.includes("Answer saved for Base résumé."),
-      );
-      const other = await context.newPage();
-      await other.goto(url);
-      await other.evaluate(() => {
-        const key = Object.keys(localStorage).find((k) =>
-          k.startsWith("cloakresume:screening-answer:v1:"),
-        )!;
-        const original = JSON.parse(localStorage.getItem(key)!);
-        localStorage.setItem(
-          key,
-          JSON.stringify({ ...original, revision: "external", answer: "An external revision." }),
-        );
-      });
-      await other.close();
-      await page.locator('[name="your-answer"]').fill("A local revision.");
-      await clickText("Save changes", ".resume-options");
-      await page.waitForFunction(() =>
-        document
-          .querySelector(".resume-options [role=alert]")
-          ?.textContent?.includes("changed in another tab"),
-      );
-      await clickText("Save as new version", ".resume-options");
-      await page.waitForFunction(
-        () => document.querySelector('[name="saved-answer"]')?.children.length === 3,
-      );
-      expect(
-        await page.evaluate(() =>
-          Object.keys(localStorage)
-            .filter((k) => k.startsWith("cloakresume:screening-answer:v1:"))
-            .map((k) => String(JSON.parse(localStorage.getItem(k)!).answer))
-            .sort((a, b) => a.localeCompare(b)),
-        ),
-      ).toEqual(["A local revision.", "An external revision."]);
-    });
-
     it("keeps the focused writing field and section controls inside a shortened visual viewport", async () => {
       await page.setViewport({ width: 390, height: 844, hasTouch: true });
       await openSection("profile");
@@ -855,7 +646,8 @@ describe.skipIf(!existsSync(chromePath))(
             if (event.state === "completed") resolve(event.guid);
           });
         });
-        await page.click('button[aria-label="Export to PDF"]');
+        await page.click("[data-export-pdf]");
+        await page.locator("[data-download-pdf]").click();
         const filename = await downloaded;
         expect(readFileSync(join(directory, filename)).subarray(0, 5).toString()).toBe("%PDF-");
         const draws = await page.evaluate(
@@ -1267,7 +1059,37 @@ describe.skipIf(!existsSync(chromePath))(
       },
     );
 
-    it("downloads without opening a window and shows actual PDF checks only on request", async () => {
+    it.each([390, 1024, 1440])(
+      "opens all PDF choices from a single toolbar button at %ipx",
+      async (width) => {
+        await openDraft(undefined, {}, width, width < 1024);
+        const trigger = "[data-export-pdf]";
+        expect(await page.$$eval(trigger, (buttons) => buttons.length)).toBe(1);
+        expect(
+          await page.$('[aria-label="Application tools"],[aria-label="PDF export options"]'),
+        ).toBeNull();
+        if (width >= 1024) expect(await page.$('[aria-label="More actions"]')).toBeNull();
+        await page.focus(trigger);
+        await page.keyboard.press("Enter");
+        await page.waitForSelector(".resume-pdf-tools");
+        expect(await page.$eval(".resume-pdf-tools", (el) => el.textContent)).toContain(
+          "Anonymous export",
+        );
+        expect(await page.$eval(".resume-pdf-options", (el) => el.textContent)).not.toMatch(
+          /screening answers/i,
+        );
+        await clickText("Fit to a page limit", ".resume-pdf-tools");
+        await page.waitForSelector("#page-fit-dialog", { visible: true });
+        expect(await page.$("[data-download-pdf]")).toBeNull();
+        await page.keyboard.press("Escape");
+        await page.waitForSelector("#page-fit-dialog", { hidden: true });
+        expect(
+          await page.evaluate(() => document.activeElement?.matches("[data-export-pdf]")),
+        ).toBe(true);
+      },
+    );
+
+    it("previews before downloading and shows the previous file’s checks only on request", async () => {
       const name = "Original Candidate";
       await openDraft({
         ...blankResume,
@@ -1281,6 +1103,8 @@ describe.skipIf(!existsSync(chromePath))(
         heading.textContent = "Different Person";
       });
       await page.click('[aria-label="Export to PDF"]');
+      await page.locator("[data-download-pdf]").click();
+      await page.waitForSelector(".resume-pdf-options", { hidden: true });
       await page.waitForFunction(() =>
         [...document.querySelectorAll('[role="status"]')].some(
           (el) => el.textContent === "PDF download started.",
@@ -1290,7 +1114,7 @@ describe.skipIf(!existsSync(chromePath))(
       expect(await page.evaluate(() => document.activeElement?.matches("[data-export-pdf]"))).toBe(
         true,
       );
-      await page.click('button[aria-label="Application tools"]');
+      await page.click('button[aria-label="Export to PDF"]');
       expect(
         await page.$eval(".resume-last-export", (node) => (node as HTMLDetailsElement).open),
       ).toBe(false);
@@ -1305,13 +1129,13 @@ describe.skipIf(!existsSync(chromePath))(
       expect(await page.$eval(".resume-pdf-report pre", (node) => node.textContent)).toContain(
         "Different Person",
       );
-      await page.click('[aria-label="Close actions"]');
+      await page.click('[aria-label="Close PDF export"]');
       await page.waitForSelector('[role="dialog"]', { hidden: true });
       expect(await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))).toBe(
-        "Application tools",
+        "Export to PDF",
       );
       await page.type('input[name="profile-name"]', " edited");
-      await page.click('button[aria-label="Application tools"]');
+      await page.click('button[aria-label="Export to PDF"]');
       expect(await page.$(".resume-last-export")).toBeNull();
     });
 
@@ -1333,15 +1157,15 @@ describe.skipIf(!existsSync(chromePath))(
       await page.click('button[aria-label="Export to PDF"]');
       await page.waitForFunction(() =>
         document
-          .querySelector('[role="alertdialog"]')
+          .querySelector('.resume-pdf-error [role="alert"]')
           ?.textContent?.includes("Your title exceeds 4 lines"),
       );
       expect(
         await page.$eval(
-          'button[aria-label="Export to PDF"]',
+          "[data-download-pdf]",
           (element) => (element as HTMLButtonElement).disabled,
         ),
-      ).toBe(false);
+      ).toBe(true);
     });
 
     it("preserves manual title breaks and Professional language proficiency after reloading on mobile", async () => {
@@ -3524,46 +3348,31 @@ describe.skipIf(!existsSync(chromePath))(
       expect(saved.paperSize).toBe("letter");
     });
 
-    it("Options keeps a not-ready export notice nested and returns to its export action", async () => {
+    it("shows a preview readiness error in Export and returns focus to its toolbar button", async () => {
       await openDraft(undefined, {}, 390, true);
-      await page.click('[aria-label="More actions"]');
-      await page.$eval(".resume-root", (e) => {
+      const preview = await page.waitForSelector(
+        '.resume-editor-preview .resume-root[data-template-ready="true"]',
+      );
+      await preview!.evaluate((e) => {
         (e as HTMLElement).dataset.templateReady = "false";
       });
-      await page.click(".resume-options [data-export-pdf]");
-      await page.waitForSelector('[role="alertdialog"]');
-      expect(await page.$eval('[role="alertdialog"]', (e) => e.textContent)).toContain(
-        "Document is still preparing",
-      );
-      await page.keyboard.press("Escape");
-      await page.waitForSelector('[role="alertdialog"]', { hidden: true });
-      expect(
-        await page.evaluate(() =>
-          document.activeElement?.matches(".resume-options [data-export-pdf]"),
-        ),
-      ).toBe(true);
+      await page.click("[data-export-pdf]");
+      const error = await page.waitForSelector('.resume-pdf-error [role="alert"]');
+      expect(await error!.evaluate((e) => e.textContent)).toContain("preview to finish loading");
       expect(await page.$eval("#app", (e) => (e as HTMLElement).inert)).toBe(true);
       await page.keyboard.press("Escape");
       await page.waitForSelector(".resume-options", { hidden: true });
       expect(await page.$eval("#app", (e) => (e as HTMLElement).inert)).toBe(false);
+      expect(await page.evaluate(() => document.activeElement?.matches("[data-export-pdf]"))).toBe(
+        true,
+      );
     });
 
     it.each([390, 1920])(
-      "Options/export at %ipx reserves busy geometry, guards duplicates and retries a real render failure",
+      "Export at %ipx prevents premature downloads and retries a real render failure",
       async (width) => {
         await openDraft(undefined, {}, width, width === 390);
         await page.waitForSelector('.resume-root[data-template-ready="true"]');
-        if (width === 390) await page.click('[aria-label="More actions"]');
-        const action =
-          width === 390
-            ? ".resume-options button[data-export-pdf]"
-            : ".resume-editor-header button[data-export-pdf]";
-        const size = () =>
-          page.$eval(action, (e) => {
-            const r = e.getBoundingClientRect();
-            return [r.width, r.height];
-          });
-        const before = await size();
         await page.evaluate(() => {
           let release!: () => void;
           Object.defineProperty(document.fonts, "ready", {
@@ -3595,22 +3404,17 @@ describe.skipIf(!existsSync(chromePath))(
           observer.observe(document.body, { childList: true });
           Object.assign(window, { pdfCloneCount: () => clones });
         });
-        await page.click(action);
-        await page.waitForSelector(`${action}[aria-busy="true"]`);
-        expect(await size()).toEqual(before);
-        expect(
-          await page.evaluate(() => document.activeElement?.hasAttribute("data-export-pdf")),
-        ).toBe(true);
-        await page.$eval(action, (e) => {
+        await page.click("[data-export-pdf]");
+        await page.waitForSelector("[data-download-pdf]:disabled");
+        await page.$eval("[data-download-pdf]", (e) => {
           (e as HTMLButtonElement).click();
           (e as HTMLButtonElement).click();
         });
-        await page.keyboard.press("Enter");
         await page.evaluate(() =>
           (window as unknown as { releasePdfFonts: () => void }).releasePdfFonts(),
         );
-        await page.waitForSelector('[role="alertdialog"]');
-        expect(await page.$eval('[role="alertdialog"]', (e) => e.textContent)).toContain(
+        const error = await page.waitForSelector('.resume-pdf-error [role="alert"]');
+        expect(await error!.evaluate((e) => e.textContent)).toContain(
           "Canvas could not be encoded",
         );
         expect(
@@ -3619,11 +3423,6 @@ describe.skipIf(!existsSync(chromePath))(
           ),
         ).toBe(1);
         expect(await page.$('body > [aria-hidden="true"][style*="-99999px"]')).toBeNull();
-        await page.keyboard.press("Escape");
-        await page.waitForSelector('[role="alertdialog"]', { hidden: true });
-        expect(
-          await page.evaluate(() => document.activeElement?.hasAttribute("data-export-pdf")),
-        ).toBe(true);
         const directory = mkdtempSync(join(tmpdir(), "cloakresume-export-retry-"));
         try {
           const cdp = await page.createCDPSession();
@@ -3638,7 +3437,8 @@ describe.skipIf(!existsSync(chromePath))(
               if (e.state === "completed") resolve(e.guid);
             }),
           );
-          await page.click(action);
+          await clickText("Retry", ".resume-pdf-error");
+          await page.locator("[data-download-pdf]").click();
           const guid = await done;
           expect(readFileSync(join(directory, guid)).subarray(0, 5).toString()).toBe("%PDF-");
           await page.waitForFunction(() =>
@@ -3646,7 +3446,10 @@ describe.skipIf(!existsSync(chromePath))(
               (e) => e.textContent === "PDF download started.",
             ),
           );
-          expect(await size()).toEqual(before);
+          await page.waitForSelector(".resume-pdf-options", { hidden: true });
+          expect(
+            await page.evaluate(() => document.activeElement?.matches("[data-export-pdf]")),
+          ).toBe(true);
           expect(
             await page.evaluate(() =>
               (window as unknown as { pdfCloneCount: () => number }).pdfCloneCount(),
