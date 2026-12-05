@@ -5,6 +5,10 @@ remove unused implementations and references together. Keep historical evidence
 intact. A lazy module or legacy name alone does not prove dead code. Deferred
 items must name a live consumer and the condition for safe removal.
 
+## 2026-12-05 — Direct PDF download and entry copying
+
+Removed the automatic PDF report dialog, its open/close state and its separate busy guard. The existing Actions surface now holds the optional file checks and smaller download. Entry headings share the clipboard control with the answer bank and summary, including their manual-copy fallback.
+
 ## 2026-10-21 — Options and export
 
 - Removed `BottomSheet.tsx` after tracing its sole consumer, ToolbarOverflow.

@@ -1,6 +1,8 @@
 /** Profile section: avatar/photo + name + headline + logo + summary. */
 
 import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { CopyTextButton } from "../CopyTextButton.tsx";
+import { plainText } from "../../utils/richText.tsx";
 import { Camera } from "lucide-react";
 import type { ResumeData } from "../../types.ts";
 import { TextArea, TextField } from "../fields.tsx";
@@ -186,7 +188,15 @@ export function ProfileSection({ resume, onChange }: SectionProps) {
         <div className="cr-field">
           <div className="cr-field-row">
             <span className="air-label">Professional summary</span>
-            <FormatToolbar />
+            <div className="resume-writing-actions">
+              <CopyTextButton
+                iconOnly
+                label="Copy professional summary"
+                fieldLabel="Professional summary to copy manually"
+                text={plainText(resume.profile.summary).trim()}
+              />
+              <FormatToolbar />
+            </div>
           </div>
           <RichTextArea
             ariaLabel="Professional summary"

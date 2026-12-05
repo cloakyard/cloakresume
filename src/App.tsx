@@ -374,13 +374,27 @@ function DraftEditor({
   const pdfSequence = useRef(0);
   const exportRevision = useRef(0);
   useLayoutEffect(() => {
-    exportRevision.current++;
-  }, [resume, templateId, primary, paperSize, applicationLabel]);
-  const [pdfReportOpen, setPdfReportOpen] = useState(false);
+    setPdfReport(null);
+    setExportStatus("");
+    return () => {
+      exportRevision.current++;
+    };
+  }, [resume, templateId, primary, paperSize, applicationLabel, opened.key, showLanding]);
+
   const [anonymousOpen, setAnonymousOpen] = useState(false);
 
+  const beginExport = useCallback(() => {
+    if (exportInFlight.current) return false;
+    exportInFlight.current = true;
+    setExporting(true);
+    return true;
+  }, []);
+  const endExport = useCallback(() => {
+    exportInFlight.current = false;
+    setExporting(false);
+  }, []);
+
   const handleExportPdf = useCallback(async () => {
-    if (exportInFlight.current) return;
     const root = document.querySelector<HTMLElement>('.resume-root[data-template-ready="true"]');
     if (!root) {
       setExportStatus("Document is still preparing. Try again when the preview is ready.");
@@ -391,8 +405,7 @@ function DraftEditor({
       });
       return;
     }
-    exportInFlight.current = true;
-    setExporting(true);
+    if (!beginExport()) return;
     setExportStatus("Preparing your PDF…");
     try {
       const revision = exportRevision.current;
@@ -406,9 +419,15 @@ function DraftEditor({
         () => exportRevision.current === revision,
       );
       downloadPdf(prepared.original.blob, filename);
-      setPdfReport({ filename, id: ++pdfSequence.current, ...prepared });
-      setPdfReportOpen(true);
-      setExportStatus("PDF download started.");
+      if (exportRevision.current === revision) {
+        setPdfReport({
+          filename,
+          id: ++pdfSequence.current,
+          ...prepared,
+          isCurrent: () => exportRevision.current === revision,
+        });
+        setExportStatus("PDF download started.");
+      }
     } catch (err) {
       setExportStatus("PDF export failed. Dismiss the message, then try again.");
       setNotice({
@@ -418,10 +437,9 @@ function DraftEditor({
         }`,
       });
     } finally {
-      exportInFlight.current = false;
-      setExporting(false);
+      endExport();
     }
-  }, [resume.profile, resume.contact, paperSize, applicationLabel]);
+  }, [resume.profile, resume.contact, paperSize, applicationLabel, beginExport, endExport]);
 
   const handleSaveFile = useCallback(() => {
     try {
@@ -582,6 +600,17 @@ function DraftEditor({
                 onPageFit={() => setPageFitOpen(true)}
                 onAnonymousExport={() => setAnonymousOpen(true)}
                 onAnswers={() => setAnswersOpen(true)}
+                lastExport={
+                  pdfReport && (
+                    <PdfExportReport
+                      key={pdfReport.id}
+                      report={pdfReport}
+                      beginExport={beginExport}
+                      endExport={endExport}
+                      exporting={exporting}
+                    />
+                  )
+                }
                 primary={primary}
                 onPrimaryChange={setPrimary}
                 paperSize={paperSize}
@@ -736,29 +765,8 @@ function DraftEditor({
           palette={palette}
           paperSize={paperSize}
           onClose={() => setAnonymousOpen(false)}
-          beginExport={() => {
-            if (exportInFlight.current) return false;
-            exportInFlight.current = true;
-            setExporting(true);
-            return true;
-          }}
-          endExport={() => {
-            exportInFlight.current = false;
-            setExporting(false);
-          }}
-        />
-      )}
-      {pdfReport && (
-        <PdfExportReport
-          key={pdfReport.id}
-          report={pdfReport}
-          open={pdfReportOpen}
-          onClose={() => setPdfReportOpen(false)}
-          onAfterClose={() => setPdfReport(null)}
-          onBusyChange={(busy) => {
-            exportInFlight.current = busy;
-            setExporting(busy);
-          }}
+          beginExport={beginExport}
+          endExport={endExport}
         />
       )}
       <PageFitDialog

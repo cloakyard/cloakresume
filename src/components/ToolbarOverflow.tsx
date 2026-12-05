@@ -39,6 +39,7 @@ interface ToolbarOverflowProps {
   onAnonymousExport: () => void;
   onPageFit: () => void;
   onAnswers: () => void;
+  lastExport: ReactNode;
   exporting?: boolean;
   exportStatus: string;
   loadingFile: boolean;
@@ -58,6 +59,7 @@ export function ToolbarOverflow({
   onAnonymousExport,
   onPageFit,
   onAnswers,
+  lastExport,
   exporting = false,
   exportStatus,
   loadingFile,
@@ -218,6 +220,7 @@ export function ToolbarOverflow({
               <hr />
             </>
           )}
+          {lastExport}
           <OverflowItem
             icon={<ScanLine />}
             label="Fit to a page limit"

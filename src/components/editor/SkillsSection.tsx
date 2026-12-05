@@ -3,6 +3,7 @@
 import { Sparkles } from "lucide-react";
 import { TextArea, TextField } from "../fields.tsx";
 import { LogoPicker } from "../LogoPicker.tsx";
+import { CopyEntry } from "./CopyEntry.tsx";
 import { DragList, DragItem } from "../DragList.tsx";
 import {
   AddButton,
@@ -53,6 +54,7 @@ export function SkillsSection({ resume, onChange }: SectionProps) {
                   prefix="Group"
                   drag={handle}
                   moveBtns={moveBtns}
+                  copyButton={<CopyEntry entry={g} index={i} />}
                   deleteButton={deleteBtn}
                 />
                 <div className="cr-stack">

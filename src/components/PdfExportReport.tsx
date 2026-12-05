@@ -1,10 +1,10 @@
-import { useId, useRef, useState } from "react";
-import { OptionsDialog } from "./OptionsDialog.tsx";
+import { useState } from "react";
 import type { PdfExportResult } from "../utils/pdfInspection.ts";
 
 export interface ExportedResume {
   filename: string;
   original: PdfExportResult;
+  isCurrent: () => boolean;
   makeCompact: () => Promise<PdfExportResult>;
 }
 
@@ -31,32 +31,27 @@ function fileSize(bytes: number) {
 
 export function PdfExportReport({
   report,
-  open,
-  onClose,
-  onAfterClose,
-  onBusyChange,
+  beginExport,
+  endExport,
+  exporting,
 }: {
   report: ExportedResume;
-  open: boolean;
-  onClose: () => void;
-  onAfterClose: () => void;
-  onBusyChange: (busy: boolean) => void;
+  beginExport: () => boolean;
+  endExport: () => void;
+  exporting: boolean;
 }) {
-  const id = useId();
-  const generating = useRef(false);
   const [busy, setBusy] = useState(false);
   const [compact, setCompact] = useState<PdfExportResult | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const result = compact ?? report.original;
   const downloadSmaller = async () => {
-    if (generating.current) return;
-    generating.current = true;
-    onBusyChange(true);
+    if (!report.isCurrent() || !beginExport()) return;
     setBusy(true);
     setError("");
     try {
       const file = compact ?? (await report.makeCompact());
+      if (!report.isCurrent()) return;
       if (file.blob.size >= report.original.blob.size) {
         setMessage("The original PDF is already the smaller file.");
         return;
@@ -71,21 +66,14 @@ export function PdfExportReport({
         `The smaller PDF could not be created. ${error instanceof Error ? error.message : "Please try again."}`,
       );
     } finally {
-      generating.current = false;
-      onBusyChange(false);
+      endExport();
       setBusy(false);
     }
   };
 
   return (
-    <OptionsDialog
-      id={id}
-      title="PDF export"
-      closeLabel="Close PDF export"
-      open={open}
-      onClose={onClose}
-      onAfterClose={onAfterClose}
-    >
+    <details className="resume-last-export">
+      <summary>Last PDF download</summary>
       <div className="resume-pdf-report">
         <p>
           {compact ? report.filename.replace(/\.pdf$/i, "-compact.pdf") : report.filename} ·{" "}
@@ -120,16 +108,14 @@ export function PdfExportReport({
           type="button"
           className="air-button"
           aria-busy={busy}
-          aria-disabled={busy || undefined}
+          aria-disabled={exporting || undefined}
           onClick={downloadSmaller}
         >
           {busy ? "Preparing smaller PDF…" : "Download smaller PDF"}
         </button>
-        <p role="status">
-          {busy ? "Preparing a smaller copy of this PDF." : message || "PDF download started."}
-        </p>
+        <p role="status">{busy ? "Preparing a smaller copy of this PDF." : message}</p>
         {error && <p role="alert">{error}</p>}
       </div>
-    </OptionsDialog>
+    </details>
   );
 }

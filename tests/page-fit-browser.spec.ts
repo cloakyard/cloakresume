@@ -333,7 +333,9 @@ describe.skipIf(!existsSync(chrome))("page-limit workflows", () => {
       }
       const pdf = await download("[data-export-pdf]");
       expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
-      await page.waitForSelector(".resume-pdf-report");
+      expect(await page.$('[role="dialog"]')).toBeNull();
+      await page.locator('button[aria-label="Application tools"]').click();
+      await page.locator(".resume-last-export > summary").click();
       expect(await page.$eval(".resume-pdf-report > p", (el) => el.textContent)).toContain(
         "1 page",
       );
@@ -345,7 +347,7 @@ describe.skipIf(!existsSync(chrome))("page-limit workflows", () => {
       );
       expect(extracted).toContain("Pinned community achievement.");
       expect(extracted).not.toContain("Built a SQL report.");
-      await page.locator('button[aria-label="Close PDF export"]').click();
+      await page.locator('button[aria-label="Close actions"]').click();
       const json = await download('button[aria-label="Save resume data as JSON file"]');
       const saved = JSON.parse(json.toString());
       expect(saved.resume.experience[0].bullets).toEqual(role.bullets);

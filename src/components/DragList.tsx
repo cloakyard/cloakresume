@@ -141,7 +141,8 @@ export function DragItem({
     const timer = window.setTimeout(() => setPendingDelete(false), 4000);
     return () => window.clearTimeout(timer);
   }, [pendingDelete]);
-  const handle = (
+  const canReorder = ctx.total > 1;
+  const handle = canReorder && (
     <button
       type="button"
       draggable
@@ -169,7 +170,7 @@ export function DragItem({
       <GripVertical size={18} strokeWidth={1.6} aria-hidden="true" />
     </button>
   );
-  const moveBtns = (
+  const moveBtns = canReorder && (
     <span className="resume-move-actions">
       <button
         type="button"

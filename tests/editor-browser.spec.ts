@@ -608,7 +608,7 @@ describe.skipIf(!existsSync(chromePath))(
       await page.keyboard.press("Enter");
       await page.waitForFunction(
         () =>
-          document.querySelector(".resume-writing-actions [role=status]")?.textContent === "Copied",
+          document.querySelector(".resume-entry-actions [role=status]")?.textContent === "Copied",
       );
       expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
         "Engineer — North Studio\nPune\n2022 – Present\n• Built accessible tools.\n• Mentored\nnew hires.",
@@ -622,6 +622,104 @@ describe.skipIf(!existsSync(chromePath))(
           (el) => (el as HTMLButtonElement).disabled,
         ),
       ).toBe(true);
+    });
+
+    it.each([
+      ["profile", "Copy professional summary", "Building useful tools."],
+      ["skills", "Copy skill list 1", "UX, research"],
+      ["projects", "Copy project 1", "Atlas\nSearch tool\n• Led design\nTypeScript, CSS"],
+      [
+        "certifications",
+        "Copy certification 1",
+        "Design — Institute\n2025\nhttps://example.org/id",
+      ],
+    ])(
+      "copies paste-ready %s text using its header icon",
+      async (activeSection, label, expected) => {
+        await openDraft(
+          {
+            ...blankResume,
+            profile: { name: "Applicant", title: "", summary: "Building **useful** tools." },
+            skills: [{ id: "s", label: "Specialties", items: "UX, research" }],
+            projects: [
+              {
+                id: "p",
+                name: "Atlas",
+                description: "Search *tool*",
+                roles: ["Led **design**"],
+                stack: ["TypeScript", "CSS"],
+              },
+            ],
+            certifications: [
+              {
+                id: "c",
+                name: "Design",
+                issuer: "Institute",
+                year: "2025",
+                url: "https://example.org/id",
+              },
+            ],
+          },
+          { activeSection },
+        );
+        await context.setPermission(url, {
+          permission: { name: "clipboard-read" },
+          state: "granted",
+        });
+        await context.setPermission(url, {
+          permission: { name: "clipboard-write" },
+          state: "granted",
+        });
+        const selector = `button[aria-label="${label}"]`;
+        const header = await page.$eval(selector, (button) => ({
+          inline: !!button.closest(".resume-entry-heading, .cr-field-row"),
+          text: button.textContent,
+          size: Math.min(
+            button.getBoundingClientRect().width,
+            button.getBoundingClientRect().height,
+          ),
+        }));
+        expect(header.inline).toBe(true);
+        expect(header.text).toBe("");
+        expect(header.size).toBeGreaterThanOrEqual(44);
+        await page.focus(selector);
+        await page.keyboard.press("Enter");
+        await page.waitForFunction(() =>
+          [...document.querySelectorAll('[role="status"]')].some(
+            (el) => el.textContent === "Copied",
+          ),
+        );
+        expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
+      },
+    );
+
+    it("shows reorder controls only while there is more than one role", async () => {
+      await openDraft(
+        {
+          ...blankResume,
+          experience: [
+            {
+              id: "r1",
+              title: "Analyst",
+              company: "Lab",
+              start: "",
+              end: "",
+              location: "",
+              bullets: [],
+            },
+          ],
+        },
+        { activeSection: "experience" },
+      );
+      const grip = 'button[aria-label="Drag to reorder role 1"]';
+      expect(await page.$(grip)).toBeNull();
+      await page.locator("::-p-text(Add role)").click();
+      await page.waitForSelector(grip);
+      await page.locator('button[aria-label="Remove role 2"]').click();
+      await page.locator('button[aria-label="Confirm removal of role 2"]').click();
+      await page.waitForSelector(grip, { hidden: true });
+      expect(await page.$('button[aria-label="Move down role 1"]')).toBeNull();
+      expect(await page.$('button[aria-label="Copy role 1"]')).not.toBeNull();
     });
 
     it("offers selectable education text when clipboard access is denied on a phone", async () => {
@@ -660,6 +758,11 @@ describe.skipIf(!existsSync(chromePath))(
           return field.value.slice(field.selectionStart, field.selectionEnd);
         }),
       ).toBe("BSc — यूनिवर्सिटी\n2024\nFirst class");
+      await page.keyboard.press("Escape");
+      expect(await page.$(selector)).toBeNull();
+      expect(await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))).toBe(
+        "Copy education entry 1",
+      );
     });
 
     it.each([
@@ -1162,7 +1265,7 @@ describe.skipIf(!existsSync(chromePath))(
       },
     );
 
-    it("reports actual PDF text when a template loses a name, and releases the report on dismissal", async () => {
+    it("downloads without opening a window and shows actual PDF checks only on request", async () => {
       const name = "Original Candidate";
       await openDraft({
         ...blankResume,
@@ -1176,7 +1279,21 @@ describe.skipIf(!existsSync(chromePath))(
         heading.textContent = "Different Person";
       });
       await page.click('[aria-label="Export to PDF"]');
-      await page.waitForSelector(".resume-pdf-report");
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll('[role="status"]')].some(
+          (el) => el.textContent === "PDF download started.",
+        ),
+      );
+      expect(await page.$('[role="dialog"]')).toBeNull();
+      expect(await page.evaluate(() => document.activeElement?.matches("[data-export-pdf]"))).toBe(
+        true,
+      );
+      await page.click('button[aria-label="Application tools"]');
+      expect(
+        await page.$eval(".resume-last-export", (node) => (node as HTMLDetailsElement).open),
+      ).toBe(false);
+      await page.click(".resume-last-export > summary");
+      await page.waitForSelector(".resume-pdf-report", { visible: true });
       expect(
         await page.$$eval(".resume-pdf-report dd", (nodes) =>
           nodes.map((node) => node.textContent),
@@ -1186,11 +1303,14 @@ describe.skipIf(!existsSync(chromePath))(
       expect(await page.$eval(".resume-pdf-report pre", (node) => node.textContent)).toContain(
         "Different Person",
       );
-      await page.click('[aria-label="Close PDF export"]');
-      await page.waitForSelector(".resume-pdf-report", { hidden: true });
-      expect(await page.evaluate(() => document.activeElement?.matches("[data-export-pdf]"))).toBe(
-        true,
+      await page.click('[aria-label="Close actions"]');
+      await page.waitForSelector('[role="dialog"]', { hidden: true });
+      expect(await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))).toBe(
+        "Application tools",
       );
+      await page.type('input[name="profile-name"]', " edited");
+      await page.click('button[aria-label="Application tools"]');
+      expect(await page.$(".resume-last-export")).toBeNull();
     });
 
     it("keeps extra title lines editable and blocks a truncated PDF", async () => {

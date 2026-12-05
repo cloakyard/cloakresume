@@ -1,7 +1,7 @@
 /** Export stays directly reachable; secondary compact commands live in Actions. */
 
-import { Download, FilePlus2, Folders, Save, ScanSearch, Upload } from "lucide-react";
-import { useRef } from "react";
+import { Check, Download, FilePlus2, Folders, Save, ScanSearch, Upload } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { BP, useMediaQuery } from "../utils/useMediaQuery.ts";
 
 interface ToolbarActionsProps {
@@ -32,6 +32,17 @@ export function ToolbarActions({
   onScanAts,
 }: ToolbarActionsProps) {
   const loadInputRef = useRef<HTMLInputElement>(null);
+  const [showDownloaded, setShowDownloaded] = useState(false);
+  useEffect(() => {
+    if (exportStatus !== "PDF download started.") {
+      setShowDownloaded(false);
+      return;
+    }
+    setShowDownloaded(true);
+    const timeout = window.setTimeout(() => setShowDownloaded(false), 2400);
+    return () => window.clearTimeout(timeout);
+  }, [exportStatus]);
+  const ExportIcon = showDownloaded && !exporting ? Check : Download;
   const isMobile = useMediaQuery(BP.mobile);
 
   return (
@@ -141,7 +152,7 @@ export function ToolbarActions({
         aria-label={exporting ? "Exporting PDF…" : "Export to PDF"}
         title={exporting ? "Exporting PDF…" : "Export to PDF"}
       >
-        <Download aria-hidden="true" size={18} strokeWidth={1.6} />
+        <ExportIcon aria-hidden="true" size={18} strokeWidth={1.6} />
         <span className="resume-toolbar-label">
           <span className="air-action-labels">
             <span data-active={!exporting || undefined} aria-hidden={exporting || undefined}>
