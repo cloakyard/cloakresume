@@ -8,6 +8,7 @@
 
 import {
   Download,
+  Settings2,
   FileText,
   FilePlus2,
   Folders,
@@ -36,6 +37,7 @@ interface ToolbarOverflowProps {
   paperSize: PaperSize;
   onPaperSizeChange: (size: PaperSize) => void;
   onExportPdf: () => void;
+  onPdfOptions: () => void;
   onAnonymousExport: () => void;
   onPageFit: () => void;
   onAnswers: () => void;
@@ -56,6 +58,7 @@ export function ToolbarOverflow({
   paperSize,
   onPaperSizeChange,
   onExportPdf,
+  onPdfOptions,
   onAnonymousExport,
   onPageFit,
   onAnswers,
@@ -220,6 +223,13 @@ export function ToolbarOverflow({
               <hr />
             </>
           )}
+          <OverflowItem
+            icon={<Settings2 />}
+            label="PDF export options"
+            busy={exporting}
+            busyLabel="PDF export in progress"
+            onClick={() => closeThenOpen(onPdfOptions)}
+          />
           {lastExport}
           <OverflowItem
             icon={<ScanLine />}

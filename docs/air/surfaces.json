@@ -72,7 +72,9 @@
         "Application tool handoffs",
         "Fitted versus editable résumé",
         "Eligible fact correction prompt",
-        "Successful PDF export keeps the editor active. Editing the document clears the previous export details."
+        "Successful PDF export keeps the editor active. Editing the document clears the previous export details.",
+        "direct and configured PDF download",
+        "draft revision invalidation"
       ],
       "viewports": [
         "phone",
@@ -92,7 +94,8 @@
         "evidence/mobile-sections-2026-11-26/verification.json",
         "application-workflows-2026-12-02.md",
         "application-tools-2026-12-02.md",
-        "copy-export-2026-12-05.md"
+        "copy-export-2026-12-05.md",
+        "evidence/pdf-export-options-2026-12-05/checks.json"
       ],
       "notes": "Entry and shell use Air. Header triggers, paper segments and preview surround/dock are migrated; template loading, export busy-label stability and widget/sheet/section/PWA interiors remain open. Three nested formatting action rows wrap to preserve 320px containment. Do not infer whole-source migration. Review frame/loading, direct and compact Scan focus handoffs use Air; obsolete wide-dialog aliases removed. Whole-source acceptance remains subject to the remaining overflow/export/PWA slices. PWA/static recovery software-validated in 2026-10-21 piece. Root 404.html and its enhancement are explicitly inventoried alongside source surfaces. Physical/assistive acceptance remains open. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
     },
@@ -788,6 +791,36 @@
       "notes": "Each example changes its image and accessible description together. The proofs contain fictional résumé content."
     },
     {
+      "path": "src/components/PdfExportDialog.tsx",
+      "kind": "app-surface",
+      "sourceReviewed": true,
+      "airImplemented": true,
+      "validated": true,
+      "states": [
+        "preparing",
+        "preview",
+        "grayscale",
+        "three compression levels",
+        "page navigation",
+        "zoom and fit",
+        "download",
+        "cancel",
+        "retry",
+        "offline"
+      ],
+      "viewports": [
+        "phone",
+        "landscape phone",
+        "tablet",
+        "laptop",
+        "desktop",
+        "light and dark",
+        "enlarged text"
+      ],
+      "evidence": ["evidence/pdf-export-options-2026-12-05/checks.json"],
+      "notes": "The proof reads the final local PDF. Compact layouts expose a separate preview with a focus-restoring return control."
+    },
+    {
       "path": "src/components/PdfExportReport.tsx",
       "kind": "app-surface",
       "sourceReviewed": true,
@@ -798,10 +831,15 @@
         "Text and contact checks",
         "Legacy placeholder warning",
         "Compact download and retry",
-        "Optional Last PDF download disclosure in Actions with inspected text and a smaller file."
+        "Optional Last PDF download disclosure in Actions with inspected text and a smaller file.",
+        "configured grayscale and compressed download details"
       ],
       "viewports": ["phone", "landscape phone", "tablet", "laptop", "desktop", "light", "dark"],
-      "evidence": ["application-workflows-2026-12-02.md", "copy-export-2026-12-05.md"],
+      "evidence": [
+        "application-workflows-2026-12-02.md",
+        "copy-export-2026-12-05.md",
+        "evidence/pdf-export-options-2026-12-05/checks.json"
+      ],
       "notes": "Software verification covers Chrome, Firefox and WebKit. The linked record describes the viewport coverage and physical-device limits."
     },
     {
@@ -1219,7 +1257,8 @@
         "keyboard wrap/scroll",
         "swipe/cancel",
         "Local drafts and recovery",
-        "Direct download with retained focus, temporary checkmark and announced status."
+        "Direct download with retained focus, temporary checkmark and announced status.",
+        "wide PDF options trigger"
       ],
       "viewports": [
         "16 required sizes and breakpoint neighbors",
@@ -1232,7 +1271,8 @@
       "evidence": [
         "docs/air/evidence/options-export-2026-10-21.json",
         "application-workflows-2026-12-02.md",
-        "copy-export-2026-12-05.md"
+        "copy-export-2026-12-05.md",
+        "evidence/pdf-export-options-2026-12-05/checks.json"
       ],
       "notes": "Air Options/export implemented and software-validated. Physical touch/software keyboard, OS IME and spoken assistive gates remain open; validated remains false."
     },
@@ -1271,7 +1311,8 @@
         "Local drafts and recovery",
         "Desktop application tools",
         "Compact editor actions and modal handoff",
-        "Last PDF download appears collapsed after export and opens on request."
+        "Last PDF download appears collapsed after export and opens on request.",
+        "PDF options dialog handoff"
       ],
       "viewports": [
         "16 required sizes and breakpoint neighbors",
@@ -1287,7 +1328,8 @@
         "evidence/mobile-sections-2026-11-26/verification.json",
         "application-workflows-2026-12-02.md",
         "application-tools-2026-12-02.md",
-        "copy-export-2026-12-05.md"
+        "copy-export-2026-12-05.md",
+        "evidence/pdf-export-options-2026-12-05/checks.json"
       ],
       "notes": "Air Options/export implemented and software-validated. Physical touch/software keyboard, OS IME and spoken assistive gates remain open; validated remains false. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
     },
@@ -2107,7 +2149,9 @@
         "Application copies, review, and export",
         "Application tools at 320–1920px",
         "Enlarged text and reachable dialog actions",
-        "44px copy targets, wrapping manual-copy fields and inline PDF disclosure."
+        "44px copy targets, wrapping manual-copy fields and inline PDF disclosure.",
+        "split and compact PDF proof",
+        "enlarged PDF page"
       ],
       "viewports": [
         "desktop/laptop/tablet/phone",
@@ -2139,7 +2183,8 @@
         "evidence/mobile-sections-2026-11-26/verification.json",
         "application-workflows-2026-12-02.md",
         "application-tools-2026-12-02.md",
-        "copy-export-2026-12-05.md"
+        "copy-export-2026-12-05.md",
+        "evidence/pdf-export-options-2026-12-05/checks.json"
       ],
       "notes": "Shell composition implemented; child editor/widget sources are tracked independently. Physical touch, OS keyboard/IME and spoken assistive gates remain open. Logo and date portals share viewport placement; all 256 date layouts pass after extraction. Logo/photo styles use Air; the unused cr-control skin is removed. Forced-colour selection uses a visible border. Primary-colour body/portal adopts Air with shared viewport placement and compact focus/swipe handling. Legacy lightness styles and unused colour event bridge removed. Other interiors remain separately tracked. Review frame/loading, direct and compact Scan focus handoffs use Air; obsolete wide-dialog aliases removed. Whole-source acceptance remains subject to the remaining overflow/export/PWA slices. PWA/static recovery software-validated in 2026-10-21 piece. Root 404.html and its enhancement are explicitly inventoried alongside source surfaces. Physical/assistive acceptance remains open. 2026-10-21 privacy/dialog follow-up: Update panel uses shared Air surface, line, radius and elevation; document-loading status uses UI sans. Options, review and template library rechecked under inherited font cleanup. 2026-10-26: Air 1.2.0 public-shell/Storyline software audit passes; see current validation. Physical/assistive gates stay separate. Air 1.2.3 compares footer heights/content directly across products and uses the pinned PWA notice; current software checks pass. Separate product/device gates remain open. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
     },

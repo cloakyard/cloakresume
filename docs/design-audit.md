@@ -39,7 +39,7 @@ Air bundle owns application design. See `air/code-cleanup.md` for remaining work
 
 ## Result
 
-All 91 TSX files in `src/` were examined. No application route, common component,
+All 92 TSX files in `src/` were examined. No application route, common component,
 editor section, review pane, résumé output, or TSX support module was omitted.
 
 The September product chrome followed the CloakPDF-family language with CloakResume
@@ -192,6 +192,7 @@ Status key:
 | 89 | `src/components/SavedFileDrop.tsx` | Aligned | Drop or browse for one saved résumé and recover from an invalid selection. |
 | 90 | `src/components/PublicShell.tsx` | Aligned | Shared navigation, skip link and footer for the landing and public policy. |
 | 91 | `src/privacy-document.tsx` | Support | Build entry renders the shared policy and public shell as HTML. |
+| 92 | `src/components/PdfExportDialog.tsx` | Aligned | Pre-download PDF proof, page navigation, grayscale and compression controls across split and compact layouts. |
 
 ## Non-TSX surfaces
 

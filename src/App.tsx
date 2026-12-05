@@ -36,6 +36,7 @@ import { SectionPanel } from "./components/SectionPanel.tsx";
 import { type SectionId } from "./components/SectionRail.tsx";
 import type { MobileView } from "./components/ViewSegment.tsx";
 import { Preview } from "./components/Preview.tsx";
+import { PdfExportDialog } from "./components/PdfExportDialog.tsx";
 import { AnonymousExportDialog } from "./components/AnonymousExportDialog.tsx";
 import {
   PdfExportReport,
@@ -371,10 +372,12 @@ function DraftEditor({
   const [exporting, setExporting] = useState(false);
   const [exportStatus, setExportStatus] = useState("");
   const [pdfReport, setPdfReport] = useState<(ExportedResume & { id: number }) | null>(null);
+  const [pdfOptionsOpen, setPdfOptionsOpen] = useState(false);
   const pdfSequence = useRef(0);
   const exportRevision = useRef(0);
   useLayoutEffect(() => {
     setPdfReport(null);
+    setPdfOptionsOpen(false);
     setExportStatus("");
     return () => {
       exportRevision.current++;
@@ -394,8 +397,48 @@ function DraftEditor({
     setExporting(false);
   }, []);
 
+  const preparePdf = useCallback(
+    async (grayscale: boolean, active: () => boolean): Promise<ExportedResume> => {
+      const root = document.querySelector<HTMLElement>(
+        '.resume-editor-preview .resume-root[data-template-ready="true"]',
+      );
+      if (!root) throw new Error("Wait for the résumé preview to finish loading, then try again.");
+      const revision = exportRevision.current;
+      const isCurrent = () => exportRevision.current === revision;
+      const { exportResumeToPdf } = await import("./utils/pdfExport.ts");
+      const prepared = await exportResumeToPdf(
+        root,
+        { name: resume.profile.name, title: resume.profile.title, contact: resume.contact },
+        paperSize,
+        () => isCurrent() && active(),
+        undefined,
+        grayscale,
+      );
+      const filename = buildDownloadFilename(resume.profile.name, "pdf", applicationLabel);
+      return {
+        ...prepared,
+        isCurrent,
+        filename: grayscale ? filename.replace(/\.pdf$/, "-grayscale.pdf") : filename,
+      };
+    },
+    [resume.profile, resume.contact, paperSize, applicationLabel],
+  );
+
+  const savePdf = useCallback((report: ExportedResume) => {
+    if (!report.isCurrent()) return;
+    const file = report.compact ?? report.original;
+    const filename = report.compact
+      ? report.filename.replace(/\.pdf$/, "-compact.pdf")
+      : report.filename;
+    downloadPdf(file.blob, filename);
+    setPdfReport({ ...report, id: ++pdfSequence.current });
+    setExportStatus("PDF download started.");
+  }, []);
+
   const handleExportPdf = useCallback(async () => {
-    const root = document.querySelector<HTMLElement>('.resume-root[data-template-ready="true"]');
+    const root = document.querySelector<HTMLElement>(
+      '.resume-editor-preview .resume-root[data-template-ready="true"]',
+    );
     if (!root) {
       setExportStatus("Document is still preparing. Try again when the preview is ready.");
       setNotice({
@@ -408,26 +451,7 @@ function DraftEditor({
     if (!beginExport()) return;
     setExportStatus("Preparing your PDF…");
     try {
-      const revision = exportRevision.current;
-      // Keep the PDF renderer out of the initial editor bundle.
-      const { exportResumeToPdf } = await import("./utils/pdfExport.ts");
-      const filename = buildDownloadFilename(resume.profile.name, "pdf", applicationLabel);
-      const prepared = await exportResumeToPdf(
-        root,
-        { name: resume.profile.name, title: resume.profile.title, contact: resume.contact },
-        paperSize,
-        () => exportRevision.current === revision,
-      );
-      downloadPdf(prepared.original.blob, filename);
-      if (exportRevision.current === revision) {
-        setPdfReport({
-          filename,
-          id: ++pdfSequence.current,
-          ...prepared,
-          isCurrent: () => exportRevision.current === revision,
-        });
-        setExportStatus("PDF download started.");
-      }
+      savePdf(await preparePdf(false, () => true));
     } catch (err) {
       setExportStatus("PDF export failed. Dismiss the message, then try again.");
       setNotice({
@@ -439,7 +463,7 @@ function DraftEditor({
     } finally {
       endExport();
     }
-  }, [resume.profile, resume.contact, paperSize, applicationLabel, beginExport, endExport]);
+  }, [preparePdf, savePdf, beginExport, endExport]);
 
   const handleSaveFile = useCallback(() => {
     try {
@@ -586,6 +610,7 @@ function DraftEditor({
             <>
               <ToolbarActions
                 onExportPdf={handleExportPdf}
+                onPdfOptions={() => setPdfOptionsOpen(true)}
                 exporting={exporting}
                 exportStatus={exportStatus}
                 loadingFile={loadingFile}
@@ -598,6 +623,7 @@ function DraftEditor({
               <ToolbarOverflow
                 zoomHostRef={setCompactZoomHost}
                 onPageFit={() => setPageFitOpen(true)}
+                onPdfOptions={() => setPdfOptionsOpen(true)}
                 onAnonymousExport={() => setAnonymousOpen(true)}
                 onAnswers={() => setAnswersOpen(true)}
                 lastExport={
@@ -757,6 +783,14 @@ function DraftEditor({
         onCancel={() => setNewConfirmOpen(false)}
       />
 
+      {pdfOptionsOpen && (
+        <PdfExportDialog
+          prepare={preparePdf}
+          paperSize={paperSize}
+          onDownload={savePdf}
+          onClose={() => setPdfOptionsOpen(false)}
+        />
+      )}
       {anonymousOpen && (
         <AnonymousExportDialog
           source={resume}

@@ -27,13 +27,17 @@ function normalizedText(text: string) {
     .replace(/[\s\u00ad\u200b]+/gu, "");
 }
 
+export function openLocalPdf(bytes: Uint8Array) {
+  return getDocument({ data: bytes, useSystemFonts: false, useWorkerFetch: false });
+}
+
 /** Read the finalized bytes with an independent parser, exactly as a recipient could. */
 export async function inspectExportedPdf(
   bytes: Uint8Array,
   identity: PdfIdentity,
   anonymous?: AnonymousPolicy,
 ) {
-  const task = getDocument({ data: bytes, useSystemFonts: false, useWorkerFetch: false });
+  const task = openLocalPdf(bytes);
   try {
     const doc = await task.promise;
     if (anonymous) {

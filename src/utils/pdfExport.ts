@@ -227,19 +227,49 @@ function collectTextLines(pageEl: HTMLElement, widthMm: number, heightMm: number
   return lines;
 }
 
+export type CompressionLevel = "light" | "balanced" | "strong";
+
+const compressionPresets = {
+  light: { scale: 2, quality: 0.82 },
+  balanced: { scale: 1.5, quality: 0.68 },
+  strong: { scale: 1, quality: 0.5 },
+  // Preserve the existing smaller-copy setting for direct and anonymous downloads.
+  standard: { scale: 1.5, quality: 0.76 },
+};
+
+function convertToGrayscale(canvas: HTMLCanvasElement) {
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("The browser could not convert this page to grayscale.");
+  // Work in strips to bound the extra pixel buffer on phones.
+  for (let y = 0; y < canvas.height; y += 128) {
+    const strip = context.getImageData(0, y, canvas.width, Math.min(128, canvas.height - y));
+    const pixels = strip.data;
+    for (let p = 0; p < pixels.length; p += 4) {
+      const gray = Math.round(0.299 * pixels[p]! + 0.587 * pixels[p + 1]! + 0.114 * pixels[p + 2]!);
+      pixels[p] = pixels[p + 1] = pixels[p + 2] = gray;
+    }
+    context.putImageData(strip, 0, y);
+  }
+}
+
 /** The original remains usable when a memory-constrained browser cannot
  * allocate or encode an additional scaled canvas. */
-function compactArtwork(canvas: HTMLCanvasElement): string | null {
+async function compactArtwork(png: string, level: keyof typeof compressionPresets) {
+  const image = new Image();
+  image.src = png;
+  await image.decode();
+  const { scale, quality } = compressionPresets[level];
   const small = document.createElement("canvas");
   try {
-    small.width = Math.max(1, Math.round(canvas.width / 2));
-    small.height = Math.max(1, Math.round(canvas.height / 2));
+    small.width = Math.max(1, Math.round((image.naturalWidth * scale) / RENDER_SCALE));
+    small.height = Math.max(1, Math.round((image.naturalHeight * scale) / RENDER_SCALE));
     const context = small.getContext("2d");
     if (!context) return null;
-    context.drawImage(canvas, 0, 0, small.width, small.height);
-    const candidates = [small.toDataURL("image/jpeg", 0.76), small.toDataURL("image/png")].filter(
-      (uri) => uri.startsWith("data:image/"),
-    );
+    context.drawImage(image, 0, 0, small.width, small.height);
+    const candidates = [
+      small.toDataURL("image/jpeg", quality),
+      small.toDataURL("image/png"),
+    ].filter((uri) => uri.startsWith("data:image/"));
     return candidates.sort((a, b) => a.length - b.length)[0] ?? null;
   } catch {
     return null;
@@ -258,6 +288,7 @@ export async function exportResumeToPdf(
   paperSize: PaperSize = DEFAULT_PAPER_SIZE,
   stillCurrent: () => boolean = () => true,
   anonymous?: AnonymousPolicy,
+  grayscale = false,
 ) {
   await document.fonts.ready;
   await Promise.all(
@@ -334,6 +365,7 @@ export async function exportResumeToPdf(
     const compactPages: { artwork: string; lines: PdfTextLine[]; links: PdfLink[] }[] = [];
 
     for (let i = 0; i < pageEls.length; i++) {
+      if (!stillCurrent()) throw new Error("The PDF preparation was canceled.");
       const pageEl = pageEls[i]!;
       // Strip preview-only decoration from the clone page. The live proof stays
       // template-true in every theme; clearing filter remains a defensive export
@@ -366,18 +398,23 @@ export async function exportResumeToPdf(
 
       const lines = collectTextLines(pageEl, widthMm, heightMm);
       const links = collectLinks(pageEl, widthMm, heightMm);
-      const artwork = await pdf.embedPng(canvas.toDataURL("image/png"));
+      if (!stillCurrent()) {
+        canvas.width = canvas.height = 0;
+        throw new Error("The PDF preparation was canceled.");
+      }
+      if (grayscale) convertToGrayscale(canvas);
+      const png = canvas.toDataURL("image/png");
+      canvas.width = canvas.height = 0;
+      const artwork = await pdf.embedPng(png);
       // Release the decoded, multi-megabyte pixel array page by page.
       await artwork.embed();
       const page = pdf.addPage([width, height]);
       page.drawImage(artwork, { x: 0, y: 0, width, height });
       addPdfTextLayer(page, lines);
       addLinkAnnotations(page, links);
-      // Retain a smaller snapshot of this exact export, independent of future
+      // Retain the encoded artwork of this exact export, independent of future
       // edits, page size changes or template switches. Capture only once.
-      const smaller = compactArtwork(canvas);
-      canvas.width = canvas.height = 0;
-      if (smaller) compactPages.push({ artwork: smaller, lines, links });
+      compactPages.push({ artwork: png, lines, links });
     }
 
     const checkedFile = async (document: PDFDocument): Promise<PdfExportResult> => {
@@ -404,19 +441,21 @@ export async function exportResumeToPdf(
       }
     };
     const original = await checkedFile(pdf);
-    const pageCount = pdf.getPageCount();
-    const makeCompact = async () => {
-      if (compactPages.length !== pageCount)
-        throw new Error(
-          "The browser could not allocate a smaller preview. Your original PDF is available.",
-        );
+    const makeCompact = async (
+      level: keyof typeof compressionPresets = "standard",
+      current: () => boolean = () => true,
+    ) => {
       const compactPdf = await PDFDocument.create({ updateMetadata: !anonymous });
       if (!anonymous) compactPdf.setProducer("CloakResume");
       for (const snapshot of compactPages) {
+        if (!current()) throw new Error("Compression was canceled.");
+        const artwork = await compactArtwork(snapshot.artwork, level);
+        if (!artwork)
+          throw new Error("The browser could not compress this page. Try the original size.");
         const page = compactPdf.addPage([width, height]);
-        const image = await (snapshot.artwork.startsWith("data:image/png")
-          ? compactPdf.embedPng(snapshot.artwork)
-          : compactPdf.embedJpg(snapshot.artwork));
+        const image = await (artwork.startsWith("data:image/png")
+          ? compactPdf.embedPng(artwork)
+          : compactPdf.embedJpg(artwork));
         await image.embed();
         page.drawImage(image, { x: 0, y: 0, width, height });
         addPdfTextLayer(page, snapshot.lines);

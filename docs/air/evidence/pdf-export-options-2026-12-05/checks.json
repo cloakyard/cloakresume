@@ -1,0 +1,251 @@
+{
+  "date": "2026-12-05",
+  "reference": {
+    "repository": "cloakyard/cloakpdf",
+    "commit": "c41aa15",
+    "suite": "tests/e2e/export-dialog.e2e.ts",
+    "passedLayoutStates": 384,
+    "edited": {
+      "pages": 2,
+      "textCharacters": 116,
+      "annotations": 1
+    },
+    "grayscale": {
+      "pages": 2,
+      "textCharacters": 0,
+      "annotations": 0
+    }
+  },
+  "product": "CloakResume",
+  "viewports": [
+    [320, 568],
+    [390, 844],
+    [844, 390],
+    [768, 1024],
+    [1024, 768],
+    [1280, 720],
+    [1440, 900],
+    [1920, 1080]
+  ],
+  "themes": ["light", "dark"],
+  "rootFontPx": [16, 32],
+  "browserLayoutCounts": {
+    "chrome": 32,
+    "webkit": 32,
+    "firefox": 32
+  },
+  "pdfFiles": {
+    "chrome": [
+      {
+        "grayscale": false,
+        "level": "original",
+        "bytes": 472549,
+        "pages": 2,
+        "proof": {
+          "colored": 27748,
+          "ink": 2111
+        },
+        "image": {
+          "colored": 27794,
+          "ink": 1934
+        }
+      },
+      {
+        "grayscale": false,
+        "level": "light",
+        "bytes": 287751,
+        "pages": 2,
+        "proof": {
+          "colored": 26727,
+          "ink": 2219
+        },
+        "image": {
+          "colored": 27141,
+          "ink": 1976
+        }
+      },
+      {
+        "grayscale": false,
+        "level": "balanced",
+        "bytes": 160175,
+        "pages": 2,
+        "proof": {
+          "colored": 26259,
+          "ink": 2120
+        },
+        "image": {
+          "colored": 26446,
+          "ink": 1973
+        }
+      },
+      {
+        "grayscale": false,
+        "level": "strong",
+        "bytes": 72923,
+        "pages": 2,
+        "proof": {
+          "colored": 26248,
+          "ink": 1859
+        },
+        "image": {
+          "colored": 26379,
+          "ink": 1958
+        }
+      },
+      {
+        "grayscale": true,
+        "level": "original",
+        "bytes": 446593,
+        "pages": 2,
+        "proof": {
+          "colored": 0,
+          "ink": 1606
+        },
+        "image": {
+          "colored": 0,
+          "ink": 1502
+        }
+      },
+      {
+        "grayscale": true,
+        "level": "light",
+        "bytes": 276184,
+        "pages": 2,
+        "proof": {
+          "colored": 0,
+          "ink": 1730
+        },
+        "image": {
+          "colored": 0,
+          "ink": 1546
+        }
+      },
+      {
+        "grayscale": true,
+        "level": "balanced",
+        "bytes": 156366,
+        "pages": 2,
+        "proof": {
+          "colored": 0,
+          "ink": 1679
+        },
+        "image": {
+          "colored": 0,
+          "ink": 1565
+        }
+      },
+      {
+        "grayscale": true,
+        "level": "strong",
+        "bytes": 71979,
+        "pages": 2,
+        "proof": {
+          "colored": 0,
+          "ink": 1486
+        },
+        "image": {
+          "colored": 0,
+          "ink": 1584
+        }
+      }
+    ],
+    "webkit": [
+      {
+        "grayscale": false,
+        "level": "original",
+        "bytes": 412679,
+        "pages": 2,
+        "proof": {
+          "colored": 27701,
+          "ink": 2253
+        },
+        "image": {
+          "colored": 27814,
+          "ink": 1987
+        }
+      },
+      {
+        "grayscale": false,
+        "level": "balanced",
+        "bytes": 273060,
+        "pages": 2,
+        "proof": {
+          "colored": 27271,
+          "ink": 2405
+        },
+        "image": {
+          "colored": 27358,
+          "ink": 2152
+        }
+      },
+      {
+        "grayscale": true,
+        "level": "original",
+        "bytes": 388499,
+        "pages": 2,
+        "proof": {
+          "colored": 0,
+          "ink": 1821
+        },
+        "image": {
+          "colored": 0,
+          "ink": 1550
+        }
+      },
+      {
+        "grayscale": true,
+        "level": "balanced",
+        "bytes": 261418,
+        "pages": 2,
+        "proof": {
+          "colored": 0,
+          "ink": 2009
+        },
+        "image": {
+          "colored": 0,
+          "ink": 1719
+        }
+      }
+    ],
+    "firefox": [
+      {
+        "theme": "light",
+        "bytes": 33919,
+        "pages": 1,
+        "grayscale": true,
+        "level": "balanced",
+        "coloredPixels": 0,
+        "inkPixels": 946,
+        "textAndEmailLink": true
+      },
+      {
+        "theme": "dark",
+        "bytes": 33919,
+        "pages": 1,
+        "grayscale": true,
+        "level": "balanced",
+        "coloredPixels": 0,
+        "inkPixels": 946,
+        "textAndEmailLink": true
+      }
+    ]
+  },
+  "interactions": [
+    "Touch entry, forced colors, focus after rotation, keyboard toggle and dismissal passed",
+    "Retry, offline grayscale and compression, and cancellation passed",
+    "Failed browser download kept the file available for retry and removed the temporary anchor."
+  ],
+  "existingFlows": {
+    "templateAndPaperCombinations": 34,
+    "regularAndSmallerFiles": 68,
+    "anonymousFiles": 138,
+    "toolbarLayoutStates": 192
+  },
+  "tools": [
+    "Chrome and WebKit via Playwright",
+    "Installed Firefox via Puppeteer WebDriver BiDi",
+    "PDF.js text, links and paper dimensions",
+    "Poppler rendering and Sharp pixel measurements"
+  ],
+  "scope": "Automated desktop browser engines with simulated mobile layouts and input. Physical devices and spoken screen readers were outside this run."
+}

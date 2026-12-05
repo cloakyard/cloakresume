@@ -1,11 +1,21 @@
 /** Export stays directly reachable; secondary compact commands live in Actions. */
 
-import { Check, Download, FilePlus2, Folders, Save, ScanSearch, Upload } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  Download,
+  FilePlus2,
+  Folders,
+  Save,
+  ScanSearch,
+  Upload,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { BP, useMediaQuery } from "../utils/useMediaQuery.ts";
 
 interface ToolbarActionsProps {
   onExportPdf: () => void;
+  onPdfOptions: () => void;
   exporting?: boolean;
   exportStatus: string;
   loadingFile: boolean;
@@ -22,6 +32,7 @@ function ToolbarDivider() {
 
 export function ToolbarActions({
   onExportPdf,
+  onPdfOptions,
   exporting = false,
   exportStatus,
   loadingFile,
@@ -164,6 +175,22 @@ export function ToolbarActions({
           </span>
         </span>
       </button>
+      {!isMobile && (
+        <button
+          type="button"
+          className="air-icon-button air-button--quiet resume-pdf-options-trigger"
+          aria-label="PDF export options"
+          title="PDF export options"
+          aria-haspopup="dialog"
+          disabled={exporting}
+          onClick={(event) => {
+            event.currentTarget.focus();
+            onPdfOptions();
+          }}
+        >
+          <ChevronDown size={16} aria-hidden="true" />
+        </button>
+      )}
       <span className="sr-only" role="status">
         {exportStatus}
       </span>

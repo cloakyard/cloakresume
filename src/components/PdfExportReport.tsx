@@ -1,11 +1,11 @@
 import { useState } from "react";
+import type { exportResumeToPdf } from "../utils/pdfExport.ts";
 import type { PdfExportResult } from "../utils/pdfInspection.ts";
 
-export interface ExportedResume {
+export interface ExportedResume extends Awaited<ReturnType<typeof exportResumeToPdf>> {
   filename: string;
-  original: PdfExportResult;
+  compact?: PdfExportResult;
   isCurrent: () => boolean;
-  makeCompact: () => Promise<PdfExportResult>;
 }
 
 export function downloadPdf(blob: Blob, filename: string) {
@@ -14,13 +14,19 @@ export function downloadPdf(blob: Blob, filename: string) {
   link.href = url;
   link.download = filename;
   document.body.appendChild(link);
-  link.click();
-  link.remove();
-  // Keep the URL alive while Safari dispatches the asynchronous navigation.
-  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  try {
+    link.click();
+    // Keep the URL alive while Safari dispatches the asynchronous navigation.
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  } catch (error) {
+    URL.revokeObjectURL(url);
+    throw error;
+  } finally {
+    link.remove();
+  }
 }
 
-function fileSize(bytes: number) {
+export function fileSize(bytes: number) {
   return new Intl.NumberFormat(undefined, {
     style: "unit",
     unit: bytes >= 1_000_000 ? "megabyte" : "kilobyte",
@@ -41,7 +47,7 @@ export function PdfExportReport({
   exporting: boolean;
 }) {
   const [busy, setBusy] = useState(false);
-  const [compact, setCompact] = useState<PdfExportResult | null>(null);
+  const [compact, setCompact] = useState<PdfExportResult | null>(report.compact ?? null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const result = compact ?? report.original;
@@ -104,15 +110,17 @@ export function PdfExportReport({
             ))}
           </details>
         )}
-        <button
-          type="button"
-          className="air-button"
-          aria-busy={busy}
-          aria-disabled={exporting || undefined}
-          onClick={downloadSmaller}
-        >
-          {busy ? "Preparing smaller PDF…" : "Download smaller PDF"}
-        </button>
+        {!report.compact && (
+          <button
+            type="button"
+            className="air-button"
+            aria-busy={busy}
+            aria-disabled={exporting || undefined}
+            onClick={downloadSmaller}
+          >
+            {busy ? "Preparing smaller PDF…" : "Download smaller PDF"}
+          </button>
+        )}
         <p role="status">{busy ? "Preparing a smaller copy of this PDF." : message}</p>
         {error && <p role="alert">{error}</p>}
       </div>

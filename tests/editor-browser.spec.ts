@@ -785,7 +785,9 @@ describe.skipIf(!existsSync(chromePath))(
         { templateId, paperSize: "a4" },
       );
       await page.waitForSelector('.resume-root[data-template-ready="true"] .resume-page');
-      const metrics = await page.evaluate((stats) => {
+      const metrics = await page.evaluate(async (stats) => {
+        // Compare the PDF with the loaded template face, including its numeric variants.
+        await document.fonts.ready;
         const expected: Record<string, number> = {};
         const elements = [...document.querySelectorAll<HTMLElement>(".resume-page *")].filter(
           (element) => !element.children.length && stats.includes(element.textContent ?? ""),
@@ -1536,6 +1538,7 @@ describe.skipIf(!existsSync(chromePath))(
         { jobDescription: "Previous posting" },
       );
       await page.click('button[aria-label="Local drafts"]');
+      await page.waitForSelector('[name="application-name"]', { visible: true });
       await page.type('[name="application-name"]', "Contoso Engineer");
       await clickText("Create application copy", '[role="dialog"]');
       await page.waitForSelector(".resume-draft-context");
