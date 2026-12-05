@@ -1494,6 +1494,10 @@ button.resume-review-finding:focus-visible {
 .resume-options > .resume-sheet-handle {
   flex: none;
 }
+.resume-options-footer {
+  margin-block-start: 8px;
+  padding-inline: 0;
+}
 .resume-options-body {
   min-height: 0;
   overflow: auto;
@@ -1831,9 +1835,7 @@ button.resume-review-finding:focus-visible {
 }
 .resume-anonymous {
   display: grid;
-  /* Both controls and preview share the row, even when the full-width
-     download action spans the tracks below them. */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(16rem, 36%)), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 .resume-anonymous-settings,
@@ -1871,9 +1873,25 @@ button.resume-review-finding:focus-visible {
 .resume-anonymous-proof .resume-preview-frame {
   block-size: clamp(14rem, 50dvh, 36rem);
 }
-.resume-anonymous-download {
-  grid-column: 1/-1;
-  justify-items: start;
+.resume-anonymous-proof[data-grayscale] .resume-root {
+  filter: grayscale(1);
+}
+@media (min-width: 48rem) and (min-height: 32rem) {
+  .resume-anonymous {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-areas: "proof settings" "proof download";
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+  .resume-anonymous-settings {
+    grid-area: settings;
+  }
+  .resume-anonymous-proof {
+    grid-area: proof;
+  }
+  .resume-anonymous-download {
+    grid-area: download;
+  }
 }
 .resume-anonymous :is(p, dl) {
   margin: 0;

@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
-import type { CompressionLevel } from "../utils/pdfExport.ts";
+import { PdfOutputSettings, defaultPdfSettings, type PdfSettings } from "./PdfOutputSettings.tsx";
 import { PAPER_SIZES, type PaperSize } from "../utils/paperSize.ts";
 import { useMediaQuery } from "../utils/useMediaQuery.ts";
 import { OptionsDialog } from "./OptionsDialog.tsx";
@@ -149,7 +149,7 @@ export function PdfExportDialog({
 }: {
   prepare: Prepare;
   onPageFit: () => void;
-  onAnonymousExport: () => void;
+  onAnonymousExport: (settings: PdfSettings) => void;
   lastExport: ReactNode;
   paperSize: PaperSize;
   onDownload: (report: ExportedResume) => void;
@@ -157,9 +157,8 @@ export function PdfExportDialog({
 }) {
   const id = useId();
   const [open, setOpen] = useState(true);
-  const [grayscale, setGrayscale] = useState(false);
-  const [compress, setCompress] = useState(false);
-  const [level, setLevel] = useState<CompressionLevel>("balanced");
+  const [settings, setSettings] = useState(defaultPdfSettings);
+  const { grayscale, compress, level } = settings;
   const [retry, setRetry] = useState(0);
   const [page, setPage] = useState(1);
   const [zoomed, setZoomed] = useState(false);
@@ -238,51 +237,11 @@ export function PdfExportDialog({
     >
       <div className="resume-pdf-options" data-split={split || undefined}>
         <div className="resume-pdf-settings" hidden={previewOnly}>
-          <label className="air-switch-row">
-            <span>
-              Grayscale
-              <small id={id + "-gray"}>Convert photos, logos and text to shades of gray.</small>
-            </span>
-            <input
-              type="checkbox"
-              role="switch"
-              className="air-switch"
-              ref={grayscaleSwitch}
-              aria-label="Grayscale"
-              aria-describedby={id + "-gray"}
-              checked={grayscale}
-              onChange={(e) => setGrayscale(e.target.checked)}
-            />
-          </label>
-          <label className="air-switch-row">
-            <span>
-              Compress PDF
-              <small id={id + "-compress"}>Reduce file size for uploads with a size limit.</small>
-            </span>
-            <input
-              type="checkbox"
-              role="switch"
-              className="air-switch"
-              aria-label="Compress PDF"
-              aria-describedby={id + "-compress"}
-              checked={compress}
-              onChange={(e) => setCompress(e.target.checked)}
-            />
-          </label>
-          {compress && (
-            <label className="cr-field">
-              <span className="air-label">Compression level</span>
-              <select
-                className="air-field"
-                value={level}
-                onChange={(e) => setLevel(e.target.value as CompressionLevel)}
-              >
-                <option value="light">Light · more detail</option>
-                <option value="balanced">Balanced</option>
-                <option value="strong">Strong · less detail</option>
-              </select>
-            </label>
-          )}
+          <PdfOutputSettings
+            value={settings}
+            onChange={setSettings}
+            grayscaleSwitch={grayscaleSwitch}
+          />
           <p className="air-help" role="status">
             {file ? (
               <>
@@ -349,7 +308,7 @@ export function PdfExportDialog({
               type="button"
               className="air-button air-button--quiet"
               aria-haspopup="dialog"
-              onClick={() => openTool(onAnonymousExport)}
+              onClick={() => openTool(() => onAnonymousExport(settings))}
             >
               <UserRoundMinus size={18} aria-hidden="true" /> Anonymous export
             </button>

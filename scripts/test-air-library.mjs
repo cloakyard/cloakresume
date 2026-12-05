@@ -301,11 +301,7 @@ try {
           await page.waitForSelector(".resume-library", { hidden: true });
           assert.equal(
             await page.evaluate(() => document.activeElement?.getAttribute("aria-label")),
-            w < 1024
-              ? "More actions"
-              : draft === "empty"
-                ? "Template: Classic Sidebar"
-                : "Template: ATS Plain",
+            w < 1024 ? "More actions" : "Template: ATS Plain",
           );
           await context.close();
         }

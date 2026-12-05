@@ -1,7 +1,8 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { PdfOutputSettings, type PdfSettings } from "./PdfOutputSettings.tsx";
 import { OptionsDialog } from "./OptionsDialog.tsx";
 import { Preview } from "./Preview.tsx";
-import { downloadPdf } from "./PdfExportReport.tsx";
+import { downloadPdf, fileSize } from "./PdfExportReport.tsx";
 import {
   anonymousChoices,
   anonymousDefaults,
@@ -18,6 +19,7 @@ type CheckedExport = Awaited<ReturnType<typeof exportResumeToPdf>>;
 
 export function AnonymousExportDialog({
   source,
+  initialSettings,
   visible,
   templateId,
   palette,
@@ -26,6 +28,7 @@ export function AnonymousExportDialog({
   beginExport,
   endExport,
 }: {
+  initialSettings: PdfSettings;
   source: ResumeData;
   visible: ResumeData;
   templateId: TemplateId;
@@ -40,6 +43,7 @@ export function AnonymousExportDialog({
   const [extra, setExtra] = useState("");
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+  const [settings, setSettings] = useState(initialSettings);
   const [busy, setBusy] = useState(false);
   const id = useId();
   const preview = useRef<HTMLDivElement>(null);
@@ -58,12 +62,12 @@ export function AnonymousExportDialog({
     return () => {
       revision.current++;
     };
-  }, [model, templateId, paperSize, palette]);
+  }, [model, templateId, paperSize, palette, settings.grayscale]);
   const close = () => {
     revision.current++;
     setOpen(false);
   };
-  const save = async (compact: boolean) => {
+  const save = async () => {
     if (pending.current) return;
     const root = preview.current?.querySelector<HTMLElement>(
       '.resume-root[data-template-ready="true"]',
@@ -97,23 +101,22 @@ export function AnonymousExportDialog({
               paperSize,
               isCurrent,
               model.policy,
+              settings.grayscale,
             );
       if (!isCurrent()) return;
-      const result = compact ? await file.makeCompact() : file.original;
+      const candidate = settings.compress
+        ? await file.makeCompact(settings.level, isCurrent)
+        : file.original;
       if (!isCurrent()) return;
       setChecked({ revision: snapshot, file });
-      if (compact && result.blob.size >= file.original.blob.size) {
-        setStatus("The original anonymous PDF is already the smaller file.");
-        return;
-      }
-      const filename = compact ? "anonymous-resume-compact.pdf" : "anonymous-resume.pdf";
+      const smaller = candidate.blob.size < file.original.blob.size;
+      const result = smaller ? candidate : file.original;
+      const filename = smaller ? "anonymous-resume-compact.pdf" : "anonymous-resume.pdf";
       downloadPdf(result.blob, filename);
-      const size = new Intl.NumberFormat(undefined, {
-        style: "unit",
-        unit: "kilobyte",
-        maximumFractionDigits: 1,
-      }).format(result.blob.size / 1000);
-      setStatus(`Verified text, links and metadata. Download started for ${filename} (${size}).`);
+      const sizeNote = settings.compress && !smaller ? " The original was already smaller." : "";
+      setStatus(
+        `Verified text, links and metadata. Download started for ${filename} (${fileSize(result.blob.size)}).${sizeNote}`,
+      );
     } catch (reason) {
       if (revision.current === snapshot) {
         setError(
@@ -139,7 +142,7 @@ export function AnonymousExportDialog({
       onAfterClose={onClose}
     >
       <div className="resume-anonymous">
-        <div className="resume-anonymous-settings">
+        <div className="resume-anonymous-settings resume-pdf-settings">
           <fieldset disabled={busy}>
             <legend>Remove from this copy</legend>
             {(Object.keys(anonymousChoices) as (keyof typeof anonymousChoices)[]).map((key) => (
@@ -174,8 +177,21 @@ export function AnonymousExportDialog({
               {model.changedFields === 1 ? "field" : "fields"}.
             </p>
           )}
+          <PdfOutputSettings
+            value={settings}
+            disabled={busy}
+            onChange={(next) => {
+              setSettings(next);
+              setStatus("");
+              setError("");
+            }}
+          />
         </div>
-        <div className="resume-anonymous-proof" ref={preview}>
+        <div
+          className="resume-anonymous-proof"
+          ref={preview}
+          data-grayscale={settings.grayscale || undefined}
+        >
           <h3>Anonymous preview</h3>
           <Preview
             resume={model.resume}
@@ -192,20 +208,10 @@ export function AnonymousExportDialog({
             type="button"
             aria-disabled={busy || undefined}
             aria-busy={busy}
-            onClick={() => void save(false)}
+            onClick={() => void save()}
           >
             Download anonymous PDF
           </button>
-          {checked && (
-            <button
-              type="button"
-              className="air-button"
-              aria-disabled={busy || undefined}
-              onClick={() => void save(true)}
-            >
-              Download smaller anonymous PDF
-            </button>
-          )}
           <p className="air-help" role="status">
             {status}
           </p>

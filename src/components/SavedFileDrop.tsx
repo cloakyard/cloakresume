@@ -71,7 +71,7 @@ export function SavedFileDrop({
         }}
       >
         <FolderOpen aria-hidden="true" />
-        {loading ? "Opening file…" : "Load saved file"}
+        {loading ? "Opening file…" : "Open backup"}
       </button>
       <input
         ref={picker}

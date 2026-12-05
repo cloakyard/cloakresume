@@ -1,6 +1,6 @@
 /** Export stays directly reachable; secondary compact commands live in Actions. */
 
-import { Check, Download, FilePlus2, Folders, Save, ScanSearch, Upload } from "lucide-react";
+import { Check, Download, FilePlus2, Folders, Save, ScanSearch, FolderOpen } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { BP, useMediaQuery } from "../utils/useMediaQuery.ts";
 
@@ -86,11 +86,11 @@ export function ToolbarActions({
                 onNewResume();
               }}
               className="air-icon-button air-button--quiet resume-toolbar-action"
-              title="Start a new blank resume"
-              aria-label="Start a new blank resume"
+              title="Start a blank résumé"
+              aria-label="New résumé"
             >
               <FilePlus2 aria-hidden="true" size={18} strokeWidth={1.6} />
-              <span className="resume-toolbar-label">New</span>
+              <span className="resume-toolbar-label">New résumé</span>
             </button>
             <button
               type="button"
@@ -99,11 +99,11 @@ export function ToolbarActions({
                 onSaveFile();
               }}
               className="air-icon-button air-button--quiet resume-toolbar-action"
-              title="Save resume data as JSON file"
-              aria-label="Save resume data as JSON file"
+              title="Save an editable résumé backup (.json)"
+              aria-label="Save backup"
             >
               <Save aria-hidden="true" size={18} strokeWidth={1.6} />
-              <span className="resume-toolbar-label">Save</span>
+              <span className="resume-toolbar-label">Save backup</span>
             </button>
             <button
               type="button"
@@ -114,11 +114,11 @@ export function ToolbarActions({
                 if (!loadingFile) loadInputRef.current?.click();
               }}
               className="air-icon-button air-button--quiet resume-toolbar-action"
-              title="Load a previously saved resume file"
-              aria-label="Load a previously saved resume file"
+              title="Open a résumé backup (.json)"
+              aria-label="Open backup"
             >
-              <Upload aria-hidden="true" size={18} strokeWidth={1.6} />
-              <span className="resume-toolbar-label">Load</span>
+              <FolderOpen aria-hidden="true" size={18} strokeWidth={1.6} />
+              <span className="resume-toolbar-label">Open backup</span>
             </button>
           </div>
 
