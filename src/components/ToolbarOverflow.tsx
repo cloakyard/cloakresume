@@ -185,6 +185,19 @@ export function ToolbarOverflow({
               <p className="resume-options-status" role="status">
                 {exportStatus || "Download a PDF. Your draft stays here."}
               </p>
+            </>
+          )}
+          <OverflowItem
+            icon={<Settings2 />}
+            label="PDF export options"
+            busy={exporting}
+            busyLabel="PDF export in progress"
+            onClick={() => closeThenOpen(onPdfOptions)}
+          />
+          {lastExport}
+          {!desktopTools && (
+            <>
+              <hr />
               <OverflowItem
                 icon={<ScanSearch />}
                 label="Scan résumé"
@@ -223,14 +236,6 @@ export function ToolbarOverflow({
               <hr />
             </>
           )}
-          <OverflowItem
-            icon={<Settings2 />}
-            label="PDF export options"
-            busy={exporting}
-            busyLabel="PDF export in progress"
-            onClick={() => closeThenOpen(onPdfOptions)}
-          />
-          {lastExport}
           <OverflowItem
             icon={<ScanLine />}
             label="Fit to a page limit"

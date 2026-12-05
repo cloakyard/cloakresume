@@ -23,3 +23,11 @@ The dialog passed 96 simulated layouts in Chrome, WebKit and Firefox, spanning e
 In a two-page Letter résumé, Chrome produced 473 kB at full detail, 288 kB with Light compression, 160 kB with Balanced, and 73 kB with Strong. PDF.js recovered the accented and Japanese text and the email link in every variant. Poppler independently rendered the finished files for color measurement. The template checks also reopened 68 regular and smaller PDFs and 138 anonymous PDFs across 17 templates and both paper sizes.
 
 All 486 regression tests passed. The toolbar matrix passed 192 states. Formatting, lint, type checking, the production build, the Air contract and portability checks, and Knip passed.
+
+## UI consistency release audit
+
+The compact Actions menu places PDF export options and the last download alongside Export PDF. The PDF preview uses the editor's icon size, stroke weight and keyboard focus outline. Page controls have tooltips, and reaching the first or last page keeps the initiating control focused.
+
+The preview shows a loading message while drawing a page. A preparation or rendering failure offers Retry inside the visible view, including on phones. A Firefox check at 430×932 with doubled text exposed an oversized canvas. Explicit grid tracks now keep the fitted page within the dialog while preserving the enlarged page's scroll area.
+
+The release audit exercised 335 public-page layouts, 344 editor-shell layouts, 192 Actions menu states, and 132 PDF preview layouts across Chrome, Firefox and WebKit. The browser checks used all 11 Air viewport sizes for the PDF preview with both themes and both text sizes. [Release measurements](evidence/pdf-export-options-2026-12-05/ui-consistency.json)

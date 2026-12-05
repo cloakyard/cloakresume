@@ -38,11 +38,14 @@ const draft = {
 const origin = process.env.SITE_URL || "http://127.0.0.1:4173";
 const sizes = [
   [320, 568],
+  [375, 812],
   [390, 844],
+  [430, 932],
   [844, 390],
   [768, 1024],
   [1024, 768],
   [1280, 720],
+  [1366, 768],
   [1440, 900],
   [1920, 1080],
 ];
@@ -200,8 +203,15 @@ async function files() {
         const proof = await pixels(
           Buffer.from(await first.evaluate((el) => el.toDataURL().split(",")[1]), "base64"),
         );
-        await dialog.getByRole("button", { name: "Next PDF page" }).click();
+        const nextPage = dialog.getByRole("button", { name: "Next PDF page" });
+        await nextPage.focus();
+        await page.keyboard.press("Enter");
         await dialog.getByRole("img", { name: /PDF page 2 of/ }).waitFor();
+        assert.ok(await nextPage.evaluate((el) => el === document.activeElement));
+        if (await nextPage.isDisabled()) {
+          await page.keyboard.press("Enter");
+          assert.ok(await dialog.getByRole("img", { name: /PDF page 2 of/ }).isVisible());
+        }
         const expectedName = await dialog.locator(".resume-pdf-caption").innerText();
         const [download] = await Promise.all([
           page.waitForEvent("download"),
@@ -274,8 +284,26 @@ async function responsiveFocus() {
   try {
     await page.emulateMedia({ forcedColors: "active" });
     await page.getByRole("button", { name: "More actions" }).tap();
+    const actions = page.getByRole("dialog");
+    const buttons = await actions.getByRole("button").allTextContents();
+    const exportIndex = buttons.findIndex((text) => text.includes("Export PDF"));
+    assert.ok(exportIndex >= 0 && buttons[exportIndex + 1].includes("PDF export options"));
+    const root = page.locator(".resume-editor-preview .resume-root").first();
+    await root.evaluate((el) => {
+      el.dataset.templateReady = "false";
+    });
     await page.getByRole("button", { name: "PDF export options" }).tap();
     await page.getByRole("button", { name: "Show PDF preview" }).tap();
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), "Back to options");
+    await page
+      .getByRole("alert")
+      .filter({ hasText: /Wait for the résumé preview/ })
+      .waitFor();
+    await root.evaluate((el) => {
+      el.dataset.templateReady = "true";
+    });
+    await page.getByRole("button", { name: "Retry", exact: true }).tap();
+    await page.getByRole("img", { name: /PDF page 1 of/ }).waitFor();
     assert.equal(await page.evaluate(() => document.activeElement.textContent), "Back to options");
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.locator(".resume-pdf-options[data-split]").waitFor();

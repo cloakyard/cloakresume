@@ -72,6 +72,7 @@ function PdfPagePreview({ file, page, zoomed }: { file: Blob; page: number; zoom
   useEffect(() => {
     const host = paper.current;
     if (!host || !pdf) return;
+    setError(false);
     let active = true;
     let render: RenderTask | undefined;
     const canvas = document.createElement("canvas");
@@ -98,24 +99,33 @@ function PdfPagePreview({ file, page, zoomed }: { file: Blob; page: number; zoom
     };
   }, [pdf, page, zoomed]);
   return (
-    <>
+    <div className="resume-pdf-stage">
       <div
         className="resume-pdf-paper"
         data-zoomed={zoomed || undefined}
         ref={paper}
-        tabIndex={zoomed ? 0 : undefined}
-        role={zoomed ? "region" : undefined}
-        aria-label={zoomed ? "Enlarged PDF page" : undefined}
+        tabIndex={zoomed ? 0 : -1}
+        role="region"
+        aria-label={zoomed ? "Enlarged PDF page" : "PDF page preview"}
       />
-      {error && (
-        <div role="status">
-          The PDF preview could not be displayed.{" "}
-          <button className="air-button" type="button" onClick={() => setRetry((n) => n + 1)}>
+      <div className="resume-pdf-feedback">
+        <span className="air-help" role="status">
+          {error ? "The PDF preview could not be displayed." : `Rendering page ${page}…`}
+        </span>
+        {error && (
+          <button
+            className="air-button"
+            type="button"
+            onClick={() => {
+              paper.current?.focus({ preventScroll: true });
+              setRetry((n) => n + 1);
+            }}
+          >
             Retry preview
           </button>
-        </div>
-      )}
-    </>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -176,6 +186,23 @@ export function PdfExportDialog({
     wasPreviewOnly.current = previewOnly;
     wasSplit.current = split;
   }, [id, previewOnly, split]);
+  const preparationError = error && (
+    <div className="resume-pdf-error">
+      <p className="air-help" role="alert">
+        {error}
+      </p>
+      <button
+        type="button"
+        className="air-button"
+        onClick={() => {
+          (backButton.current ?? grayscaleSwitch.current)?.focus({ preventScroll: true });
+          setRetry((n) => n + 1);
+        }}
+      >
+        Retry
+      </button>
+    </div>
+  );
   return (
     <OptionsDialog
       open={open}
@@ -252,14 +279,7 @@ export function PdfExportDialog({
               "Preparing PDF…"
             )}
           </p>
-          {error && (
-            <div role="alert">
-              {error}{" "}
-              <button type="button" className="air-button" onClick={() => setRetry((n) => n + 1)}>
-                Retry
-              </button>
-            </div>
-          )}
+          {!showPreview && preparationError}
           {downloadFailed && (
             <p role="alert">
               The browser could not start the download. Select Download PDF to try again.
@@ -318,7 +338,11 @@ export function PdfExportDialog({
                     aria-pressed={zoomed}
                     onClick={() => setZoomed(!zoomed)}
                   >
-                    {zoomed ? <ZoomOut size={16} /> : <ZoomIn size={16} />}
+                    {zoomed ? (
+                      <ZoomOut aria-hidden="true" size={18} strokeWidth={1.6} />
+                    ) : (
+                      <ZoomIn aria-hidden="true" size={18} strokeWidth={1.6} />
+                    )}
                   </button>
                   {file.pages > 1 && (
                     <>
@@ -326,10 +350,11 @@ export function PdfExportDialog({
                         type="button"
                         className="air-icon-button air-button--quiet"
                         aria-label="Previous PDF page"
-                        disabled={pageNumber <= 1}
-                        onClick={() => setPage(pageNumber - 1)}
+                        title="Previous PDF page"
+                        aria-disabled={pageNumber <= 1 || undefined}
+                        onClick={() => setPage(Math.max(1, pageNumber - 1))}
                       >
-                        <ChevronLeft size={16} />
+                        <ChevronLeft aria-hidden="true" size={18} strokeWidth={1.6} />
                       </button>
                       <span aria-live="polite">
                         {pageNumber} / {file.pages}
@@ -338,10 +363,11 @@ export function PdfExportDialog({
                         type="button"
                         className="air-icon-button air-button--quiet"
                         aria-label="Next PDF page"
-                        disabled={pageNumber >= file.pages}
-                        onClick={() => setPage(pageNumber + 1)}
+                        title="Next PDF page"
+                        aria-disabled={pageNumber >= file.pages || undefined}
+                        onClick={() => setPage(Math.min(file.pages, pageNumber + 1))}
                       >
-                        <ChevronRight size={16} />
+                        <ChevronRight aria-hidden="true" size={18} strokeWidth={1.6} />
                       </button>
                     </>
                   )}
@@ -351,8 +377,12 @@ export function PdfExportDialog({
             {file ? (
               <PdfPagePreview file={file.blob} page={pageNumber} zoomed={zoomed} />
             ) : (
-              <div className="resume-pdf-paper" role={previewOnly ? "status" : undefined}>
-                {error || "Preparing preview…"}
+              <div className="resume-pdf-paper">
+                {preparationError || (
+                  <span className="air-help" role={previewOnly ? "status" : undefined}>
+                    Preparing preview…
+                  </span>
+                )}
               </div>
             )}
             {file && report && (

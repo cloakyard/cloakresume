@@ -1,0 +1,51 @@
+{
+  "publicPages": {
+    "layoutStates": 335,
+    "journeys": 14
+  },
+  "editorShell": {
+    "layoutStates": 344,
+    "journeys": 10
+  },
+  "actionsMenuStates": 192,
+  "copyControls": {
+    "chrome": 192,
+    "webkit": 192
+  },
+  "pdfPreview": {
+    "viewports": [
+      [320, 568],
+      [375, 812],
+      [390, 844],
+      [430, 932],
+      [844, 390],
+      [768, 1024],
+      [1024, 768],
+      [1280, 720],
+      [1366, 768],
+      [1440, 900],
+      [1920, 1080]
+    ],
+    "themes": ["light", "dark"],
+    "rootTextPixels": [16, 32],
+    "layoutStates": {
+      "chrome": 44,
+      "webkit": 44,
+      "firefox": 44
+    },
+    "pdfDownloads": {
+      "chrome": 8,
+      "webkit": 4,
+      "firefox": 2
+    },
+    "regularAndCompactTemplateDownloads": 68,
+    "checks": [
+      "Last-page navigation retains keyboard focus.",
+      "Compact preview offers Retry in place and returns focus to Back to options.",
+      "Slow PDF reads and rendering failures show a message inside the preview.",
+      "Direct export and PDF options are adjacent in compact Actions.",
+      "Retry, offline grayscale and compression, and cancellation passed"
+    ]
+  },
+  "deviceScope": "Desktop browser engines with simulated viewports and input. Physical phones and spoken screen readers were outside this audit."
+}

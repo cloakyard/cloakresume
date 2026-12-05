@@ -313,7 +313,8 @@
   background: var(--air-surface-soft);
   padding: 16px;
 }
-.cr-preview-scroll:focus-visible {
+.cr-preview-scroll:focus-visible,
+.resume-pdf-paper:focus-visible {
   outline: 2px solid var(--air-accent);
   outline-offset: -2px;
 }
@@ -1929,6 +1930,7 @@ button.resume-review-finding:focus-visible {
 .resume-pdf-options,
 .resume-pdf-settings {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   align-content: start;
   min-inline-size: 0;
@@ -1973,10 +1975,38 @@ button.resume-review-finding:focus-visible {
   font-size: var(--air-text-body);
 }
 .resume-pdf-pager {
+  font-variant-numeric: tabular-nums;
   font-size: var(--air-text-meta);
+}
+.resume-pdf-stage {
+  position: relative;
+  min-inline-size: 0;
+}
+.resume-pdf-feedback,
+.resume-pdf-error {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.resume-pdf-feedback {
+  position: absolute;
+  inset: 0;
+  padding: 8px;
+}
+.resume-pdf-paper:not(:empty) + .resume-pdf-feedback {
+  display: none;
+}
+.resume-pdf-settings .resume-pdf-error {
+  justify-items: start;
+  justify-content: start;
+  text-align: start;
 }
 .resume-pdf-paper {
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   background: var(--air-surface-soft);
   padding: 8px;
@@ -1985,6 +2015,7 @@ button.resume-review-finding:focus-visible {
 }
 .resume-pdf-paper canvas {
   display: block;
+  min-inline-size: 0;
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -2004,9 +2035,6 @@ button.resume-review-finding:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.resume-pdf-settings {
-  grid-template-columns: minmax(0, 1fr);
-}
 .resume-pdf-settings .cr-field,
 .resume-pdf-settings select,
 .resume-pdf-proof-heading {

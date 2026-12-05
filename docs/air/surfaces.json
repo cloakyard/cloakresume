@@ -806,7 +806,9 @@
         "download",
         "cancel",
         "retry",
-        "offline"
+        "offline",
+        "page rendering and retry in the visible preview",
+        "keyboard focus at pagination limits"
       ],
       "viewports": [
         "phone",
@@ -817,7 +819,10 @@
         "light and dark",
         "enlarged text"
       ],
-      "evidence": ["evidence/pdf-export-options-2026-12-05/checks.json"],
+      "evidence": [
+        "evidence/pdf-export-options-2026-12-05/checks.json",
+        "docs/air/pdf-export-options-2026-12-05.md"
+      ],
       "notes": "The proof reads the final local PDF. Compact layouts expose a separate preview with a focus-restoring return control."
     },
     {
@@ -1312,7 +1317,8 @@
         "Desktop application tools",
         "Compact editor actions and modal handoff",
         "Last PDF download appears collapsed after export and opens on request.",
-        "PDF options dialog handoff"
+        "PDF options dialog handoff",
+        "adjacent direct download, options and last download in compact Actions"
       ],
       "viewports": [
         "16 required sizes and breakpoint neighbors",
@@ -1329,7 +1335,8 @@
         "application-workflows-2026-12-02.md",
         "application-tools-2026-12-02.md",
         "copy-export-2026-12-05.md",
-        "evidence/pdf-export-options-2026-12-05/checks.json"
+        "evidence/pdf-export-options-2026-12-05/checks.json",
+        "docs/air/pdf-export-options-2026-12-05.md"
       ],
       "notes": "Air Options/export implemented and software-validated. Physical touch/software keyboard, OS IME and spoken assistive gates remain open; validated remains false. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
     },
@@ -2151,7 +2158,9 @@
         "Enlarged text and reachable dialog actions",
         "44px copy targets, wrapping manual-copy fields and inline PDF disclosure.",
         "split and compact PDF proof",
-        "enlarged PDF page"
+        "enlarged PDF page",
+        "bounded canvas at enlarged text",
+        "focused and recovering PDF preview"
       ],
       "viewports": [
         "desktop/laptop/tablet/phone",
@@ -2184,7 +2193,8 @@
         "application-workflows-2026-12-02.md",
         "application-tools-2026-12-02.md",
         "copy-export-2026-12-05.md",
-        "evidence/pdf-export-options-2026-12-05/checks.json"
+        "evidence/pdf-export-options-2026-12-05/checks.json",
+        "docs/air/pdf-export-options-2026-12-05.md"
       ],
       "notes": "Shell composition implemented; child editor/widget sources are tracked independently. Physical touch, OS keyboard/IME and spoken assistive gates remain open. Logo and date portals share viewport placement; all 256 date layouts pass after extraction. Logo/photo styles use Air; the unused cr-control skin is removed. Forced-colour selection uses a visible border. Primary-colour body/portal adopts Air with shared viewport placement and compact focus/swipe handling. Legacy lightness styles and unused colour event bridge removed. Other interiors remain separately tracked. Review frame/loading, direct and compact Scan focus handoffs use Air; obsolete wide-dialog aliases removed. Whole-source acceptance remains subject to the remaining overflow/export/PWA slices. PWA/static recovery software-validated in 2026-10-21 piece. Root 404.html and its enhancement are explicitly inventoried alongside source surfaces. Physical/assistive acceptance remains open. 2026-10-21 privacy/dialog follow-up: Update panel uses shared Air surface, line, radius and elevation; document-loading status uses UI sans. Options, review and template library rechecked under inherited font cleanup. 2026-10-26: Air 1.2.0 public-shell/Storyline software audit passes; see current validation. Physical/assistive gates stay separate. Air 1.2.3 compares footer heights/content directly across products and uses the pinned PWA notice; current software checks pass. Separate product/device gates remain open. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
     },
