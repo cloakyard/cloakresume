@@ -238,11 +238,21 @@ async function run(browser, template, paper, fixture, index) {
     }));
     assert.equal(preview.images, fixture === "selected" ? 1 : 0);
     for (const marker of blocked) assert.ok(!preview.text.toLowerCase().includes(marker), marker);
-    const original = await download("::-p-text(Download anonymous PDF)", "anonymous-resume.pdf");
-    const compact = await download(
-      "::-p-text(Download smaller anonymous PDF)",
-      "anonymous-resume-compact.pdf",
-    );
+    const button = "::-p-text(Download anonymous PDF)";
+    const compression = page.locator('[role="switch"][aria-label="Compress PDF"]');
+    let original, compact;
+    if (index === 0) {
+      // An offline user can request a small file as their first download.
+      await compression.click();
+      await page.select(".resume-anonymous select", "strong");
+      compact = await download(button, "anonymous-resume-compact.pdf");
+      await compression.click();
+      original = await download(button, "anonymous-resume.pdf");
+    } else {
+      original = await download(button, "anonymous-resume.pdf");
+      await compression.click();
+      compact = await download(button, "anonymous-resume-compact.pdf");
+    }
     assert.equal(compact.pages, original.pages);
     const result = {
       template,

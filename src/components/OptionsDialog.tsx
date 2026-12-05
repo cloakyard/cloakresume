@@ -16,6 +16,7 @@ export function OptionsDialog({
   onClose,
   onAfterClose,
   children,
+  footer,
 }: {
   open: boolean;
   instant?: boolean;
@@ -26,6 +27,7 @@ export function OptionsDialog({
   onClose: () => void;
   onAfterClose?: () => void;
   children: ReactNode;
+  footer?: ReactNode;
 }) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -93,6 +95,7 @@ export function OptionsDialog({
           </button>
         </div>
         <div className="air-scroll resume-options-body">{children}</div>
+        {footer && <div className="air-editor-actions resume-options-footer">{footer}</div>}
       </div>
     </div>,
     document.body,

@@ -34,12 +34,14 @@ import { SectionPanel } from "./components/SectionPanel.tsx";
 import { type SectionId } from "./components/SectionRail.tsx";
 import type { MobileView } from "./components/ViewSegment.tsx";
 import { Preview } from "./components/Preview.tsx";
+import type { PdfSettings } from "./components/PdfOutputSettings.tsx";
 import { PdfExportDialog } from "./components/PdfExportDialog.tsx";
 import { AnonymousExportDialog } from "./components/AnonymousExportDialog.tsx";
 import {
   PdfExportReport,
   downloadPdf,
   type ExportedResume,
+  type PdfDownloadDetails,
 } from "./components/PdfExportReport.tsx";
 
 // Keep review panes lazy while dismissal/focus remain available in the shared frame.
@@ -170,7 +172,7 @@ function DraftEditor({
   /**
    * The start landing shows on every app load — users always land here first and
    * pick "Resume editing" (when there's saved work) or one of the
-   * fresh-start tiles. Mid-session "New" flow re-opens it with the same UI.
+   * fresh-start tiles.
    */
   const [showLanding, setShowLanding] = useState(!editing);
   /**
@@ -200,8 +202,6 @@ function DraftEditor({
   useEffect(() => {
     latestHasSavedWork.current = hasSavedWork;
   }, [hasSavedWork]);
-  /** Open start options without discarding the current draft. */
-  const [newConfirmOpen, setNewConfirmOpen] = useState(false);
   const [pendingStart, setPendingStart] = useState<ResumeData | null>(null);
   const [pendingFile, setPendingFile] = useState<Awaited<ReturnType<typeof readResumeFile>> | null>(
     null,
@@ -360,9 +360,8 @@ function DraftEditor({
   const exportInFlight = useRef(false);
   const [exporting, setExporting] = useState(false);
   const [exportStatus, setExportStatus] = useState("");
-  const [pdfReport, setPdfReport] = useState<(ExportedResume & { id: number }) | null>(null);
+  const [pdfReport, setPdfReport] = useState<PdfDownloadDetails | null>(null);
   const [pdfOptionsOpen, setPdfOptionsOpen] = useState(false);
-  const pdfSequence = useRef(0);
   const exportRevision = useRef(0);
   useLayoutEffect(() => {
     setPdfReport(null);
@@ -373,7 +372,7 @@ function DraftEditor({
     };
   }, [resume, templateId, primary, paperSize, applicationLabel, opened.key, showLanding]);
 
-  const [anonymousOpen, setAnonymousOpen] = useState(false);
+  const [anonymousSettings, setAnonymousSettings] = useState<PdfSettings | null>(null);
 
   const beginExport = useCallback(() => {
     if (exportInFlight.current) return false;
@@ -415,12 +414,12 @@ function DraftEditor({
 
   const savePdf = useCallback((report: ExportedResume) => {
     if (!report.isCurrent()) return;
-    const file = report.compact ?? report.original;
+    const { blob, ...details } = report.compact ?? report.original;
     const filename = report.compact
       ? report.filename.replace(/\.pdf$/, "-compact.pdf")
       : report.filename;
-    downloadPdf(file.blob, filename);
-    setPdfReport({ ...report, id: ++pdfSequence.current });
+    downloadPdf(blob, filename);
+    setPdfReport({ ...details, filename, bytes: blob.size });
     setExportStatus("PDF download started.");
   }, []);
 
@@ -494,15 +493,6 @@ function DraftEditor({
     [applyFile, flushInPlace, captureReplaceTarget, replacement],
   );
 
-  const prepareStart = (data: ResumeData) => {
-    if (!hasSavedWork) {
-      startWithResume(data);
-      return;
-    }
-    captureReplaceTarget();
-    setPendingStart(data);
-  };
-
   /** Welcome-screen → seed with the given resume data and close the overlay. */
   const startWithResume = useCallback((data: ResumeData) => {
     setResume(data);
@@ -510,24 +500,20 @@ function DraftEditor({
     setActiveSection("profile");
     setMobileSectionOpen(true);
     setMobileView(data === blankResume ? "panel" : "preview");
-    setTemplateId(DEFAULT_TEMPLATE_ID);
+    if (data !== blankResume) setTemplateId(DEFAULT_TEMPLATE_ID);
     setShowLanding(false);
   }, []);
 
-  /**
-   * "New" button in the header — prompts before clearing current work,
-   * then reuses the welcome screen (with a close affordance so the user
-   * can still back out without losing anything).
-   */
-  const handleNewResume = useCallback(() => {
-    setNewConfirmOpen(true);
-  }, []);
-
-  const confirmNewResume = useCallback(() => {
-    setNewConfirmOpen(false);
-    if (!flushInPlace()) return;
-    setShowLanding(true);
-  }, [flushInPlace]);
+  const prepareStart = (data: ResumeData) => {
+    if (fileLoadInFlight.current || (!showLanding && !flushInPlace())) return;
+    captureReplaceTarget();
+    if (hasSavedWork) {
+      setPendingStart(data);
+      return;
+    }
+    replacement.current = replacePreview.current;
+    startWithResume(data);
+  };
 
   const dismissLanding = useCallback(() => {
     setShowLanding(false);
@@ -577,7 +563,7 @@ function DraftEditor({
                 loadingFile={loadingFile}
                 onSaveFile={handleSaveFile}
                 onLoadFile={handleLoadFile}
-                onNewResume={handleNewResume}
+                onNewResume={() => prepareStart(blankResume)}
                 onDrafts={openDrafts}
                 onScanAts={openAts}
               />
@@ -588,7 +574,7 @@ function DraftEditor({
                 paperSize={paperSize}
                 onPaperSizeChange={setPaperSize}
                 loadingFile={loadingFile}
-                onNewResume={handleNewResume}
+                onNewResume={() => prepareStart(blankResume)}
                 onDrafts={openDrafts}
                 onSaveFile={handleSaveFile}
                 onLoadFile={handleLoadFile}
@@ -694,7 +680,7 @@ function DraftEditor({
       <ConfirmDialog
         open={pendingStart !== null || pendingFile !== null}
         title="Replace this draft?"
-        description="Your current résumé will be replaced. Cancel to keep it, or save a JSON copy from the editor first."
+        description={`${applicationLabel ? `“${applicationLabel}”` : "Your current résumé"} will be replaced. To keep a copy, cancel and choose Save backup in the editor.`}
         confirmLabel="Replace draft"
         tone="danger"
         onConfirm={() => {
@@ -712,59 +698,41 @@ function DraftEditor({
         }}
       />
 
-      <ConfirmDialog
-        open={newConfirmOpen}
-        title="Open start options?"
-        description="Your current draft stays available under Resume editing until you choose to replace it."
-        confirmLabel="Continue"
-        cancelLabel="Cancel"
-        onConfirm={confirmNewResume}
-        onCancel={() => setNewConfirmOpen(false)}
-      />
-
       {pdfOptionsOpen && (
         <PdfExportDialog
-          lastExport={
-            pdfReport && (
-              <PdfExportReport
-                key={pdfReport.id}
-                report={pdfReport}
-                beginExport={beginExport}
-                endExport={endExport}
-                exporting={exporting}
-              />
-            )
-          }
+          lastExport={pdfReport && <PdfExportReport report={pdfReport} />}
           onPageFit={() => setPageFitOpen(true)}
-          onAnonymousExport={() => setAnonymousOpen(true)}
+          onAnonymousExport={setAnonymousSettings}
           prepare={preparePdf}
           paperSize={paperSize}
           onDownload={savePdf}
           onClose={() => setPdfOptionsOpen(false)}
         />
       )}
-      {anonymousOpen && (
+      {anonymousSettings && (
         <AnonymousExportDialog
           source={resume}
           visible={visibleResume}
           templateId={templateId}
           palette={palette}
           paperSize={paperSize}
-          onClose={() => setAnonymousOpen(false)}
+          initialSettings={anonymousSettings}
+          onClose={() => setAnonymousSettings(null)}
           beginExport={beginExport}
           endExport={endExport}
         />
       )}
-      <PageFitDialog
-        open={pageFitOpen}
-        onClose={() => setPageFitOpen(false)}
-        resume={resume}
-        palette={palette}
-        templateId={templateId}
-        paperSize={paperSize}
-        jobDescription={jobDescription}
-        onApply={(pageFit) => setResume((current) => ({ ...current, pageFit }))}
-      />
+      {pageFitOpen && (
+        <PageFitDialog
+          onClose={() => setPageFitOpen(false)}
+          resume={resume}
+          palette={palette}
+          templateId={templateId}
+          paperSize={paperSize}
+          jobDescription={jobDescription}
+          onApply={(pageFit) => setResume((current) => ({ ...current, pageFit }))}
+        />
+      )}
       <DraftLibrary
         onFactsApplied={corrections.refresh}
         startWithCorrections={startWithCorrections}

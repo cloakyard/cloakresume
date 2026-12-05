@@ -37,7 +37,7 @@ const sections = [
   "Interests & tools",
   "Quick stats",
   "Custom",
-  "Target JD",
+  "Job description",
 ].filter((name) => !process.env.AIR_SECTION || name === process.env.AIR_SECTION);
 const prose =
   "Built **accessible** systems with careful testing, clear documentation and dependable local workflows. ";
@@ -301,7 +301,7 @@ try {
               (text === 16 &&
                 ((w === 1440 && theme === "light") || (w === 390 && theme === "dark"))) ||
               (state === "populated" &&
-                name === "Target JD" &&
+                name === "Job description" &&
                 ((w === 768 && text === 32) ||
                   (w === 1280 && text === 16) ||
                   (w === 844 && text === 32)))
@@ -318,7 +318,7 @@ try {
               state === "populated" &&
               w === 1440 &&
               text === 16 &&
-              ["Quick stats", "Target JD", "Profile"].includes(name)
+              ["Quick stats", "Job description", "Profile"].includes(name)
             ) {
               const pairs = await page.evaluate(() => {
                 const bg = getComputedStyle(
@@ -351,7 +351,7 @@ try {
             w === 1024 &&
             text === 32 &&
             state === "populated" &&
-            sections.includes("Target JD")
+            sections.includes("Job description")
           ) {
             const cdp = await page.createCDPSession();
             await cdp.send("Emulation.setEmulatedMedia", {
@@ -377,7 +377,7 @@ try {
               theme,
               text,
               state,
-              section: "Target JD",
+              section: "Job description",
               forcedColours: true,
               ...focus,
             });

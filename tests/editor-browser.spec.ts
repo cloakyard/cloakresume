@@ -358,7 +358,7 @@ describe.skipIf(!existsSync(chromePath))(
       await page.setViewport({ width: 1440, height: 900 });
       await page.goto(url);
       await page.locator(".resume-hero-actions button").click();
-      await page.locator('button[aria-label="Target JD"]').click();
+      await page.locator('button[aria-label="Job description"]').click();
       await page.select('select[name="document-language"]', "Spanish");
       await page.reload();
       await page.locator(".resume-continue .air-button--primary").click();
@@ -2063,7 +2063,7 @@ describe.skipIf(!existsSync(chromePath))(
     });
 
     it.each([1440, 1024])(
-      "analyzes the saved Target JD and returns to editing at %spx",
+      "analyzes the saved Job description and returns to editing at %spx",
       async (width) => {
         const jd = "TypeScript Kubernetes leadership. Local requirements with **literal markers**.";
         await openDraft(
@@ -2136,7 +2136,7 @@ describe.skipIf(!existsSync(chromePath))(
       await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
       const selector = 'input[name="profile-name"]';
       const original = await page.$eval(selector, (element) => (element as HTMLInputElement).value);
-      await page.locator('button[aria-label="Start a new blank resume"]').click();
+      await page.locator('button[aria-label="New résumé"]').click();
       await page.waitForSelector('[role="dialog"]', { visible: true });
       await clickText("Cancel", '[role="dialog"]');
       await page.waitForSelector(".resume-overlay", { hidden: true });
@@ -2154,13 +2154,27 @@ describe.skipIf(!existsSync(chromePath))(
       expect((await savedResume()).profile.name).toBe(original + addition);
     });
 
+    it.each([390, 1440])(
+      "starts a blank résumé with one replacement confirmation at %ipx",
+      async (width) => {
+        await openDraft(undefined, {}, width, width < 1024);
+        if (width < 1024) await page.click('[aria-label="More actions"]');
+        await page.locator('[aria-label="New résumé"]').click();
+        await clickText("Replace draft", '[role="dialog"]');
+        await page.waitForSelector('[role="dialog"]', { hidden: true });
+        expect(await page.$(".resume-site")).toBeNull();
+        expect((await savedResume()).profile.summary).toBe("");
+        expect(await page.$('input[name="profile-name"]')).not.toBeNull();
+        if (width < 1024) await page.click('[aria-label="More actions"]');
+        await page.locator('[aria-label="New résumé"]').click();
+        await page.waitForSelector('[role="dialog"]', { hidden: true });
+        expect(await page.$(".resume-site")).toBeNull();
+      },
+    );
     it("keeps draft replacement open on backdrop press and cancels safely with Escape", async () => {
       await openDraft();
       const original = await savedResume();
-      await page.click('button[aria-label="Start a new blank resume"]');
-      await clickText("Continue", '[role="dialog"]');
-      await page.waitForSelector(".resume-site");
-      await clickText("Start blank");
+      await page.click('button[aria-label="New résumé"]');
       await page.waitForSelector('[role="dialog"]');
       expect(await page.$eval('[role="dialog"]', (dialog) => dialog.textContent)).toContain(
         "Replace this draft?",
@@ -3480,7 +3494,7 @@ describe.skipIf(!existsSync(chromePath))(
       writeFileSync(bad, "invalid");
       const choose = async (path?: string) => {
         const waiting = page.waitForFileChooser();
-        await page.click('.resume-options [aria-label="Load from file"]');
+        await page.click('.resume-options [aria-label="Open backup"]');
         const picker = await waiting;
         if (path) await picker.accept([path]);
         else await picker.cancel();
@@ -3530,7 +3544,7 @@ describe.skipIf(!existsSync(chromePath))(
       await page.keyboard.press("Tab");
       await page.keyboard.up("Shift");
       expect(await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))).toBe(
-        "Load from file",
+        "Open backup",
       );
       const visible = await page.evaluate(() => {
         const e = document.activeElement!,
@@ -3605,7 +3619,7 @@ describe.skipIf(!existsSync(chromePath))(
           throw new Error("Downloads unavailable");
         };
       });
-      await clickText("Save to file", ".resume-options");
+      await clickText("Save backup", ".resume-options");
       await page.waitForSelector('[role="alertdialog"]');
       expect(await page.$eval('[role="alertdialog"]', (e) => e.textContent)).toContain(
         "Downloads unavailable",
@@ -3620,7 +3634,7 @@ describe.skipIf(!existsSync(chromePath))(
 
     it("cancels New without clearing work and imports a saved document with all settings", async () => {
       await openDraft();
-      await page.click('button[aria-label="Start a new blank resume"]');
+      await page.click('button[aria-label="New résumé"]');
       await clickText("Cancel", '[role="dialog"]');
       expect((await savedResume()).profile.summary).toBe("Draft for audit");
       await page.evaluate(() => {
@@ -3710,7 +3724,7 @@ describe.skipIf(!existsSync(chromePath))(
             }
           });
         });
-        await page.click('button[aria-label="Save resume data as JSON file"]');
+        await page.click('button[aria-label="Save backup"]');
         const guid = await completed;
         const saved = JSON.parse(readFileSync(join(downloadPath, guid), "utf8"));
         expect(saved).toMatchObject({
@@ -3857,7 +3871,7 @@ describe.skipIf(!existsSync(chromePath))(
       });
       expect(captionClipped).toEqual([]);
       await page.locator('[role="tab"][id$="tab-keywords"]').click();
-      await clickText("Open JD editor", '[role="dialog"]');
+      await clickText("Add job description", '[role="dialog"]');
       await page.waitForSelector('textarea[name="target-job-description"]', { visible: true });
       expect(await page.$('button[aria-label="Show preview"]')).not.toBeNull();
       expect(await page.$('button[aria-label="Show editor"]')).toBeNull();
@@ -4185,7 +4199,7 @@ describe.skipIf(!existsSync(chromePath))(
       expect(await page.$(".resume-hint-popover")).toBeNull();
     });
 
-    it("jumps from a writing review to the named field and leaves Target JD outside the hint scan", async () => {
+    it("jumps from a writing review to the named field and leaves Job description outside the hint scan", async () => {
       await openDraft(
         { ...blankResume, custom: [{ id: "custom", header: "Volunteering", bullets: [hintText] }] },
         { jobDescription: hintText },
@@ -4205,7 +4219,7 @@ describe.skipIf(!existsSync(chromePath))(
           (element) => element === document.activeElement,
         ),
       ).toBe(true);
-      await page.click('.resume-section-link[aria-label="Target JD"]');
+      await page.click('.resume-section-link[aria-label="Job description"]');
       await page.waitForSelector('textarea[name="target-job-description"]');
       expect(await page.$(".cr-editor-panel .resume-hint-trigger")).toBeNull();
       expect(

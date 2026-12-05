@@ -230,3 +230,7 @@ reset, fit and the percentage all use the same zoom state.
 ### 2026-12-05 — editor export
 
 Removed the desktop overflow, the export dropdown, duplicate compact PDF actions and the screening answer editor and storage helpers. The compact Actions sheet still owns paper size, preview zoom and file commands. The PDF dialog uses the shared Air modal for its preview and handoffs. [Export verification](export-entry-2026-12-05.md)
+
+### 2026-12-05 — Editor decisions
+
+Removed the confirmation that sent New résumé back to the landing page. The existing replacement dialog protects drafts with content. Both PDF workflows use the same output settings component. Last PDF download retains inspection details and releases the generated file and compression callback. Page fitting uses the shared dialog footer and mounts its measurement previews only while the dialog is present. [Editor audit and verification](editor-decisions-2026-12-05.md)

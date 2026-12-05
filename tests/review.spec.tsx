@@ -67,7 +67,7 @@ describe("review report fidelity", () => {
     expect(html).toContain("×2");
     expect(html).toContain("Kubernetes");
     expect(html).toContain("Absent");
-    expect(render(false)).toContain("Open JD editor");
+    expect(render(false)).toContain("Add job description");
     expect(render(true, { matched: [], missing: [] })).toContain("No reviewable requirements");
   });
 

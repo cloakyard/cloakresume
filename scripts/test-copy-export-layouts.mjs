@@ -131,7 +131,7 @@ try {
             .filter({ hasText: "Private planning." })
             .getByRole("checkbox", { name: /Hide/ })
             .check();
-          await page.getByRole("button", { name: "Apply to this draft", exact: true }).click();
+          await page.getByRole("button", { name: "Apply", exact: true }).click();
           for (const [section, label, expected] of sections) {
             if (compact) await page.locator(".resume-section-close").click();
             await page.locator(`.resume-section-link[aria-label="${section}"]`).click();

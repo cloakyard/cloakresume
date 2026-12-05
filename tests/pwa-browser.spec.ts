@@ -467,12 +467,11 @@ describe("PWA recovery on production assets", { timeout: 20_000 }, () => {
       expect(await page.$eval(".resume-pdf-report pre", (e) => e.textContent)).toContain(
         "عملت في شركة عالمية",
       );
-      const compact = await download(".resume-pdf-report button");
-      await page.waitForFunction(() =>
-        document
-          .querySelector(".resume-pdf-report [role=status]")
-          ?.textContent?.includes("Smaller PDF download started."),
-      );
+      await page.click('[role="switch"][aria-label="Compress PDF"]');
+      const compact = await download("[data-download-pdf]");
+      await page.waitForSelector('[role="dialog"]', { hidden: true });
+      await page.locator("[data-export-pdf]").click();
+      await page.locator(".resume-last-export > summary").click();
       expect(compact.length).toBeLessThan(original.length);
       expect(await details()).toEqual(["李美玲", email]);
       for (const bytes of [original, compact]) {

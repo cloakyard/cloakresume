@@ -1,4 +1,4 @@
-/** Target JD: privacy notice + textarea + analyze CTA. */
+/** Job description: privacy notice + textarea + analyze CTA. */
 
 import { EyeOff, Sparkles } from "lucide-react";
 import { ReviewLanguageField } from "../ReviewLanguageField.tsx";
@@ -23,10 +23,7 @@ export function JdSection({
     <div className="cr-stack">
       <p className="resume-section-note">
         <EyeOff aria-hidden="true" />
-        <span>
-          <strong>100% private.</strong> The JD is processed entirely in your browser — nothing
-          leaves your device.
-        </span>
+        <span>Your job description is checked on this device.</span>
       </p>
       <ReviewLanguageField language={language} onChange={onLanguageChange} />
       <TextArea

@@ -50,7 +50,7 @@ const sections = [
   "Interests & tools",
   "Quick stats",
   "Custom",
-  "Target JD",
+  "Job description",
 ];
 const fixture = {
   resume: generateSampleResume(),

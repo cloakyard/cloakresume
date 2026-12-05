@@ -17,6 +17,7 @@ await mkdir(directory, { recursive: true });
 const sizes = [
   [320, 568],
   [390, 844],
+  [667, 375],
   [844, 390],
   [768, 1024],
   [1024, 768],
@@ -173,6 +174,23 @@ try {
             /\d+ page/.test(document.querySelector("[data-fit-count]")?.textContent || ""),
           );
           await dialog.getByRole("checkbox", { name: "Pin bullet 1", exact: true }).check();
+          const actionsStayVisible = await dialog.evaluate((el) => {
+            const body = el.querySelector(".resume-options-body");
+            body.scrollTop = body.scrollHeight;
+            const buttons = [...el.querySelectorAll(".resume-options-footer button")];
+            return (
+              body.clientHeight > 24 &&
+              buttons.map((b) => b.textContent.trim()).join(",") === "Cancel,Apply" &&
+              buttons.every((b) => {
+                const rect = b.getBoundingClientRect();
+                return (
+                  rect.top >= body.getBoundingClientRect().bottom - 2 &&
+                  rect.bottom <= innerHeight + 1
+                );
+              })
+            );
+          });
+          assert.ok(actionsStayVisible, JSON.stringify({ width, height, textSize, theme }));
           await measure("page-fit");
           await activate(button("Close page limit"));
           await openExport();
@@ -190,11 +208,17 @@ try {
               /researcher/i.test(preview),
             preview,
           );
-          const unusedWidth = await page.locator(".resume-anonymous").evaluate((panel) => {
-            const proof = panel.querySelector(".resume-anonymous-proof");
-            return panel.getBoundingClientRect().right - proof.getBoundingClientRect().right;
-          });
-          assert.ok(unusedWidth < 2, `Anonymous preview leaves ${unusedWidth}px of its row empty`);
+          assert.ok(
+            await page.locator(".resume-anonymous").evaluate((panel) => {
+              const proof = panel.querySelector(".resume-anonymous-proof").getBoundingClientRect();
+              const settings = panel
+                .querySelector(".resume-anonymous-settings")
+                .getBoundingClientRect();
+              const split = matchMedia("(min-width: 48rem) and (min-height: 32rem)").matches;
+              return split ? proof.right <= settings.left + 1 : proof.top >= settings.bottom - 1;
+            }),
+            "Anonymous settings and preview should follow the viewport layout",
+          );
           await measure("anonymous");
           await activate(button("Close anonymous export"));
           if (compact) await activate(button("More actions"));

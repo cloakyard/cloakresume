@@ -208,7 +208,7 @@ describe.skipIf(!existsSync(chrome))("page-limit workflows", () => {
         expect(await page.$eval(".resume-fit-evidence summary", (el) => el.textContent)).toContain(
           "1 retained · 0 lost",
         );
-        await clickText(panel + " button", "Apply to this draft");
+        await clickText(panel + " button", "Apply");
         await page.waitForSelector(panel, { hidden: true });
         await page.waitForFunction(
           (s, n) => document.querySelectorAll(s).length === n,
@@ -247,7 +247,7 @@ describe.skipIf(!existsSync(chrome))("page-limit workflows", () => {
     await second
       .locator(panel + ' label:nth-of-type(1) input[aria-describedby="fit-bullet-1"]')
       .click();
-    await clickText(panel + " button", "Apply to this draft", second);
+    await clickText(panel + " button", "Apply", second);
     await page.bringToFront();
     await page.waitForSelector(panel + " [role=alert]");
     expect(
@@ -269,7 +269,7 @@ describe.skipIf(!existsSync(chrome))("page-limit workflows", () => {
     await page
       .locator(panel + ' label:nth-of-type(2) input[aria-describedby="fit-bullet-0"]')
       .click();
-    await clickText(panel + " button", "Apply to this draft");
+    await clickText(panel + " button", "Apply");
     await page.waitForFunction(() => {
       const fit = JSON.parse(localStorage.getItem("cloakresume:v1")!).resume.pageFit;
       return fit?.pinned.length === 1 && fit.excluded.length === 1;
@@ -289,7 +289,7 @@ describe.skipIf(!existsSync(chrome))("page-limit workflows", () => {
     await page
       .locator(panel + ' label:nth-of-type(1) input[aria-describedby="fit-bullet-1"]')
       .click();
-    await clickText(panel + " button", "Apply to this draft");
+    await clickText(panel + " button", "Apply");
     await page.waitForSelector(panel, { hidden: true });
     const directory = mkdtempSync(join(tmpdir(), "fit-export-"));
     const client = await browser.target().createCDPSession();
@@ -345,7 +345,7 @@ describe.skipIf(!existsSync(chrome))("page-limit workflows", () => {
       expect(extracted).toContain("Pinned community achievement.");
       expect(extracted).not.toContain("Built a SQL report.");
       await page.locator('button[aria-label="Close PDF export"]').click();
-      const json = await download('button[aria-label="Save resume data as JSON file"]');
+      const json = await download('button[aria-label="Save backup"]');
       const saved = JSON.parse(json.toString());
       expect(saved.resume.experience[0].bullets).toEqual(role.bullets);
       expect(saved.resume.pageFit.pinned).toHaveLength(1);
@@ -409,7 +409,7 @@ describe.skipIf(!existsSync(chrome))("page-limit workflows", () => {
       .locator(panel + ' input[aria-describedby="fit-bullet-1"]')
       .filter((input) => (input.parentElement?.textContent ?? "").includes("Hide"))
       .click();
-    await clickText(panel + " button", "Apply to this draft");
+    await clickText(panel + " button", "Apply");
     await page.waitForSelector(panel, { hidden: true });
     await persist();
     await resumeEditing();
@@ -420,7 +420,7 @@ describe.skipIf(!existsSync(chrome))("page-limit workflows", () => {
     ).not.toContain("Built a SQL report.");
     await openFit();
     await clickText(panel + " button", "Restore all bullets");
-    await clickText(panel + " button", "Apply to this draft");
+    await clickText(panel + " button", "Apply");
     await page.waitForSelector(panel, { hidden: true });
     await page.waitForFunction(
       (s) =>

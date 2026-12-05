@@ -102,6 +102,22 @@ describe("anonymous privacy verification", { timeout: 30_000 }, () => {
       ".resume-anonymous-proof .resume-root[data-template-ready=true] .resume-page",
     );
   }
+  it("carries the chosen output settings into anonymous export before the first download", async () => {
+    await page.locator(".resume-continue button").click();
+    await page.locator("[data-export-pdf]").click();
+    await page.locator('[aria-label="Grayscale"]').click();
+    await page.locator('[aria-label="Compress PDF"]').click();
+    await page.select(".resume-pdf-settings select", "strong");
+    await page.locator("::-p-aria(Anonymous export)").click();
+    await page.waitForSelector(".resume-anonymous");
+    expect(
+      await page.$eval(".resume-anonymous-proof", (e) => e.hasAttribute("data-grayscale")),
+    ).toBe(true);
+    expect(await page.$eval(".resume-anonymous select", (e) => e.value)).toBe("strong");
+    expect(await page.$$(".resume-anonymous-download button")).toHaveLength(1);
+    await page.locator('[aria-label="Grayscale"]').click();
+    expect(await page.$(".resume-anonymous-proof[data-grayscale]")).toBeNull();
+  });
   it("blocks the download if the preview acquires a photo or if the independent reader is unavailable", async () => {
     await openProof();
     const client = await browser.target().createCDPSession();

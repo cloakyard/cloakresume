@@ -27,7 +27,6 @@ interface DocumentProps {
   palette: PrimaryPalette;
 }
 interface Props extends DocumentProps {
-  open: boolean;
   onClose: () => void;
   jobDescription: string;
   onApply: (settings: PageFitSettings | undefined) => void;
@@ -82,20 +81,6 @@ function pagesLabel(count: number | undefined) {
   return count === undefined ? "Measuring…" : `${count} ${count === 1 ? "page" : "pages"}`;
 }
 
-export function PageFitDialog({ open, onClose, ...props }: Props) {
-  return (
-    <OptionsDialog
-      id="page-fit-dialog"
-      open={open}
-      onClose={onClose}
-      title="Fit to a page limit"
-      closeLabel="Close page limit"
-    >
-      <FitEditor {...props} onClose={onClose} />
-    </OptionsDialog>
-  );
-}
-
 const emptyPlan: PageFitSettings = { limit: 1, excluded: [], pinned: [] };
 
 function planVersion({ limit, pinned, excluded }: PageFitSettings) {
@@ -111,7 +96,7 @@ interface Search {
   posting: string;
 }
 
-function FitEditor({
+export function PageFitDialog({
   resume,
   templateId,
   paperSize,
@@ -119,7 +104,9 @@ function FitEditor({
   jobDescription,
   onApply,
   onClose,
-}: Omit<Props, "open">) {
+}: Props) {
+  const [open, setOpen] = useState(true);
+  const close = () => setOpen(false);
   const bullets = useMemo(() => fitBullets(resume), [resume]);
   const savedPlan = resume.pageFit ?? emptyPlan;
   const version = useMemo(() => planVersion(savedPlan), [savedPlan]);
@@ -214,217 +201,228 @@ function FitEditor({
   }
 
   return (
-    <div className="resume-fit-body">
-      <p className="air-help">
-        {TEMPLATES[templateId].name} · {PAPER_SIZES[paperSize].label}. Hidden bullets stay in your
-        editable draft. Editing a hidden bullet includes its new wording.
-      </p>
-      {savedChoicesChanged && (
-        <div className="resume-fit-body">
-          <p role="alert" className="air-help">
-            The saved page choices changed in another tab. Load those choices before applying
-            further changes.
-          </p>
+    <OptionsDialog
+      id="page-fit-dialog"
+      open={open}
+      onClose={close}
+      onAfterClose={onClose}
+      title="Fit to a page limit"
+      closeLabel="Close page limit"
+      footer={
+        <>
+          <button type="button" className="air-button" onClick={close}>
+            Cancel
+          </button>
           <button
             type="button"
-            className="air-button"
+            className="air-button air-button--primary"
+            disabled={savedChoicesChanged || Boolean(activeSearch) || after === undefined}
             onClick={() => {
-              setOpenedVersion(version);
-              setUndo(undefined);
-              setSearch(undefined);
-              setMessage("");
-              setPlan(savedPlan);
+              const next = { ...plan, excluded: [...hidden], pinned: [...pinned] };
+              setOpenedVersion(planVersion(next));
+              onApply(next);
+              close();
             }}
           >
-            Load saved page choices
+            Apply
           </button>
-        </div>
-      )}
-      <fieldset className="air-segments resume-fit-target">
-        <legend className="sr-only">Page limit</legend>
-        {([1, 2] as const).map((n) => (
-          <label key={n} className="air-segment">
-            <input
-              type="radio"
-              name="fit-page-limit"
-              value={n}
-              checked={plan.limit === n}
-              onChange={() => change({ ...plan, limit: n })}
-            />
-            <span>
-              {n} {n === 1 ? "page" : "pages"}
-            </span>
-          </label>
-        ))}
-      </fieldset>
-      <p role="status" className="air-help" data-fit-count="">
-        Full résumé <strong>{pagesLabel(fullCount)}</strong> ·{" "}
-        {activeSearch ? (
-          "Trying cuts…"
-        ) : (
-          <>
-            With these cuts <strong>{pagesLabel(after)}</strong>
-          </>
-        )}
-        {!activeSearch && after !== undefined && (
-          <>
-            {" "}
-            ·{" "}
-            {after <= plan.limit
-              ? "Within limit"
-              : `${after - plan.limit} ${after - plan.limit === 1 ? "page" : "pages"} over limit`}
-          </>
-        )}
-      </p>
-      <div className="resume-fit-actions">
-        {activeSearch ? (
-          <button type="button" className="air-button" onClick={() => setSearch(undefined)}>
-            Cancel suggestion
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="air-button"
-            onClick={suggest}
-            disabled={after === undefined || after <= plan.limit}
-          >
-            Suggest cuts
-          </button>
-        )}
-        {undo && (
-          <button
-            type="button"
-            className="air-button air-button--quiet"
-            onClick={() => {
-              setPlan(undo);
-              setUndo(undefined);
-              setSearch(undefined);
-              setMessage("");
-            }}
-          >
-            Undo last change
-          </button>
-        )}
-        {hidden.size > 0 && (
-          <button
-            type="button"
-            className="air-button air-button--quiet"
-            onClick={() => change({ ...plan, excluded: [] })}
-          >
-            Restore all bullets
-          </button>
-        )}
-      </div>
-      {message && (
-        <p role="status" className="air-help" data-fit-message="">
-          {message}
+        </>
+      }
+    >
+      <div className="resume-fit-body">
+        <p className="air-help">
+          {TEMPLATES[templateId].name} · {PAPER_SIZES[paperSize].label}. Hidden bullets stay in your
+          editable draft. Editing a hidden bullet includes its new wording.
         </p>
-      )}
-      {jobDescription.trim() && (
-        <details className="resume-fit-evidence" open={lost.length > 0 || undefined}>
-          <summary>
-            Job evidence · {baseline.length - lost.length} retained · {lost.length} lost
-          </summary>
-          {baseline.length === 0 ? (
-            <p className="air-help">The full résumé has no confirmed matches for this posting.</p>
-          ) : (
-            <ul>
-              {baseline.map((r) => (
-                <li key={r}>
-                  {retained.has(r) ? "Retained" : "Lost"} · {r}
-                </li>
-              ))}
-            </ul>
-          )}
-        </details>
-      )}
-      <div className="resume-fit-actions">
-        <button
-          type="button"
-          className="air-button air-button--primary"
-          disabled={savedChoicesChanged || Boolean(activeSearch) || after === undefined}
-          onClick={() => {
-            const next = { ...plan, excluded: [...hidden], pinned: [...pinned] };
-            setOpenedVersion(planVersion(next));
-            onApply(next);
-            onClose();
-          }}
-        >
-          Apply to this draft
-        </button>
-        <button type="button" className="air-button air-button--quiet" onClick={onClose}>
-          Cancel
-        </button>
-      </div>
-      {bullets.length ? (
-        <fieldset className="resume-fit-bullets" disabled={Boolean(activeSearch)}>
-          <legend>Choose bullets</legend>
-          {bullets.map((b, i) => (
-            <div key={b.key} className="resume-fit-bullet">
-              <span className="air-label">{b.label}</span>
-              <p id={`fit-bullet-${i}`}>{b.text}</p>
-              <div className="resume-fit-actions">
-                <label className="air-check-label">
-                  <input
-                    className="air-check"
-                    type="checkbox"
-                    aria-describedby={`fit-bullet-${i}`}
-                    checked={hidden.has(b.key)}
-                    disabled={pinned.has(b.key)}
-                    onChange={(e) =>
-                      change({
-                        ...plan,
-                        excluded: e.target.checked
-                          ? [...plan.excluded, b.key]
-                          : plan.excluded.filter((k) => k !== b.key),
-                      })
-                    }
-                  />
-                  Hide<span className="sr-only"> bullet {i + 1}</span>
-                </label>
-                <label className="air-check-label">
-                  <input
-                    className="air-check"
-                    type="checkbox"
-                    aria-describedby={`fit-bullet-${i}`}
-                    checked={pinned.has(b.key)}
-                    onChange={(e) =>
-                      change({
-                        ...plan,
-                        pinned: e.target.checked
-                          ? [...plan.pinned, b.key]
-                          : plan.pinned.filter((k) => k !== b.key),
-                        excluded: plan.excluded.filter((k) => k !== b.key),
-                      })
-                    }
-                  />
-                  Pin<span className="sr-only"> bullet {i + 1}</span>
-                </label>
-              </div>
-            </div>
+        {savedChoicesChanged && (
+          <div className="resume-fit-body">
+            <p role="alert" className="air-help">
+              The saved page choices changed in another tab. Load those choices before applying
+              further changes.
+            </p>
+            <button
+              type="button"
+              className="air-button"
+              onClick={() => {
+                setOpenedVersion(version);
+                setUndo(undefined);
+                setSearch(undefined);
+                setMessage("");
+                setPlan(savedPlan);
+              }}
+            >
+              Load saved page choices
+            </button>
+          </div>
+        )}
+        <fieldset className="air-segments resume-fit-target">
+          <legend className="sr-only">Page limit</legend>
+          {([1, 2] as const).map((n) => (
+            <label key={n} className="air-segment">
+              <input
+                type="radio"
+                name="fit-page-limit"
+                value={n}
+                checked={plan.limit === n}
+                onChange={() => change({ ...plan, limit: n })}
+              />
+              <span>
+                {n} {n === 1 ? "page" : "pages"}
+              </span>
+            </label>
           ))}
         </fieldset>
-      ) : (
-        <p className="air-help">
-          Experience, project and custom-section bullets will appear here when you add them.
+        <p role="status" className="air-help" data-fit-count="">
+          Full résumé <strong>{pagesLabel(fullCount)}</strong> ·{" "}
+          {activeSearch ? (
+            "Trying cuts…"
+          ) : (
+            <>
+              With these cuts <strong>{pagesLabel(after)}</strong>
+            </>
+          )}
+          {!activeSearch && after !== undefined && (
+            <>
+              {" "}
+              ·{" "}
+              {after <= plan.limit
+                ? "Within limit"
+                : `${after - plan.limit} ${after - plan.limit === 1 ? "page" : "pages"} over limit`}
+            </>
+          )}
         </p>
-      )}
-      <Measure
-        resume={resume}
-        templateId={templateId}
-        paperSize={paperSize}
-        palette={palette}
-        onReport={setFullSize}
-      />
-      {projected !== resume && (
+        <div className="resume-fit-actions">
+          {activeSearch ? (
+            <button type="button" className="air-button" onClick={() => setSearch(undefined)}>
+              Cancel suggestion
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="air-button"
+              onClick={suggest}
+              disabled={after === undefined || after <= plan.limit}
+            >
+              Suggest cuts
+            </button>
+          )}
+          {undo && (
+            <button
+              type="button"
+              className="air-button air-button--quiet"
+              onClick={() => {
+                setPlan(undo);
+                setUndo(undefined);
+                setSearch(undefined);
+                setMessage("");
+              }}
+            >
+              Undo last change
+            </button>
+          )}
+          {hidden.size > 0 && (
+            <button
+              type="button"
+              className="air-button air-button--quiet"
+              onClick={() => change({ ...plan, excluded: [] })}
+            >
+              Restore all bullets
+            </button>
+          )}
+        </div>
+        {message && (
+          <p role="status" className="air-help" data-fit-message="">
+            {message}
+          </p>
+        )}
+        {jobDescription.trim() && (
+          <details className="resume-fit-evidence" open={lost.length > 0 || undefined}>
+            <summary>
+              Job evidence · {baseline.length - lost.length} retained · {lost.length} lost
+            </summary>
+            {baseline.length === 0 ? (
+              <p className="air-help">The full résumé has no confirmed matches for this posting.</p>
+            ) : (
+              <ul>
+                {baseline.map((r) => (
+                  <li key={r}>
+                    {retained.has(r) ? "Retained" : "Lost"} · {r}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </details>
+        )}
+        {bullets.length ? (
+          <fieldset className="resume-fit-bullets" disabled={Boolean(activeSearch)}>
+            <legend>Choose bullets</legend>
+            {bullets.map((b, i) => (
+              <div key={b.key} className="resume-fit-bullet">
+                <span className="air-label">{b.label}</span>
+                <p id={`fit-bullet-${i}`}>{b.text}</p>
+                <div className="resume-fit-actions">
+                  <label className="air-check-label">
+                    <input
+                      className="air-check"
+                      type="checkbox"
+                      aria-describedby={`fit-bullet-${i}`}
+                      checked={hidden.has(b.key)}
+                      disabled={pinned.has(b.key)}
+                      onChange={(e) =>
+                        change({
+                          ...plan,
+                          excluded: e.target.checked
+                            ? [...plan.excluded, b.key]
+                            : plan.excluded.filter((k) => k !== b.key),
+                        })
+                      }
+                    />
+                    Hide<span className="sr-only"> bullet {i + 1}</span>
+                  </label>
+                  <label className="air-check-label">
+                    <input
+                      className="air-check"
+                      type="checkbox"
+                      aria-describedby={`fit-bullet-${i}`}
+                      checked={pinned.has(b.key)}
+                      onChange={(e) =>
+                        change({
+                          ...plan,
+                          pinned: e.target.checked
+                            ? [...plan.pinned, b.key]
+                            : plan.pinned.filter((k) => k !== b.key),
+                          excluded: plan.excluded.filter((k) => k !== b.key),
+                        })
+                      }
+                    />
+                    Pin<span className="sr-only"> bullet {i + 1}</span>
+                  </label>
+                </div>
+              </div>
+            ))}
+          </fieldset>
+        ) : (
+          <p className="air-help">
+            Experience, project and custom-section bullets will appear here when you add them.
+          </p>
+        )}
         <Measure
-          resume={projected}
+          resume={resume}
           templateId={templateId}
           paperSize={paperSize}
           palette={palette}
-          onReport={setCutSize}
+          onReport={setFullSize}
         />
-      )}
-    </div>
+        {projected !== resume && (
+          <Measure
+            resume={projected}
+            templateId={templateId}
+            paperSize={paperSize}
+            palette={palette}
+            onReport={setCutSize}
+          />
+        )}
+      </div>
+    </OptionsDialog>
   );
 }

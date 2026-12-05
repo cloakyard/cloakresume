@@ -29,7 +29,7 @@ const sizes = [
   [320, 568],
   [844, 390],
 ];
-const sections = ["Profile", "Experience", "Projects", "Skills", "Custom", "Target JD"];
+const sections = ["Profile", "Experience", "Projects", "Skills", "Custom", "Job description"];
 const fixture = {
   resume: generateSampleResume(),
   templateId: "classic-sidebar",

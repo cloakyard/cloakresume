@@ -31,7 +31,7 @@ export function AtsKeywordsPane({ report, hasJobDescription, onOpenJdEditor, onD
           Paste the posting to compare its requirements with your résumé.
         </p>
         <button type="button" className="air-button air-button--primary" onClick={onOpenJdEditor}>
-          Open JD editor <ArrowRight size={18} strokeWidth={1.6} aria-hidden="true" />
+          Add job description <ArrowRight size={18} strokeWidth={1.6} aria-hidden="true" />
         </button>
       </section>
     );

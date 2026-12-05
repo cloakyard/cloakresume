@@ -15,7 +15,7 @@ import {
   Palette,
   Save,
   ScanSearch,
-  Upload,
+  FolderOpen,
 } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
@@ -177,17 +177,17 @@ export function ToolbarOverflow({
           />
           <OverflowItem
             icon={<Save />}
-            label="Save to file"
+            label="Save backup"
             onClick={() => closeThenOpen(onSaveFile)}
           />
           <OverflowItem
-            icon={<Upload />}
-            label="Load from file"
+            icon={<FolderOpen />}
+            label="Open backup"
             busyLabel="Opening file…"
             busy={loadingFile}
             onClick={() => fileRef.current?.click()}
           />
-          <p className="resume-options-status">Open or save a CloakResume JSON file.</p>
+          <p className="resume-options-status">Backups are editable CloakResume JSON files.</p>
         </div>
       </OptionsDialog>
 

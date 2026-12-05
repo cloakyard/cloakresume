@@ -116,7 +116,7 @@ export const SECTIONS: SectionMeta[] = [
   },
   {
     id: "jd",
-    label: "Target JD",
+    label: "Job description",
     description: "Compare a job description with your résumé keywords",
     icon: Target,
   },

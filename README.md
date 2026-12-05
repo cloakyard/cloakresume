@@ -29,9 +29,9 @@ CloakResume is a browser-native editor for the complete résumé workflow:
 - **Tailor** — create a named application copy from your base résumé or another draft. Give the copy its own target posting, link requirements to supporting passages, and mark gaps. The base and copies can be edited independently.
 - **Review** — choose a document language. English (US and UK) supports local writing checks with Harper. Other languages support structural review and comparison with the job posting.
 - **Design** — choose from 17 live résumé layouts, set the template colour, reorder entries within a section, and preview A4 or US Letter pages. Set a one- or two-page target, pin essential bullets, and check the effect of suggested cuts on pagination and job evidence.
-- **Carry** — export a PDF, inspect the extracted text and file size, or download a smaller version. Save or load an individual draft as editable JSON.
+- **Carry** — choose a PDF size before downloading, then inspect its extracted text and file size. Use **Save backup** and **Open backup** to move an editable draft between devices.
 
-Open **Export** to fit a draft to a page limit or export an anonymous PDF. Anonymous export previews the redacted document and verifies the finished file before download. To update a contact detail, employment date or credential in existing copies, edit the base résumé, then open **Local drafts → Review fact corrections** and choose the copies to update.
+Open **Export** to fit a draft to a page limit or export an anonymous PDF. Anonymous export carries over your grayscale and compression choices. You can adjust them, review the redacted preview, and download the checked file in one step. To update a contact detail, employment date or credential in existing copies, edit the base résumé, then open **Local drafts → Review fact corrections** and choose the copies to update.
 
 The application follows [Cloakyard Air](DESIGN.md): quiet neutral surfaces,
 readable system typography, shared controls and a green frosted career file. Its dated tabs show three roles from a sample résumé. Public hyperlinks stay neutral, including hover, with angled
@@ -40,8 +40,8 @@ author-selected colours and pagination in both application themes.
 
 ### Portable files
 
-**Save** writes a versioned `.cloakresume.json` file containing the résumé, selected
-template, document colour, paper size, application name, review choices, page-fit selections and optional job description. A JSON backup retains bullets hidden from the fitted PDF. **Load** checks
+**Save backup** writes a versioned `.cloakresume.json` file containing the résumé, selected
+template, document colour, paper size, application name, review choices, page-fit selections and optional job description. A JSON backup retains bullets hidden from the fitted PDF. **Open backup** checks
 the CloakResume discriminator, normalises older or partial résumé data including nested rows, and
 restores that workbench state. The JSON workflow was verified with a real browser
 save→load round trip.

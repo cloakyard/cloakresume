@@ -146,11 +146,8 @@ try {
         const original = await inspect(await download(page, client, "[data-download-pdf]"), size);
         await page.waitForSelector('[role="dialog"]', { hidden: true });
         await page.locator("[data-export-pdf]").click();
-        await page.locator(".resume-last-export > summary").click();
-        const compact = await inspect(
-          await download(page, client, "::-p-text(Download smaller PDF)"),
-          size,
-        );
+        await page.locator('[role="switch"][aria-label="Compress PDF"]').click();
+        const compact = await inspect(await download(page, client, "[data-download-pdf]"), size);
         assert.equal(compact.pages, original.pages);
         assert.ok(
           compact.bytes < original.bytes,

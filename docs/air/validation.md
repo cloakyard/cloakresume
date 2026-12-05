@@ -1,5 +1,9 @@
 # Air validation record
 
+## 2026-12-05 — Editor simplicity and layout consistency
+
+The editor now offers a direct blank start, consistent backup actions and one place to choose PDF output settings. The audit covers public pages, editing, review, responsive dialogs, keyboard journeys and downloaded files. [Editor audit and verification](editor-decisions-2026-12-05.md)
+
 ## 2026-12-05 — Direct PDF download and entry copying
 
 The release audit covers export focus, optional PDF details, copy targets and manual selection across screen sizes. [Verification record](copy-export-2026-12-05.md)
