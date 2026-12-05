@@ -31,7 +31,7 @@ CloakResume is a browser-native editor for the complete résumé workflow:
 - **Design** — choose from 17 live résumé layouts, set the template colour, reorder entries within a section, and preview A4 or US Letter pages. Set a one- or two-page target, pin essential bullets, and check the effect of suggested cuts on pagination and job evidence.
 - **Carry** — export a PDF, inspect the extracted text and file size, or download a smaller version. Save or load an individual draft as editable JSON.
 
-Open **Application tools** in the desktop editor or **More actions** on smaller screens to fit a draft to a page limit, export an anonymous PDF, or save screening answers. Anonymous export previews the redacted document and verifies the finished file before download. Screening answers keep their employer-specific versions and word or character limits in this browser. To update a contact detail, employment date or credential in existing copies, edit the base résumé, then open **Local drafts → Review fact corrections** and choose the copies to update.
+Open **Export** to fit a draft to a page limit or export an anonymous PDF. Anonymous export previews the redacted document and verifies the finished file before download. To update a contact detail, employment date or credential in existing copies, edit the base résumé, then open **Local drafts → Review fact corrections** and choose the copies to update.
 
 The application follows [Cloakyard Air](DESIGN.md): quiet neutral surfaces,
 readable system typography, shared controls and a green frosted career file. Its dated tabs show three roles from a sample résumé. Public hyperlinks stay neutral, including hover, with angled
@@ -46,10 +46,10 @@ the CloakResume discriminator, normalises older or partial résumé data includi
 restores that workbench state. The JSON workflow was verified with a real browser
 save→load round trip.
 
-**Export PDF** renders the selected A4 or US Letter document locally. Exported pages
+**Export** opens a PDF preview and renders the selected A4 or US Letter document locally. Exported pages
 retain the template's visual layout while adding selectable text and link annotations.
-The download starts in the editor. To inspect the finished file or get a smaller copy,
-open **Application tools → Last PDF download** (on smaller screens, **More actions → Last PDF download**).
+Preview the PDF, choose grayscale or compression if needed, then select **Download PDF**.
+To inspect the finished file, open **Export → Last PDF download**.
 The details show the name, contact information and text extracted from the actual PDF. Both download sizes retain links and
 selectable Unicode text. Export reports content outside a page or column before download.
 The profile title supports manual line breaks and displays at most four lines in every

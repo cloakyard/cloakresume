@@ -29,8 +29,6 @@ import { ToolbarActions } from "./components/ToolbarActions.tsx";
 import { ToolbarCenter } from "./components/ToolbarCenter.tsx";
 import { PageFitDialog } from "./components/PageFitDialog.tsx";
 import { projectPageFit } from "./utils/pageFit.ts";
-import { listAnswers } from "./utils/screeningAnswers.ts";
-import { ScreeningAnswerBank } from "./components/ScreeningAnswerBank.tsx";
 import { ToolbarOverflow } from "./components/ToolbarOverflow.tsx";
 import { SectionPanel } from "./components/SectionPanel.tsx";
 import { type SectionId } from "./components/SectionRail.tsx";
@@ -136,7 +134,6 @@ function DraftEditor({
 }) {
   const initial = opened.content;
   const [applicationLabel, setApplicationLabel] = useState(initial.applicationLabel);
-  const [answersOpen, setAnswersOpen] = useState(false);
   const [pageFitOpen, setPageFitOpen] = useState(false);
   const [draftsOpen, setDraftsOpen] = useState(false);
   const [startWithCorrections, setStartWithCorrections] = useState(false);
@@ -191,14 +188,6 @@ function DraftEditor({
       Boolean(resume.review?.language && resume.review.language !== "en-US"),
     [resume, jobDescription],
   );
-  const hasSavedAnswers = useMemo(() => {
-    if (!showLanding || hasSavedWork) return false;
-    try {
-      return listAnswers().length > 0;
-    } catch {
-      return false;
-    }
-  }, [showLanding, hasSavedWork]);
   const hasSavedApplications = useMemo(() => {
     if (!showLanding || hasSavedWork) return false;
     try {
@@ -435,36 +424,6 @@ function DraftEditor({
     setExportStatus("PDF download started.");
   }, []);
 
-  const handleExportPdf = useCallback(async () => {
-    const root = document.querySelector<HTMLElement>(
-      '.resume-editor-preview .resume-root[data-template-ready="true"]',
-    );
-    if (!root) {
-      setExportStatus("Document is still preparing. Try again when the preview is ready.");
-      setNotice({
-        title: "Document is still preparing",
-        description:
-          "Wait a moment for the selected template to finish loading, then export again.",
-      });
-      return;
-    }
-    if (!beginExport()) return;
-    setExportStatus("Preparing your PDF…");
-    try {
-      savePdf(await preparePdf(false, () => true));
-    } catch (err) {
-      setExportStatus("PDF export failed. Dismiss the message, then try again.");
-      setNotice({
-        title: "PDF export failed",
-        description: `CloakResume couldn't generate the PDF. ${
-          err instanceof Error ? err.message : "Please try again."
-        }`,
-      });
-    } finally {
-      endExport();
-    }
-  }, [preparePdf, savePdf, beginExport, endExport]);
-
   const handleSaveFile = useCallback(() => {
     try {
       downloadResumeFile({
@@ -609,8 +568,10 @@ function DraftEditor({
           toolbarRight={
             <>
               <ToolbarActions
-                onExportPdf={handleExportPdf}
-                onPdfOptions={() => setPdfOptionsOpen(true)}
+                onExportPdf={() => {
+                  setExportStatus("");
+                  setPdfOptionsOpen(true);
+                }}
                 exporting={exporting}
                 exportStatus={exportStatus}
                 loadingFile={loadingFile}
@@ -622,28 +583,10 @@ function DraftEditor({
               />
               <ToolbarOverflow
                 zoomHostRef={setCompactZoomHost}
-                onPageFit={() => setPageFitOpen(true)}
-                onPdfOptions={() => setPdfOptionsOpen(true)}
-                onAnonymousExport={() => setAnonymousOpen(true)}
-                onAnswers={() => setAnswersOpen(true)}
-                lastExport={
-                  pdfReport && (
-                    <PdfExportReport
-                      key={pdfReport.id}
-                      report={pdfReport}
-                      beginExport={beginExport}
-                      endExport={endExport}
-                      exporting={exporting}
-                    />
-                  )
-                }
                 primary={primary}
                 onPrimaryChange={setPrimary}
                 paperSize={paperSize}
                 onPaperSizeChange={setPaperSize}
-                onExportPdf={handleExportPdf}
-                exporting={exporting}
-                exportStatus={exportStatus}
                 loadingFile={loadingFile}
                 onNewResume={handleNewResume}
                 onDrafts={openDrafts}
@@ -741,11 +684,7 @@ function DraftEditor({
           onLoadFile={handleLoadFile}
           loading={loadingFile}
           onDismiss={hasSavedWork ? dismissLanding : undefined}
-          onResumeEditing={
-            hasSavedWork || hasSavedAnswers || opened.key !== BASE_DRAFT
-              ? dismissLanding
-              : undefined
-          }
+          onResumeEditing={hasSavedWork || opened.key !== BASE_DRAFT ? dismissLanding : undefined}
           onDrafts={hasSavedWork || hasSavedApplications ? openDrafts : undefined}
           applicationLabel={applicationLabel}
           lastSavedAt={hasSavedWork ? (savedAt ?? opened.savedAt) : undefined}
@@ -785,6 +724,19 @@ function DraftEditor({
 
       {pdfOptionsOpen && (
         <PdfExportDialog
+          lastExport={
+            pdfReport && (
+              <PdfExportReport
+                key={pdfReport.id}
+                report={pdfReport}
+                beginExport={beginExport}
+                endExport={endExport}
+                exporting={exporting}
+              />
+            )
+          }
+          onPageFit={() => setPageFitOpen(true)}
+          onAnonymousExport={() => setAnonymousOpen(true)}
           prepare={preparePdf}
           paperSize={paperSize}
           onDownload={savePdf}
@@ -812,12 +764,6 @@ function DraftEditor({
         paperSize={paperSize}
         jobDescription={jobDescription}
         onApply={(pageFit) => setResume((current) => ({ ...current, pageFit }))}
-      />
-      <ScreeningAnswerBank
-        open={answersOpen}
-        onClose={() => setAnswersOpen(false)}
-        draftKey={opened.key}
-        application={applicationLabel || "Base résumé"}
       />
       <DraftLibrary
         onFactsApplied={corrections.refresh}

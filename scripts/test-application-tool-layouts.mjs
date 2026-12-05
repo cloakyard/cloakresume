@@ -112,7 +112,7 @@ try {
               await element.press("Enter");
             }
           };
-          const tools = () => activate(button(compact ? "More actions" : "Application tools"));
+          const openExport = () => activate(button("Export to PDF"));
           const dialog = page.getByRole("dialog").last();
           const measure = async (surface) => {
             await dialog.waitFor();
@@ -166,19 +166,8 @@ try {
               await page.screenshot({ path: join(directory, `${width}-${theme}-${surface}.png`) });
             }
           };
-          await tools();
-          await activate(button("Screening answers"));
-          await page.getByLabel("Screening question", { exact: true }).fill("Why this role?");
-          await page
-            .getByLabel("Your answer", { exact: true })
-            .fill("I run interviews with residents.");
-          await page.locator('[name="answer-limit"]').fill("4");
-          await activate(button("Save answer"));
-          await page.getByText("Answer saved for Base résumé.", { exact: true }).waitFor();
-          assert.match(await page.locator("[data-answer-count]").innerText(), /1 over/);
-          await measure("answers");
-          await activate(button("Close screening answers"));
-          await tools();
+          await openExport();
+          await measure("export");
           await activate(button("Fit to a page limit"));
           await page.waitForFunction(() =>
             /\d+ page/.test(document.querySelector("[data-fit-count]")?.textContent || ""),
@@ -186,7 +175,7 @@ try {
           await dialog.getByRole("checkbox", { name: "Pin bullet 1", exact: true }).check();
           await measure("page-fit");
           await activate(button("Close page limit"));
-          await tools();
+          await openExport();
           await activate(button("Anonymous export"));
           await page
             .locator(".resume-anonymous-proof .resume-root[data-template-ready=true] .resume-page")
@@ -208,7 +197,7 @@ try {
           assert.ok(unusedWidth < 2, `Anonymous preview leaves ${unusedWidth}px of its row empty`);
           await measure("anonymous");
           await activate(button("Close anonymous export"));
-          if (compact) await tools();
+          if (compact) await activate(button("More actions"));
           await activate(button("Local drafts"));
           await activate(button("Review fact corrections"));
           await dialog.getByText("555-0100", { exact: true }).waitFor();

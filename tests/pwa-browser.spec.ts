@@ -453,9 +453,10 @@ describe("PWA recovery on production assets", { timeout: 20_000 }, () => {
         await page.locator(button).click();
         return readFile(join(directory, await completed));
       };
-      const original = await download('[aria-label="Export to PDF"]');
-      expect(await page.$('[role="dialog"]')).toBeNull();
-      await page.locator('button[aria-label="Application tools"]').click();
+      await page.locator("[data-export-pdf]").click();
+      const original = await download("[data-download-pdf]");
+      await page.waitForSelector('[role="dialog"]', { hidden: true });
+      await page.locator("[data-export-pdf]").click();
       await page.locator(".resume-last-export > summary").click();
       const report = await page.waitForSelector(".resume-pdf-report");
       const details = () =>

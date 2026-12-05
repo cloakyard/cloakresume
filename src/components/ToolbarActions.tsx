@@ -1,21 +1,11 @@
 /** Export stays directly reachable; secondary compact commands live in Actions. */
 
-import {
-  Check,
-  ChevronDown,
-  Download,
-  FilePlus2,
-  Folders,
-  Save,
-  ScanSearch,
-  Upload,
-} from "lucide-react";
+import { Check, Download, FilePlus2, Folders, Save, ScanSearch, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { BP, useMediaQuery } from "../utils/useMediaQuery.ts";
 
 interface ToolbarActionsProps {
   onExportPdf: () => void;
-  onPdfOptions: () => void;
   exporting?: boolean;
   exportStatus: string;
   loadingFile: boolean;
@@ -32,7 +22,6 @@ function ToolbarDivider() {
 
 export function ToolbarActions({
   onExportPdf,
-  onPdfOptions,
   exporting = false,
   exportStatus,
   loadingFile,
@@ -153,44 +142,22 @@ export function ToolbarActions({
       <button
         type="button"
         data-export-pdf=""
+        aria-haspopup="dialog"
         onClick={(event) => {
           event.currentTarget.focus();
           if (!exporting) onExportPdf();
         }}
         aria-disabled={exporting || undefined}
         aria-busy={exporting}
-        className={`air-icon-button resume-toolbar-action ${isMobile ? "air-button--quiet" : "air-button--primary"}`}
+        className={
+          isMobile ? "air-icon-button air-button--quiet" : "air-button air-button--primary"
+        }
         aria-label={exporting ? "Exporting PDF…" : "Export to PDF"}
         title={exporting ? "Exporting PDF…" : "Export to PDF"}
       >
         <ExportIcon aria-hidden="true" size={18} strokeWidth={1.6} />
-        <span className="resume-toolbar-label">
-          <span className="air-action-labels">
-            <span data-active={!exporting || undefined} aria-hidden={exporting || undefined}>
-              Export PDF
-            </span>
-            <span data-active={exporting || undefined} aria-hidden={!exporting || undefined}>
-              Exporting PDF…
-            </span>
-          </span>
-        </span>
+        {!isMobile && <span>Export</span>}
       </button>
-      {!isMobile && (
-        <button
-          type="button"
-          className="air-icon-button air-button--quiet resume-pdf-options-trigger"
-          aria-label="PDF export options"
-          title="PDF export options"
-          aria-haspopup="dialog"
-          disabled={exporting}
-          onClick={(event) => {
-            event.currentTarget.focus();
-            onPdfOptions();
-          }}
-        >
-          <ChevronDown size={16} aria-hidden="true" />
-        </button>
-      )}
       <span className="sr-only" role="status">
         {exportStatus}
       </span>

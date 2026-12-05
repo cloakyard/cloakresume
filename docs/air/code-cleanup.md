@@ -226,3 +226,7 @@ The compact Actions sheet hosts the preview's existing zoom controls so pinch,
 reset, fit and the percentage all use the same zoom state.
 
 [Mobile navigation evidence](evidence/mobile-sections-2026-11-26/verification.json)
+
+### 2026-12-05 — editor export
+
+Removed the desktop overflow, the export dropdown, duplicate compact PDF actions and the screening answer editor and storage helpers. The compact Actions sheet still owns paper size, preview zoom and file commands. The PDF dialog uses the shared Air modal for its preview and handoffs. [Export verification](export-entry-2026-12-05.md)

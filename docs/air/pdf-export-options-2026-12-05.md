@@ -8,7 +8,7 @@ The CloakPDF export-dialog browser suite passed its six 64-case layout matrices 
 
 ## CloakResume port
 
-On wide toolbars, the chevron beside Export PDF opens the options. All layouts also offer PDF export options under Application tools or More actions. The ordinary Export PDF button downloads directly.
+The toolbar opens the PDF preview and options at every width. Download PDF starts the download. The consolidated entry and its validation are recorded in [One Export button](export-entry-2026-12-05.md).
 
 Grayscale converts the page artwork before encoding. Both full-detail and compressed pages then receive the résumé's searchable text and clickable links. Light, Balanced and Strong compression can be previewed before downloading. The preview reads the selected PDF bytes, shows its name and size, and can enlarge or move between pages. Changing the compression level reuses the captured résumé. If compression would increase the file size, the original is selected.
 
@@ -26,7 +26,7 @@ All 486 regression tests passed. The toolbar matrix passed 192 states. Formattin
 
 ## UI consistency release audit
 
-The compact Actions menu places PDF export options and the last download alongside Export PDF. The PDF preview uses the editor's icon size, stroke weight and keyboard focus outline. Page controls have tooltips, and reaching the first or last page keeps the initiating control focused.
+The subsequent [toolbar simplification](export-entry-2026-12-05.md) moved the export controls out of compact Actions. The PDF preview uses the editor's icon size, stroke weight and keyboard focus outline. Page controls have tooltips, and reaching the first or last page keeps the initiating control focused.
 
 The preview shows a loading message while drawing a page. A preparation or rendering failure offers Retry inside the visible view, including on phones. A Firefox check at 430×932 with doubled text exposed an oversized canvas. Explicit grid tracks now keep the fitted page within the dialog while preserving the enlarged page's scroll area.
 
