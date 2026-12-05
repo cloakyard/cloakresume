@@ -8,6 +8,7 @@
 
 import {
   Download,
+  Settings2,
   FileText,
   FilePlus2,
   Folders,
@@ -36,9 +37,11 @@ interface ToolbarOverflowProps {
   paperSize: PaperSize;
   onPaperSizeChange: (size: PaperSize) => void;
   onExportPdf: () => void;
+  onPdfOptions: () => void;
   onAnonymousExport: () => void;
   onPageFit: () => void;
   onAnswers: () => void;
+  lastExport: ReactNode;
   exporting?: boolean;
   exportStatus: string;
   loadingFile: boolean;
@@ -55,9 +58,11 @@ export function ToolbarOverflow({
   paperSize,
   onPaperSizeChange,
   onExportPdf,
+  onPdfOptions,
   onAnonymousExport,
   onPageFit,
   onAnswers,
+  lastExport,
   exporting = false,
   exportStatus,
   loadingFile,
@@ -180,6 +185,19 @@ export function ToolbarOverflow({
               <p className="resume-options-status" role="status">
                 {exportStatus || "Download a PDF. Your draft stays here."}
               </p>
+            </>
+          )}
+          <OverflowItem
+            icon={<Settings2 />}
+            label="PDF export options"
+            busy={exporting}
+            busyLabel="PDF export in progress"
+            onClick={() => closeThenOpen(onPdfOptions)}
+          />
+          {lastExport}
+          {!desktopTools && (
+            <>
+              <hr />
               <OverflowItem
                 icon={<ScanSearch />}
                 label="Scan résumé"

@@ -1,5 +1,9 @@
 # Air validation record
 
+## 2026-12-05 — Direct PDF download and entry copying
+
+The release audit covers export focus, optional PDF details, copy targets and manual selection across screen sizes. [Verification record](copy-export-2026-12-05.md)
+
 ## 2026-12-02 — Page limits, anonymous exports and application forms
 
 The application tools record covers fitted page geometry, applicant-selected redaction, private screening answers and cross-draft fact corrections. [Application tools audit](application-tools-2026-12-02.md)

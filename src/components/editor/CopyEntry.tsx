@@ -5,42 +5,78 @@ import { formatDateRange } from "../../templates/shared.tsx";
 import type { ResumeData } from "../../types.ts";
 import { plainText } from "../../utils/richText.tsx";
 
-type Entry = ResumeData["experience"][number] | ResumeData["education"][number];
+type Entry =
+  | ResumeData["experience"][number]
+  | ResumeData["education"][number]
+  | ResumeData["projects"][number]
+  | ResumeData["certifications"][number]
+  | ResumeData["skills"][number];
 
 function applicationText(entry: Entry, index: number, hidden: ReadonlySet<string>) {
-  const heading = "company" in entry ? [entry.title, entry.company] : [entry.degree, entry.school];
-  const detail =
-    "bullets" in entry
-      ? entry.bullets
-          .filter((_, position) => !hidden.has(`experience.${index}.bullets.${position}`))
-          .map(plainText)
-          .map((s) => s.trim())
-          .filter(Boolean)
-          .map((s) => `• ${s}`)
-      : [entry.detail.trim()];
-  return [
-    heading
-      .map((s) => s.trim())
+  const joinText = (parts: (string | undefined)[], separator = "\n") =>
+    parts
+      .map((part) => part?.trim())
       .filter(Boolean)
-      .join(" — "),
-    entry.location.trim(),
-    formatDateRange(entry.start.trim(), entry.end.trim()),
-    ...detail,
-  ]
-    .filter(Boolean)
-    .join("\n");
+      .join(separator);
+  const bullets = (values: string[], prefix: string) =>
+    values.flatMap((value, position) => {
+      const text = plainText(value).trim();
+      return text && !hidden.has(`${prefix}.${position}`) ? [`• ${text}`] : [];
+    });
+  if ("company" in entry) {
+    return {
+      kind: "role",
+      text: joinText([
+        joinText([entry.title, entry.company], " — "),
+        entry.location,
+        formatDateRange(entry.start.trim(), entry.end.trim()),
+        ...bullets(entry.bullets, `experience.${index}.bullets`),
+      ]),
+    };
+  }
+  if ("school" in entry) {
+    return {
+      kind: "education entry",
+      text: joinText([
+        joinText([entry.degree, entry.school], " — "),
+        entry.location,
+        formatDateRange(entry.start.trim(), entry.end.trim()),
+        entry.detail,
+      ]),
+    };
+  }
+  if ("stack" in entry) {
+    return {
+      kind: "project",
+      text: joinText([
+        entry.name,
+        plainText(entry.description),
+        ...bullets(entry.roles ?? [], `projects.${index}.roles`),
+        joinText(entry.stack, ", "),
+      ]),
+    };
+  }
+  if ("issuer" in entry) {
+    return {
+      kind: "certification",
+      text: joinText([joinText([entry.name, entry.issuer], " — "), entry.year, entry.url]),
+    };
+  }
+  return { kind: "skill list", text: entry.items.trim() };
 }
 
 export function CopyEntry({ entry, index }: { entry: Entry; index: number }) {
   const hidden = useContext(HiddenFitFields);
-  const text = useMemo(() => applicationText(entry, index, hidden), [entry, index, hidden]);
-  const label = "company" in entry ? "Copy role" : "Copy education entry";
+  const { kind, text } = useMemo(
+    () => applicationText(entry, index, hidden),
+    [entry, index, hidden],
+  );
   return (
     <CopyTextButton
+      iconOnly
       text={text}
-      label={label}
-      accessibleLabel={`${label} ${index + 1}`}
-      fieldLabel={`Application text for ${"company" in entry ? "role" : "education entry"} ${index + 1}`}
+      label={`Copy ${kind} ${index + 1}`}
+      fieldLabel={`Application text for ${kind} ${index + 1}`}
     />
   );
 }

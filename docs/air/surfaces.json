@@ -71,7 +71,10 @@
         "Application copies, review, and export",
         "Application tool handoffs",
         "Fitted versus editable résumé",
-        "Eligible fact correction prompt"
+        "Eligible fact correction prompt",
+        "Successful PDF export keeps the editor active. Editing the document clears the previous export details.",
+        "direct and configured PDF download",
+        "draft revision invalidation"
       ],
       "viewports": [
         "phone",
@@ -90,7 +93,9 @@
         "docs/air/surface-motion-2026-11-03.md",
         "evidence/mobile-sections-2026-11-26/verification.json",
         "application-workflows-2026-12-02.md",
-        "application-tools-2026-12-02.md"
+        "application-tools-2026-12-02.md",
+        "copy-export-2026-12-05.md",
+        "evidence/pdf-export-options-2026-12-05/checks.json"
       ],
       "notes": "Entry and shell use Air. Header triggers, paper segments and preview surround/dock are migrated; template loading, export busy-label stability and widget/sheet/section/PWA interiors remain open. Three nested formatting action rows wrap to preserve 320px containment. Do not infer whole-source migration. Review frame/loading, direct and compact Scan focus handoffs use Air; obsolete wide-dialog aliases removed. Whole-source acceptance remains subject to the remaining overflow/export/PWA slices. PWA/static recovery software-validated in 2026-10-21 piece. Root 404.html and its enhancement are explicitly inventoried alongside source surfaces. Physical/assistive acceptance remains open. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
     },
@@ -392,7 +397,12 @@
       "sourceReviewed": true,
       "airImplemented": true,
       "validated": true,
-      "states": ["Clipboard success", "Denied clipboard and selected fallback", "Keyboard retry"],
+      "states": [
+        "Clipboard success",
+        "Denied clipboard and selected fallback",
+        "Keyboard retry",
+        "Icon-only and labeled controls, success feedback, denied clipboard, manual selection and focus return."
+      ],
       "viewports": [
         "phone",
         "landscape phone",
@@ -403,7 +413,7 @@
         "dark",
         "enlarged text"
       ],
-      "evidence": ["application-tools-2026-12-02.md"],
+      "evidence": ["application-tools-2026-12-02.md", "copy-export-2026-12-05.md"],
       "notes": "Browser software checks, real workflow assertions and layout measurements are recorded in the application tools audit."
     },
     {
@@ -435,14 +445,18 @@
         "nested duplicate bullets, selection and formatting",
         "remove, confirm, Escape and recovery focus",
         "external text drop",
-        "forced colours and reduced motion"
+        "forced colours and reduced motion",
+        "Single-entry lists omit reorder controls. Adding a sibling restores grip and keyboard alternatives."
       ],
       "viewports": [
         "16 Air sizes, light/dark, 16/32px text",
         "native Safari",
         "native Firefox actual 200% zoom"
       ],
-      "evidence": ["docs/air/evidence/repeated-entries-2026-10-19.json"],
+      "evidence": [
+        "docs/air/evidence/repeated-entries-2026-10-19.json",
+        "copy-export-2026-12-05.md"
+      ],
       "notes": "Air repeated-entry primitive implemented; native touch/software keyboard and assistive speech remain open. Saved arrays/strings and output geometry are unchanged."
     },
     {
@@ -777,6 +791,41 @@
       "notes": "Each example changes its image and accessible description together. The proofs contain fictional résumé content."
     },
     {
+      "path": "src/components/PdfExportDialog.tsx",
+      "kind": "app-surface",
+      "sourceReviewed": true,
+      "airImplemented": true,
+      "validated": true,
+      "states": [
+        "preparing",
+        "preview",
+        "grayscale",
+        "three compression levels",
+        "page navigation",
+        "zoom and fit",
+        "download",
+        "cancel",
+        "retry",
+        "offline",
+        "page rendering and retry in the visible preview",
+        "keyboard focus at pagination limits"
+      ],
+      "viewports": [
+        "phone",
+        "landscape phone",
+        "tablet",
+        "laptop",
+        "desktop",
+        "light and dark",
+        "enlarged text"
+      ],
+      "evidence": [
+        "evidence/pdf-export-options-2026-12-05/checks.json",
+        "docs/air/pdf-export-options-2026-12-05.md"
+      ],
+      "notes": "The proof reads the final local PDF. Compact layouts expose a separate preview with a focus-restoring return control."
+    },
+    {
       "path": "src/components/PdfExportReport.tsx",
       "kind": "app-surface",
       "sourceReviewed": true,
@@ -786,10 +835,16 @@
         "Original download",
         "Text and contact checks",
         "Legacy placeholder warning",
-        "Compact download and retry"
+        "Compact download and retry",
+        "Optional Last PDF download disclosure in Actions with inspected text and a smaller file.",
+        "configured grayscale and compressed download details"
       ],
       "viewports": ["phone", "landscape phone", "tablet", "laptop", "desktop", "light", "dark"],
-      "evidence": ["application-workflows-2026-12-02.md"],
+      "evidence": [
+        "application-workflows-2026-12-02.md",
+        "copy-export-2026-12-05.md",
+        "evidence/pdf-export-options-2026-12-05/checks.json"
+      ],
       "notes": "Software verification covers Chrome, Firefox and WebKit. The linked record describes the viewport coverage and physical-device limits."
     },
     {
@@ -1206,7 +1261,9 @@
         "resize and focus return",
         "keyboard wrap/scroll",
         "swipe/cancel",
-        "Local drafts and recovery"
+        "Local drafts and recovery",
+        "Direct download with retained focus, temporary checkmark and announced status.",
+        "wide PDF options trigger"
       ],
       "viewports": [
         "16 required sizes and breakpoint neighbors",
@@ -1218,7 +1275,9 @@
       ],
       "evidence": [
         "docs/air/evidence/options-export-2026-10-21.json",
-        "application-workflows-2026-12-02.md"
+        "application-workflows-2026-12-02.md",
+        "copy-export-2026-12-05.md",
+        "evidence/pdf-export-options-2026-12-05/checks.json"
       ],
       "notes": "Air Options/export implemented and software-validated. Physical touch/software keyboard, OS IME and spoken assistive gates remain open; validated remains false."
     },
@@ -1256,7 +1315,10 @@
         "Compact preview zoom and fit inside Actions",
         "Local drafts and recovery",
         "Desktop application tools",
-        "Compact editor actions and modal handoff"
+        "Compact editor actions and modal handoff",
+        "Last PDF download appears collapsed after export and opens on request.",
+        "PDF options dialog handoff",
+        "adjacent direct download, options and last download in compact Actions"
       ],
       "viewports": [
         "16 required sizes and breakpoint neighbors",
@@ -1271,7 +1333,10 @@
         "docs/air/surface-motion-2026-11-03.md",
         "evidence/mobile-sections-2026-11-26/verification.json",
         "application-workflows-2026-12-02.md",
-        "application-tools-2026-12-02.md"
+        "application-tools-2026-12-02.md",
+        "copy-export-2026-12-05.md",
+        "evidence/pdf-export-options-2026-12-05/checks.json",
+        "docs/air/pdf-export-options-2026-12-05.md"
       ],
       "notes": "Air Options/export implemented and software-validated. Physical touch/software keyboard, OS IME and spoken assistive gates remain open; validated remains false. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
     },
@@ -1562,7 +1627,8 @@
         "baseline populated default; remaining states in editor-audit.md",
         "complete section empty/populated composition",
         "imported/custom/long values and enlarged text",
-        "persistent labels, reachable fields/actions and open grouping"
+        "persistent labels, reachable fields/actions and open grouping",
+        "Copy action in the entry heading, on pointer, keyboard and touch layouts."
       ],
       "viewports": [
         "16 viewport classes × light/dark × 16/32px text",
@@ -1574,7 +1640,8 @@
         "docs/air/editor-panel-audit.json",
         "docs/air/editor-mobile-audit.json",
         "docs/air/editor-layout-audit.json",
-        "docs/air/evidence/content-sections-2026-10-21.json"
+        "docs/air/evidence/content-sections-2026-10-21.json",
+        "copy-export-2026-12-05.md"
       ],
       "notes": "Content-aware issuer/year pairs preserve imported year strings and optional URL validation/export links. Source review complete. Software acceptance is recorded in the content-section evidence and the existing shared-widget evidence; physical touch/software keyboards, OS IME and spoken assistive acceptance remain open. Library/review/overflow/PWA surfaces have separate gates."
     },
@@ -1621,10 +1688,15 @@
         "Empty entry",
         "Clipboard success",
         "Selectable text after clipboard denial",
-        "Copy visible role bullets after fitting"
+        "Copy visible role bullets after fitting",
+        "Plain text for individual roles, degrees, projects, skills and credentials, honoring fitted cuts."
       ],
       "viewports": ["phone", "landscape phone", "tablet", "laptop", "desktop", "light", "dark"],
-      "evidence": ["application-workflows-2026-12-02.md", "application-tools-2026-12-02.md"],
+      "evidence": [
+        "application-workflows-2026-12-02.md",
+        "application-tools-2026-12-02.md",
+        "copy-export-2026-12-05.md"
+      ],
       "notes": "Software verification covers Chrome, Firefox and WebKit. The linked record describes the viewport coverage and physical-device limits."
     },
     {
@@ -1667,7 +1739,8 @@
         "complete section empty/populated composition",
         "imported/custom/long values and enlarged text",
         "persistent labels, reachable fields/actions and open grouping",
-        "Copy entry and clipboard fallback"
+        "Copy entry and clipboard fallback",
+        "Copy action in the entry heading, on pointer, keyboard and touch layouts."
       ],
       "viewports": [
         "16 viewport classes × light/dark × 16/32px text",
@@ -1681,7 +1754,8 @@
         "docs/air/editor-layout-audit.json",
         "docs/air/evidence/date-controls-2026-10-19.json",
         "docs/air/evidence/content-sections-2026-10-21.json",
-        "application-workflows-2026-12-02.md"
+        "application-workflows-2026-12-02.md",
+        "copy-export-2026-12-05.md"
       ],
       "notes": "Degree/school/detail fields, partial dates and Present retain exact saved values and date-picker evidence. Source review complete. Software acceptance is recorded in the content-section evidence and the existing shared-widget evidence; physical touch/software keyboards, OS IME and spoken assistive acceptance remain open. Library/review/overflow/PWA surfaces have separate gates."
     },
@@ -1698,7 +1772,8 @@
         "complete section empty/populated composition",
         "imported/custom/long values and enlarged text",
         "persistent labels, reachable fields/actions and open grouping",
-        "Copy entry and clipboard fallback"
+        "Copy entry and clipboard fallback",
+        "Copy action in the entry heading, on pointer, keyboard and touch layouts."
       ],
       "viewports": [
         "16 viewport classes × light/dark × 16/32px text",
@@ -1713,7 +1788,8 @@
         "docs/air/evidence/writing-fields-2026-10-19.json",
         "docs/air/evidence/date-controls-2026-10-19.json",
         "docs/air/evidence/content-sections-2026-10-21.json",
-        "application-workflows-2026-12-02.md"
+        "application-workflows-2026-12-02.md",
+        "copy-export-2026-12-05.md"
       ],
       "notes": "Role/company/location, nested rich bullets, Current job and previous-end restoration retain their shared entry/date/hint evidence. Source review complete. Software acceptance is recorded in the content-section evidence and the existing shared-widget evidence; physical touch/software keyboards, OS IME and spoken assistive acceptance remain open. Library/review/overflow/PWA surfaces have separate gates."
     },
@@ -1816,7 +1892,8 @@
         "complete section empty/populated composition",
         "imported/custom/long values and enlarged text",
         "persistent labels, reachable fields/actions and open grouping",
-        "Blank profile with field hints"
+        "Blank profile with field hints",
+        "Summary copy beside the formatting controls, with plain text and manual selection."
       ],
       "viewports": [
         "16 viewport classes × light/dark × 16/32px text",
@@ -1831,7 +1908,8 @@
         "docs/air/evidence/writing-fields-2026-10-19.json",
         "docs/air/evidence/logo-photo-2026-10-19.json",
         "docs/air/evidence/content-sections-2026-10-21.json",
-        "application-workflows-2026-12-02.md"
+        "application-workflows-2026-12-02.md",
+        "copy-export-2026-12-05.md"
       ],
       "notes": "Formatting help now uses the shared associated hint. Headline limit, formatting, photo validation/bytes and logo selection retain their existing evidence. Source review complete. Software acceptance is recorded in the content-section evidence and the existing shared-widget evidence; physical touch/software keyboards, OS IME and spoken assistive acceptance remain open. Library/review/overflow/PWA surfaces have separate gates."
     },
@@ -1845,7 +1923,8 @@
         "baseline populated default; remaining states in editor-audit.md",
         "complete section empty/populated composition",
         "imported/custom/long values and enlarged text",
-        "persistent labels, reachable fields/actions and open grouping"
+        "persistent labels, reachable fields/actions and open grouping",
+        "Copy action in the entry heading, on pointer, keyboard and touch layouts."
       ],
       "viewports": [
         "16 viewport classes × light/dark × 16/32px text",
@@ -1858,7 +1937,8 @@
         "docs/air/editor-mobile-audit.json",
         "docs/air/editor-layout-audit.json",
         "docs/air/evidence/writing-fields-2026-10-19.json",
-        "docs/air/evidence/content-sections-2026-10-21.json"
+        "docs/air/evidence/content-sections-2026-10-21.json",
+        "copy-export-2026-12-05.md"
       ],
       "notes": "Description/role bullets, formatting scope, optional empty roles and CSV stack retain their data, focus, hint and repeated-entry behavior. Source review complete. Software acceptance is recorded in the content-section evidence and the existing shared-widget evidence; physical touch/software keyboards, OS IME and spoken assistive acceptance remain open. Library/review/overflow/PWA surfaces have separate gates."
     },
@@ -1874,7 +1954,8 @@
         "group fields / add / move / remove / empty",
         "complete section empty/populated composition",
         "imported/custom/long values and enlarged text",
-        "persistent labels, reachable fields/actions and open grouping"
+        "persistent labels, reachable fields/actions and open grouping",
+        "Copy action in the entry heading, on pointer, keyboard and touch layouts."
       ],
       "viewports": [
         "16 viewport classes × light/dark × 16/32px text",
@@ -1887,7 +1968,8 @@
         "docs/air/editor-mobile-audit.json",
         "docs/air/editor-layout-audit.json",
         "docs/air/evidence/logo-photo-2026-10-19.json",
-        "docs/air/evidence/content-sections-2026-10-21.json"
+        "docs/air/evidence/content-sections-2026-10-21.json",
+        "copy-export-2026-12-05.md"
       ],
       "notes": "Group names, exact comma-separated strings, optional/unknown icons and ordering retain shared field/logo/entry evidence. Source review complete. Software acceptance is recorded in the content-section evidence and the existing shared-widget evidence; physical touch/software keyboards, OS IME and spoken assistive acceptance remain open. Library/review/overflow/PWA surfaces have separate gates."
     },
@@ -1929,14 +2011,18 @@
         "nested duplicate bullets, selection and formatting",
         "remove, confirm, Escape and recovery focus",
         "external text drop",
-        "forced colours and reduced motion"
+        "forced colours and reduced motion",
+        "Optional copy action in the entry heading before reorder and removal."
       ],
       "viewports": [
         "16 Air sizes, light/dark, 16/32px text",
         "native Safari",
         "native Firefox actual 200% zoom"
       ],
-      "evidence": ["docs/air/evidence/repeated-entries-2026-10-19.json"],
+      "evidence": [
+        "docs/air/evidence/repeated-entries-2026-10-19.json",
+        "copy-export-2026-12-05.md"
+      ],
       "notes": "Air repeated-entry primitive implemented; native touch/software keyboard and assistive speech remain open. Saved arrays/strings and output geometry are unchanged."
     },
     {
@@ -2069,7 +2155,12 @@
         "Short picker and writing area above the software keyboard",
         "Application copies, review, and export",
         "Application tools at 320–1920px",
-        "Enlarged text and reachable dialog actions"
+        "Enlarged text and reachable dialog actions",
+        "44px copy targets, wrapping manual-copy fields and inline PDF disclosure.",
+        "split and compact PDF proof",
+        "enlarged PDF page",
+        "bounded canvas at enlarged text",
+        "focused and recovering PDF preview"
       ],
       "viewports": [
         "desktop/laptop/tablet/phone",
@@ -2100,7 +2191,10 @@
         "docs/air/component-consistency-2026-11-03.md",
         "evidence/mobile-sections-2026-11-26/verification.json",
         "application-workflows-2026-12-02.md",
-        "application-tools-2026-12-02.md"
+        "application-tools-2026-12-02.md",
+        "copy-export-2026-12-05.md",
+        "evidence/pdf-export-options-2026-12-05/checks.json",
+        "docs/air/pdf-export-options-2026-12-05.md"
       ],
       "notes": "Shell composition implemented; child editor/widget sources are tracked independently. Physical touch, OS keyboard/IME and spoken assistive gates remain open. Logo and date portals share viewport placement; all 256 date layouts pass after extraction. Logo/photo styles use Air; the unused cr-control skin is removed. Forced-colour selection uses a visible border. Primary-colour body/portal adopts Air with shared viewport placement and compact focus/swipe handling. Legacy lightness styles and unused colour event bridge removed. Other interiors remain separately tracked. Review frame/loading, direct and compact Scan focus handoffs use Air; obsolete wide-dialog aliases removed. Whole-source acceptance remains subject to the remaining overflow/export/PWA slices. PWA/static recovery software-validated in 2026-10-21 piece. Root 404.html and its enhancement are explicitly inventoried alongside source surfaces. Physical/assistive acceptance remains open. 2026-10-21 privacy/dialog follow-up: Update panel uses shared Air surface, line, radius and elevation; document-loading status uses UI sans. Options, review and template library rechecked under inherited font cleanup. 2026-10-26: Air 1.2.0 public-shell/Storyline software audit passes; see current validation. Physical/assistive gates stay separate. Air 1.2.3 compares footer heights/content directly across products and uses the pinned PWA notice; current software checks pass. Separate product/device gates remain open. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
     },

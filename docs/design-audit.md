@@ -39,7 +39,7 @@ Air bundle owns application design. See `air/code-cleanup.md` for remaining work
 
 ## Result
 
-All 91 TSX files in `src/` were examined. No application route, common component,
+All 92 TSX files in `src/` were examined. No application route, common component,
 editor section, review pane, résumé output, or TSX support module was omitted.
 
 The September product chrome followed the CloakPDF-family language with CloakResume
@@ -179,11 +179,11 @@ Status key:
 | 76 | `src/components/AtsReviewDialog.tsx` | Support | Air follow-up: persistent accessible shell through lazy loading, inert background, responsive focus return and swipe dismissal. |
 | 77 | `src/components/PrivacyPolicy.tsx` | Aligned | Air public reading page with real home link, contents and unchanged policy body shared with the editor dialog. |
 | 78 | `src/components/DraftLibrary.tsx` | Aligned | Local draft list, copying for a job, storage errors, and confirmed removal. |
-| 79 | `src/components/PdfExportReport.tsx` | Aligned | Final file size, extracted text, identity checks, and smaller PDF download. |
+| 79 | `src/components/PdfExportReport.tsx` | Aligned | On-demand details for the last PDF, including file size, extracted text, identity checks and a smaller download. |
 | 80 | `src/components/ReviewLanguageField.tsx` | Aligned | Labeled document language selection. |
-| 81 | `src/components/editor/CopyEntry.tsx` | Aligned | Role and education copy actions, keyboard feedback, and selectable fallback text. |
+| 81 | `src/components/editor/CopyEntry.tsx` | Aligned | Header copy actions for roles, education, projects, skill lists and certifications. Fitted cuts are respected. |
 | 82 | `src/components/AnonymousExportDialog.tsx` | Aligned | Anonymous preview, redaction settings, checked download, failure and retry. |
-| 83 | `src/components/CopyTextButton.tsx` | Aligned | Reusable clipboard action, focus feedback and selectable fallback. |
+| 83 | `src/components/CopyTextButton.tsx` | Aligned | Labeled and icon-only clipboard actions, keyboard feedback and a dismissible manual-copy field. |
 | 84 | `src/components/FactCorrections.tsx` | Aligned | Review a changed base fact and explicitly select matching local application copies. |
 | 85 | `src/components/PageFitDialog.tsx` | Aligned | Measure template pagination, pin and hide bullets, and review job evidence. |
 | 86 | `src/components/ScreeningAnswerBank.tsx` | Aligned | Application-specific answers, counting, editing, reuse, copy and removal. |
@@ -192,6 +192,7 @@ Status key:
 | 89 | `src/components/SavedFileDrop.tsx` | Aligned | Drop or browse for one saved résumé and recover from an invalid selection. |
 | 90 | `src/components/PublicShell.tsx` | Aligned | Shared navigation, skip link and footer for the landing and public policy. |
 | 91 | `src/privacy-document.tsx` | Support | Build entry renders the shared policy and public shell as HTML. |
+| 92 | `src/components/PdfExportDialog.tsx` | Aligned | Pre-download PDF proof, page navigation, grayscale and compression controls across split and compact layouts. |
 
 ## Non-TSX surfaces
 

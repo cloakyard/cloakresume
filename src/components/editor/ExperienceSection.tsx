@@ -73,10 +73,10 @@ export function ExperienceSection({ resume, onChange }: SectionProps) {
                     prefix="Role"
                     drag={handle}
                     moveBtns={moveBtns}
+                    copyButton={<CopyEntry entry={job} index={i} />}
                     deleteButton={deleteBtn}
                   />
                   <div className="cr-stack">
-                    <CopyEntry entry={job} index={i} />
                     <div className="resume-field-pair">
                       <TextField
                         label="Job title"

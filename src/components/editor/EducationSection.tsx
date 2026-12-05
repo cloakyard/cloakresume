@@ -65,10 +65,10 @@ export function EducationSection({ resume, onChange }: SectionProps) {
                   prefix="Entry"
                   drag={handle}
                   moveBtns={moveBtns}
+                  copyButton={<CopyEntry entry={ed} index={i} />}
                   deleteButton={deleteBtn}
                 />
                 <div className="cr-stack">
-                  <CopyEntry entry={ed} index={i} />
                   <TextField
                     label="Degree"
                     value={ed.degree}

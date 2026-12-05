@@ -80,12 +80,14 @@ export function EntryHeading({
   prefix,
   drag,
   moveBtns,
+  copyButton,
   deleteButton,
 }: {
   index: number;
   prefix: string;
   drag: ReactNode;
   moveBtns: ReactNode;
+  copyButton?: ReactNode;
   deleteButton: ReactNode;
 }) {
   return (
@@ -94,6 +96,7 @@ export function EntryHeading({
         {prefix} {index + 1}
       </h3>
       <div className="resume-entry-actions">
+        {copyButton}
         {drag}
         {moveBtns}
         {deleteButton}

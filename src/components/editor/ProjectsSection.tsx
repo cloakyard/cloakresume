@@ -5,6 +5,7 @@ import { CsvField, TextField } from "../fields.tsx";
 import { RichTextArea } from "../RichTextArea.tsx";
 import { FormatScope, FormatToolbar } from "../FormatScope.tsx";
 import { BulletList } from "./BulletList.tsx";
+import { CopyEntry } from "./CopyEntry.tsx";
 import { DragList, DragItem } from "../DragList.tsx";
 import {
   AddButton,
@@ -60,6 +61,7 @@ export function ProjectsSection({ resume, onChange }: SectionProps) {
                       prefix="Project"
                       drag={handle}
                       moveBtns={moveBtns}
+                      copyButton={<CopyEntry entry={p} index={i} />}
                       deleteButton={deleteBtn}
                     />
                     <div className="cr-stack">

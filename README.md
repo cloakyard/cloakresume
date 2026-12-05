@@ -25,7 +25,7 @@ Build, tailor, review and export a résumé in your browser. The application kee
 
 CloakResume is a browser-native editor for the complete résumé workflow:
 
-- **Build** — edit profile, contact, experience, education, projects, skills, certifications, awards, languages, interests, tools, stats, extras, and custom sections. Copy individual jobs and education entries as plain text for application forms.
+- **Build** — edit profile, contact, experience, education, projects, skills, certifications, awards, languages, interests, tools, stats, extras, and custom sections. Use the copy icon in an entry heading to paste a role, education entry, project, skill list or certification into an application form. The professional summary has a copy icon beside its formatting controls.
 - **Tailor** — create a named application copy from your base résumé or another draft. Give the copy its own target posting, link requirements to supporting passages, and mark gaps. The base and copies can be edited independently.
 - **Review** — choose a document language. English (US and UK) supports local writing checks with Harper. Other languages support structural review and comparison with the job posting.
 - **Design** — choose from 17 live résumé layouts, set the template colour, reorder entries within a section, and preview A4 or US Letter pages. Set a one- or two-page target, pin essential bullets, and check the effect of suggested cuts on pagination and job evidence.
@@ -48,8 +48,9 @@ save→load round trip.
 
 **Export PDF** renders the selected A4 or US Letter document locally. Exported pages
 retain the template's visual layout while adding selectable text and link annotations.
-The export report reads the finished bytes on your device, checks your name and contact details,
-and shows the text that could be extracted from each page. Both download sizes retain links and
+The download starts in the editor. To inspect the finished file or get a smaller copy,
+open **Application tools → Last PDF download** (on smaller screens, **More actions → Last PDF download**).
+The details show the name, contact information and text extracted from the actual PDF. Both download sizes retain links and
 selectable Unicode text. Export reports content outside a page or column before download.
 The profile title supports manual line breaks and displays at most four lines in every
 template. The editor flags titles that exceed that space, and PDF export asks you to

@@ -3,6 +3,7 @@
 import { BadgeCheck } from "lucide-react";
 import { isValidHttpUrl } from "../../utils/validation.ts";
 import { TextField } from "../fields.tsx";
+import { CopyEntry } from "./CopyEntry.tsx";
 import { DragList, DragItem } from "../DragList.tsx";
 import {
   AddButton,
@@ -56,6 +57,7 @@ export function CertificationsSection({ resume, onChange }: SectionProps) {
                   prefix="Certification"
                   drag={handle}
                   moveBtns={moveBtns}
+                  copyButton={<CopyEntry entry={c} index={i} />}
                   deleteButton={deleteBtn}
                 />
                 <div className="cr-stack">
