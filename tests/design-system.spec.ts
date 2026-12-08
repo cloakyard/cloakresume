@@ -64,9 +64,9 @@ describe("CloakResume family contract", () => {
 
     expect(pkg.devDependencies.typescript).toBe("^7.0.2");
     expect(pkg.devDependencies["vite-plus"]).toBe("catalog:");
-    expect(pkg.packageManager).toBe("pnpm@12.25.1");
-    expect(workspace).toContain("vite-plus: 1.8.0");
-    expect(workspace).toContain("vite: npm:@voidzero-dev/vite-plus-core@8.3.8001");
+    expect(pkg.packageManager).toBe("pnpm@12.26.0");
+    expect(workspace).toContain("vite-plus: 1.9.0");
+    expect(workspace).toContain("vite: npm:@voidzero-dev/vite-plus-core@8.4.0");
     expect(pkg.devDependencies).not.toHaveProperty("vitest");
   });
 
@@ -117,7 +117,7 @@ describe("CloakResume family contract", () => {
     ]);
     expect(brandLogo).toContain('width="36"');
     expect(brandLogo).toContain('height="36"');
-    expect(brandLogo).toContain("cloakresume-mark.svg");
+    expect(brandLogo).toContain("composer/cloakresume-light.webp");
     expect(brandLogo).toContain('translate="no"');
     expect(css).toContain("font: 500 1.125rem/1.25 var(--air-font)");
     expect(brandLogo).not.toMatch(/Archivo|font-\[800\]|text-\(--brand\)/);

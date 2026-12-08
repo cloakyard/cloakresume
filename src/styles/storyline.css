@@ -3,35 +3,10 @@
   margin: var(--air-space-24) auto;
   width: min(100%, 27rem);
 }
-.resume-story-stage {
-  height: clamp(14rem, 26vw, 20rem);
-  isolation: isolate;
-  forced-color-adjust: none;
-}
-.resume-story-stage svg,
 .resume-copy-study svg {
   display: block;
   width: 100%;
   height: 100%;
-}
-/* Pass the selected sheet into the SVG instance that paints the paper through the sleeve. */
-.resume-story[data-year="2024"] {
-  --career-sheet-2024: inline;
-}
-.resume-story[data-year="2021"] {
-  --career-sheet-2021: inline;
-}
-.resume-story[data-year="2018"] {
-  --career-sheet-2018: inline;
-}
-[data-career-year="2024"] {
-  display: var(--career-sheet-2024, none);
-}
-[data-career-year="2021"] {
-  display: var(--career-sheet-2021, none);
-}
-[data-career-year="2018"] {
-  display: var(--career-sheet-2018, none);
 }
 .resume-story-caption {
   display: flex;
@@ -90,8 +65,8 @@
   }
 }
 @media (max-height: 480px) and (orientation: landscape) {
-  .resume-story-stage {
-    height: 12rem;
+  .resume-story .air-composer {
+    max-inline-size: 16rem;
   }
 }
 @media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {

@@ -1,9 +1,7 @@
 import "../styles/storyline.css";
 import { useLayoutEffect, useRef, useState } from "react";
-import { mountAirArtwork } from "../../docs/air/artwork.mjs";
-import careerFile from "../artwork/career-file.svg?raw";
+import { mountComposer } from "../../docs/air/composer.mjs";
 
-const drawing = { __html: careerFile };
 const roles = [
   ["2024", "Fieldwork Studio"],
   ["2021", "Northline"],
@@ -14,48 +12,27 @@ export function Storyline() {
   const root = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState(0);
   const [year, employer] = roles[selected];
+  const variant = selected ? "-" + year : "";
   useLayoutEffect(() => {
-    const element = root.current;
-    if (!element) return;
-    const stage = element.querySelector<HTMLElement>(".resume-story-stage")!;
-    let playbackWidth: number | undefined;
-    const artwork = mountAirArtwork(element, {
-      settle() {}, // The paper rests inside its sleeve in the authored SVG.
-      run: (animate) => {
-        // The lifecycle starts playback after the page stylesheet has loaded.
-        playbackWidth = stage.clientWidth;
-        return animate([
-          {
-            element: stage.querySelector(".career-inserts")!,
-            keyframes: [{ transform: "translateY(-10px)" }, { transform: "none" }],
-            options: {
-              duration: 1050,
-              easing: getComputedStyle(element).getPropertyValue("--air-ease-in-out").trim(),
-            },
-          },
-        ]);
-      },
-    });
-    const resize =
-      typeof ResizeObserver === "function"
-        ? new ResizeObserver(() => {
-            if (playbackWidth !== undefined && stage.clientWidth !== playbackWidth) {
-              playbackWidth = undefined;
-              artwork.finish();
-            }
-          })
-        : undefined;
-    resize?.observe(stage);
-    return () => {
-      resize?.disconnect();
-      artwork.destroy();
-    };
-  }, []);
+    if (root.current) return mountComposer(root.current, 32, 1050);
+  }, [selected]);
 
   return (
-    <div className="resume-story" ref={root} data-year={year}>
-      <div className="air-artwork">
-        <div className="resume-story-stage" aria-hidden="true" dangerouslySetInnerHTML={drawing} />
+    <div className="resume-story" data-year={year}>
+      <div ref={root} className="air-artwork air-composer">
+        <picture>
+          <source
+            media="(prefers-color-scheme: dark)"
+            srcSet={`${import.meta.env.BASE_URL}composer/cloakresume-opening${variant}-dark.webp`}
+          />
+          <img
+            src={`${import.meta.env.BASE_URL}composer/cloakresume-opening${variant}-light.webp`}
+            alt=""
+            width="1200"
+            height="900"
+            fetchPriority="high"
+          />
+        </picture>
         <button
           className="air-artwork-replay"
           type="button"

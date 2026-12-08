@@ -126,9 +126,9 @@ export default defineConfig({
             `^${appBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:index\\.html)?(?:\\?.*)?$`,
           ),
         ],
-        globPatterns: ["**/*.{js,mjs,css,html,svg,woff2}", "glass/*.webp"],
+        globPatterns: ["composer/*.webp", "**/*.{js,mjs,css,html,svg,woff2}", "glass/*.webp"],
         // Presentation captures are not offline-shell essentials.
-        globIgnores: ["icons/og-image.png", "screenshots/**"],
+        globIgnores: ["composer/*-motion-*.webp", "icons/og-image.png", "screenshots/**"],
         runtimeCaching: [
           {
             // Harper is loaded only when writing review first runs. Its production filename is

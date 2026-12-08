@@ -153,14 +153,16 @@ describe("brand, social, and install asset contracts", () => {
     }
     expect(pinnedTab).toContain('id="resume-cut"');
     for (const theme of ["dark", "light"]) {
-      expect(brandLogo).toContain(`cloakresume-mark-${theme}.svg`);
+      expect(brandLogo).toContain(`composer/cloakresume-${theme}.webp`);
       expect(await source(`public/cloakresume-mark-${theme}.svg`)).toContain(
         theme === "light" ? "#f1f3f6" : "#22272f",
       );
     }
-    expect(brandLogo).toContain("src={`${import.meta.env.BASE_URL}cloakresume-mark.svg`}");
-    expect(html).toContain('href="/icons/favicon.svg"');
-    expect(notFound.match(/src="\/cloakresume-mark\.svg"/g)).toHaveLength(1);
+    expect(brandLogo).toContain(
+      "src={`${import.meta.env.BASE_URL}composer/cloakresume-light.webp`}",
+    );
+    expect(html).toContain('href="/composer/cloakresume-light.webp"');
+    expect(notFound.match(/src="\/composer\/cloakresume-light\.webp"/g)).toHaveLength(1);
     expect(pwaAssets).toContain('images: ["public/icons/cloakresume-app-icon.svg"]');
     expect(pwaAssets).toContain("palette: false");
     expect(pwaAssets).toContain("adaptiveFiltering: true");
