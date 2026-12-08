@@ -15,7 +15,7 @@ const evidence = { layouts: [], arrivals: [], lifecycle: [], errors: [] };
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function state(page, expected) {
   await page.waitForFunction(
-    (value) => document.querySelector(".resume-story")?.dataset.artState === value,
+    (value) => document.querySelector(".resume-story .air-composer")?.dataset.artState === value,
     {},
     expected,
   );
@@ -60,11 +60,11 @@ try {
             requestAnimationFrame(() => requestAnimationFrame(resolve)),
           );
           const root = document.querySelector(".resume-story"),
-            stage = root.querySelector(".resume-story-stage"),
-            paper = stage.querySelector("svg").getBoundingClientRect();
-          const roles = [...stage.querySelectorAll("[data-career-year]")];
-          const visible = roles.filter((role) => role.getBoundingClientRect().width > 0);
-          const leaf = visible[0]?.getBoundingClientRect();
+            stage = root.querySelector(".air-composer"),
+            image = stage.querySelector("picture img");
+          await image.decode();
+          const paper = stage.getBoundingClientRect();
+          const leaf = image.getBoundingClientRect();
           return {
             overflow: document.documentElement.scrollWidth > innerWidth + 1,
             contained: Boolean(
@@ -74,11 +74,11 @@ try {
               leaf.top >= paper.top &&
               leaf.bottom <= paper.bottom + 1,
             ),
-            years: roles.map((r) => r.dataset.careerYear),
-            selected: visible.map((r) => r.dataset.careerYear),
-            state: root.dataset.artState,
+            ratio: Math.abs(leaf.width * 0.75 - leaf.height) < 1,
+            selected: root.dataset.year,
+            state: stage.dataset.artState,
             running: root.getAnimations({ subtree: true }).length,
-            decorative: stage.getAttribute("aria-hidden"),
+            decorative: image.alt === "",
 
             replayHidden: root.querySelector(".air-artwork-replay").hidden,
             input: !document.querySelector("input[name=resume-file]").disabled,
@@ -89,11 +89,11 @@ try {
           {
             overflow: false,
             contained: true,
-            years: ["2024", "2021", "2018"],
-            selected: ["2024"],
+            ratio: true,
+            selected: "2024",
             state: "reduced",
             running: 0,
-            decorative: "true",
+            decorative: true,
 
             replayHidden: true,
             input: true,
@@ -101,7 +101,7 @@ try {
           JSON.stringify({ width, height, theme, text, result }),
         );
         if (width === 1440 && text === 16) {
-          const pane = await p.$(".resume-story-stage svg");
+          const pane = await p.$(".resume-story picture img");
           const { data, info } = await sharp(await pane.screenshot())
             .removeAlpha()
             .raw()
@@ -124,8 +124,7 @@ try {
       }
     }
   }
-  // SVG use clones can lose the active role while the unobscured sheet still renders.
-  // Sample the three painted milestones through the glass in the built page.
+  // The selected date and the paper under the glass must change together.
   await p.setViewport({ width: 1440, height: 900 });
   await p.evaluate(() => document.documentElement.style.removeProperty("font-size"));
   for (const theme of ["light", "dark"]) {
@@ -136,38 +135,17 @@ try {
     for (const year of ["2021", "2018", "2024"]) {
       await p.click(".resume-story-caption button");
       assert.equal(await p.$eval(".resume-story", (el) => el.dataset.year), year);
-      const layer = await p.$(`[data-career-year="${year}"]`);
-      assert.equal(await layer.evaluate((el) => getComputedStyle(el).display), "inline");
-      const stage = await p.$(".resume-story-stage");
-      const { data, info } = await sharp(await stage.screenshot())
-        .removeAlpha()
-        .raw()
-        .toBuffer({ resolveWithObject: true });
-      const dots = await layer.evaluate((el) => {
-        const frame = el.closest(".resume-story-stage").getBoundingClientRect();
-        return [...el.querySelectorAll("circle[cy='178']")].map((dot) => {
-          const center = new DOMPoint(dot.cx.baseVal.value, dot.cy.baseVal.value).matrixTransform(
-            dot.getScreenCTM(),
-          );
-          return {
-            x: (center.x - frame.x) / frame.width,
-            y: (center.y - frame.y) / frame.height,
-            selected: dot.classList.contains("career-tone-4"),
-          };
-        });
-      });
-      assert.equal(dots.length, 3);
-      const samples = dots.map(({ x, y, selected }) => {
-        const index =
-          (Math.floor(y * info.height) * info.width + Math.floor(x * info.width)) * info.channels;
-        const [r, g, b] = data.subarray(index, index + 3);
-        return { selected, brightness: (r + g + b) / 3 };
-      });
-      const active = samples.find((dot) => dot.selected).brightness;
-      assert.ok(
-        samples.filter((dot) => !dot.selected).every((dot) => dot.brightness - active > 10),
-        `${theme}: the selected ${year} milestone must show through the frosted sleeve`,
+      const suffix = year === "2024" ? "" : "-" + year;
+      const image = await p.$(".resume-story picture img");
+      const expected = "/composer/cloakresume-opening" + suffix + "-" + theme + ".webp";
+      await p.waitForFunction(
+        (url) => document.querySelector(".resume-story picture img").currentSrc.endsWith(url),
+        {},
+        expected,
       );
+      await image.evaluate((el) => el.decode());
+      const { width, height } = await sharp(await image.screenshot()).metadata();
+      assert.ok(Math.abs(width * 0.75 - height) <= 1, "Registered career sheet");
     }
   }
   for (const study of await p.$$(".resume-paper-study")) {
@@ -199,6 +177,7 @@ try {
     await page.waitForSelector(".resume-story");
     if (mode === "normal") {
       await state(page, "playing");
+      await page.waitForSelector(".air-composer-frames img");
       await page.screenshot({ path: `${out}/story-arrival.png` });
       assert.equal(
         await page.$$eval(
@@ -333,6 +312,7 @@ try {
       await page.goto(url, { waitUntil: "domcontentloaded" });
       await page.waitForSelector(".resume-story");
       await page.$eval(".resume-story", (e) => e.scrollIntoView({ block: "center" }));
+      await page.waitForSelector(".air-composer-frames img");
       const result = await page.evaluate(async () => {
         const root = document.querySelector(".resume-story");
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -341,7 +321,7 @@ try {
           a.currentTime = 0;
         });
         await new Promise(requestAnimationFrame);
-        const leaf = root.querySelector(".career-inserts").getBoundingClientRect();
+        const leaf = root.querySelector(".air-composer-frames").getBoundingClientRect();
         const caption = root.querySelector(".resume-story-caption").getBoundingClientRect();
         const action = document.querySelector(".resume-hero-actions").getBoundingClientRect();
         const intersects = (a, b) =>
