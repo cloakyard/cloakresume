@@ -1,3 +1,4 @@
+import { closeNavigationMenu } from "../../docs/air/motion.mjs";
 import { PublicShell } from "./PublicShell";
 import { mountLandingReveals } from "../../docs/air/landing-reveal.mjs";
 import "../../docs/air/landing-reveal.css";
@@ -117,7 +118,7 @@ export function CloakWorkbenchLanding({
     const target = document.getElementById(event.currentTarget.hash.slice(1));
     if (!target) return;
     event.preventDefault();
-    if (menuRef.current) menuRef.current.open = false;
+    if (menuRef.current) closeNavigationMenu(menuRef.current, event.currentTarget);
     if (location.hash !== event.currentTarget.hash)
       history.pushState(null, "", event.currentTarget.hash);
     target.scrollIntoView();
