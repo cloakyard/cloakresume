@@ -91,6 +91,9 @@
 .resume-root {
   --resume-page-w: 210mm;
   --resume-page-h: 297mm;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
   display: flex;
   flex-direction: column;
   gap: 8mm;
@@ -112,12 +115,6 @@
 .resume-root *::before,
 .resume-root *::after {
   box-sizing: border-box;
-}
-
-.resume-root {
-  overflow-wrap: normal;
-  word-break: normal;
-  hyphens: manual;
 }
 
 .resume-root a,

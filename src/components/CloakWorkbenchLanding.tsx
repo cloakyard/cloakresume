@@ -1,4 +1,4 @@
-import { closeNavigationMenu } from "../../docs/air/motion.mjs";
+import { closeNavigationMenu, prepareSectionScroll } from "../../docs/air/motion.mjs";
 import { PublicShell } from "./PublicShell";
 import { mountLandingReveals } from "../../docs/air/landing-reveal.mjs";
 import "../../docs/air/landing-reveal.css";
@@ -114,9 +114,18 @@ export function CloakWorkbenchLanding({
     action();
   };
   const navigate = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (privacyPage) return;
+    if (
+      privacyPage ||
+      event.button !== 0 ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    )
+      return;
     const target = document.getElementById(event.currentTarget.hash.slice(1));
     if (!target) return;
+    prepareSectionScroll(event.nativeEvent);
     event.preventDefault();
     if (menuRef.current) closeNavigationMenu(menuRef.current, event.currentTarget);
     if (location.hash !== event.currentTarget.hash)
@@ -130,14 +139,14 @@ export function CloakWorkbenchLanding({
         <PrivacyPolicy />
       ) : (
         <>
-          <section className="resume-hero resume-frame" aria-labelledby="landing-title">
+          <section className="resume-hero resume-frame air-hero" aria-labelledby="landing-title">
             <div className="resume-hero-copy">
               <h1 id="landing-title">
                 Your story.
                 <br />
                 <span>Taking shape.</span>
               </h1>
-              <p>
+              <p className="air-hero-lead">
                 Build, tailor and export your résumé in your browser. Your draft and job description
                 stay on your device.
               </p>
@@ -146,6 +155,7 @@ export function CloakWorkbenchLanding({
                   <button
                     type="button"
                     className="air-button air-button--primary"
+                    data-air-arrow="right"
                     disabled={loading}
                     onClick={onResumeEditing}
                   >
@@ -167,10 +177,11 @@ export function CloakWorkbenchLanding({
                 </div>
               )}
               {!onResumeEditing && (
-                <div className="resume-hero-actions">
+                <div className="resume-hero-actions air-hero-actions">
                   <button
                     type="button"
                     className="air-button air-button--primary"
+                    data-air-arrow="right"
                     disabled={loading}
                     onClick={(event) => activate(event, onStartBlank)}
                   >
@@ -180,6 +191,7 @@ export function CloakWorkbenchLanding({
                     className="air-button air-button--quiet"
                     href={privacyPage ? `${import.meta.env.BASE_URL}#start` : "#start"}
                     onClick={navigate}
+                    data-air-arrow="right"
                   >
                     Explore options <ArrowRight aria-hidden="true" />
                   </a>
@@ -202,6 +214,7 @@ export function CloakWorkbenchLanding({
                 <p>Make room for your experience, skills and the work you’re proud of.</p>
                 <button
                   className="air-button air-button--primary"
+                  data-air-arrow="right"
                   disabled={loading}
                   onClick={(event) => activate(event, onStartBlank)}
                 >
@@ -305,7 +318,11 @@ export function CloakWorkbenchLanding({
                 App and language assets may download when needed. Keep a JSON copy of important
                 work; browser storage can be cleared.
               </p>
-              <a className="air-button" href={`${import.meta.env.BASE_URL}privacy/`}>
+              <a
+                className="air-button"
+                data-air-arrow="out"
+                href={`${import.meta.env.BASE_URL}privacy/`}
+              >
                 Read the privacy policy <ArrowUpRight aria-hidden="true" />
               </a>
             </div>

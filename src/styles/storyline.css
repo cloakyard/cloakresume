@@ -64,7 +64,7 @@
     margin-block: 0;
   }
 }
-@media (max-height: 480px) and (orientation: landscape) {
+@media (max-height: 500px) and (orientation: landscape) {
   .resume-story .air-composer {
     max-inline-size: 16rem;
   }

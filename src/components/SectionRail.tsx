@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { type Ref, useRef, useState } from "react";
 import {
   Award,
   BadgeCheck,
@@ -142,7 +142,7 @@ export function SectionRail({ active, onChange }: Props) {
           aria-current={id === active ? "page" : undefined}
           aria-label={label}
           title={label}
-          className="cr-section-nav-button resume-section-link"
+          className="cr-section-nav-button resume-section-link air-press"
         >
           <Icon aria-hidden="true" size={18} strokeWidth={1.6} />
         </button>
@@ -154,7 +154,7 @@ export function SectionRail({ active, onChange }: Props) {
           event.currentTarget.focus();
           setPrivacyOpen(true);
         }}
-        className="cr-section-nav-button resume-section-link"
+        className="cr-section-nav-button resume-section-link air-press"
         aria-label="Privacy policy"
         title="Privacy policy"
       >
@@ -170,11 +170,25 @@ const shortcuts = SECTIONS.filter(
 );
 
 export function SectionDock({
+  ref,
+  inert,
+  overlay,
   onChange,
   onBrowse,
-}: Pick<Props, "onChange"> & { onBrowse: () => void }) {
+}: Pick<Props, "onChange"> & {
+  ref: Ref<HTMLElement>;
+  inert: boolean;
+  overlay: boolean;
+  onBrowse: () => void;
+}) {
   return (
-    <nav className="resume-section-dock print-hide" aria-label="Section shortcuts">
+    <nav
+      ref={ref}
+      inert={inert}
+      data-overlay={overlay || undefined}
+      className="resume-section-dock air-editor-dock air-editor-shortcuts print-hide"
+      aria-label="Section shortcuts"
+    >
       {shortcuts.map(({ id, label, icon: Icon }) => (
         <button
           key={id}
@@ -186,7 +200,7 @@ export function SectionDock({
           {label}
         </button>
       ))}
-      <span className="resume-header-divider" aria-hidden="true" />
+      <span role="separator" aria-orientation="vertical" />
       <button
         type="button"
         className="air-button air-button--quiet"
@@ -330,7 +344,7 @@ export function SectionPicker({
               aria-current={id === active ? "page" : undefined}
               aria-label={label}
               aria-describedby={`section-help-${id}`}
-              className="cr-section-nav-button resume-section-link"
+              className="cr-section-nav-button resume-section-link air-press"
             >
               <Icon aria-hidden="true" size={18} strokeWidth={1.6} />
               <span className="resume-section-copy">

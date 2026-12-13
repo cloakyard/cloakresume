@@ -38,9 +38,9 @@ export function PublicShell({
   );
 
   return (
-    <div className="resume-site">
+    <div className="resume-site air-safe-frame">
       <a
-        className="resume-skip air-button air-button--primary"
+        className="air-page-skip air-button air-button--primary"
         href="#main-content"
         onClick={navigate}
       >

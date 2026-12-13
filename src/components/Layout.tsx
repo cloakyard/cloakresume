@@ -40,6 +40,7 @@ export function Layout({
 }: LayoutProps) {
   const isMobile = useMediaQuery(BP.mobile);
   const presence = useAirPresence(isMobile && mobileView === "panel", "panel");
+  const dock = useAirPresence<HTMLElement>(isMobile && mobileView === "preview", "dock");
   const shellRef = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef<string | null>(null);
   const previousPanel = useRef({ isMobile, mobileSectionOpen });
@@ -50,8 +51,6 @@ export function Layout({
       pendingFocus.current = null;
       return;
     }
-    // The dock mounts after the sheet finishes its exit.
-    if (pendingFocus.current === "[data-all-sections]" && presence.closing) return;
     let selector = pendingFocus.current;
     pendingFocus.current = null;
     if (!selector && previous.mobileSectionOpen !== mobileSectionOpen && mobileView === "panel") {
@@ -63,7 +62,7 @@ export function Layout({
     const target = shellRef.current?.querySelector<HTMLElement>(selector);
     target?.focus({ preventScroll: true });
     if (target?.hasAttribute("aria-current")) target.scrollIntoView({ block: "nearest" });
-  }, [isMobile, mobileSectionOpen, mobileView, presence.mounted, presence.closing]);
+  }, [isMobile, mobileSectionOpen, mobileView]);
 
   // On iOS the keyboard shrinks the visual viewport while the layout viewport
   // stays tall. Follow the visible area without overriding browser pinch zoom.
@@ -135,11 +134,15 @@ export function Layout({
     }
   };
 
-  const shellClass = `cr-editor-shell resume-editor${isMobile ? " resume-editor--compact" : ""}`;
+  const shellClass = `cr-editor-shell air-safe-frame resume-editor${isMobile ? " resume-editor--compact" : ""}`;
 
   return (
     <div ref={shellRef} className={shellClass} data-mobile-view={mobileView}>
-      <a className="resume-editor-skip" href="#editor-content" onClick={handleSkipToEditor}>
+      <a
+        className="resume-editor-skip air-page-skip"
+        href="#editor-content"
+        onClick={handleSkipToEditor}
+      >
         Skip to résumé editor
       </a>
       <header
@@ -183,8 +186,14 @@ export function Layout({
           <main aria-label="Résumé preview" className="cr-editor-preview resume-editor-preview">
             {preview}
           </main>
-          {!presence.mounted && (
-            <SectionDock onChange={handleMobileSectionPick} onBrowse={openPicker} />
+          {dock.mounted && (
+            <SectionDock
+              ref={dock.ref}
+              inert={dock.closing}
+              overlay={presence.mounted}
+              onChange={handleMobileSectionPick}
+              onBrowse={openPicker}
+            />
           )}
           {presence.mounted && (
             <aside

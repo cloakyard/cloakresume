@@ -55,16 +55,6 @@ body:has(.resume-site) {
 .resume-menu summary::-webkit-details-marker {
   display: none;
 }
-.resume-skip {
-  position: fixed;
-  left: 16px;
-  top: 12px;
-  z-index: var(--air-z-toast);
-  transform: translateY(-200%);
-}
-.resume-skip:focus {
-  transform: none;
-}
 .resume-site h1,
 .resume-site h2,
 .resume-site h3 {
@@ -100,20 +90,19 @@ body:has(.resume-site) {
   overflow-wrap: anywhere;
 }
 .resume-hero {
-  padding-top: 64px;
+  padding-top: var(--air-space-64);
   text-align: start;
 }
-.resume-hero-copy > p {
-  max-width: 53ch;
-  margin: 24px 0;
-  font-size: 1.125rem;
+@media (max-height: 500px) and (orientation: landscape) {
+  .resume-site .resume-hero {
+    padding-block: var(--air-space-24) var(--air-space-32);
+  }
 }
-.resume-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--air-space-12);
+.resume-hero-copy > p {
+  max-width: 48ch;
 }
 .resume-continue {
+  margin-top: var(--air-hero-gap);
   display: grid;
   gap: 8px;
   justify-items: start;
@@ -277,7 +266,7 @@ body:has(.resume-site) {
 }
 @media (max-width: 40rem) {
   .resume-hero {
-    padding-top: 48px;
+    padding-top: 32px;
   }
   .resume-start-options,
   .resume-features > div,
