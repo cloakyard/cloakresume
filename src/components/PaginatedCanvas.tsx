@@ -193,10 +193,6 @@ export function PaginatedCanvas({
   }, [sidebarBlocks, sidebarBudgetPx, sidebarContinuationReserveMm, sidebarBottomBufferMm]);
 
   useLayoutEffect(() => {
-    void blocks;
-    void mainWidthPx;
-    void sidebarBlocks;
-    void sidebarMeasureWidthPx;
     measure();
     measureSidebar();
     let current = true;

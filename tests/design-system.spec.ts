@@ -64,9 +64,9 @@ describe("CloakResume family contract", () => {
 
     expect(pkg.devDependencies.typescript).toBe("^7.0.2");
     expect(pkg.devDependencies["vite-plus"]).toBe("catalog:");
-    expect(pkg.packageManager).toBe("pnpm@12.26.0");
-    expect(workspace).toContain("vite-plus: 1.9.0");
-    expect(workspace).toContain("vite: npm:@voidzero-dev/vite-plus-core@8.4.0");
+    expect(pkg.packageManager).toBe("pnpm@12.29.0");
+    expect(workspace).toContain("vite-plus: 1.10.0");
+    expect(workspace).toContain("vite: npm:@voidzero-dev/vite-plus-core@8.4.2000");
     expect(pkg.devDependencies).not.toHaveProperty("vitest");
   });
 
@@ -405,7 +405,7 @@ describe("CloakResume family contract", () => {
     expect(fieldIssues).toContain('className="resume-hint-list"');
     expect(await source("src/styles/air-editor.css")).toContain(".resume-hint-list > li + li");
     expect(fieldIssues).not.toContain('className="rounded-md border bg-(--surface) p-2"');
-    expect(notFound).toContain('class="air-page resume-recovery"');
+    expect(notFound).toContain('<body class="air-page air-safe-frame resume-recovery">');
     expect(notFound).toContain('href="/src/styles/air.css"');
   });
 

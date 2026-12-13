@@ -1,8 +1,4 @@
 /* Editor structure. Air owns UI materials, interaction feedback and presence. */
-html {
-  overflow-x: clip;
-}
-
 html,
 body {
   touch-action: manipulation;

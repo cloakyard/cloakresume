@@ -127,7 +127,7 @@ async function measure(state, width, height, theme, text) {
       document.querySelector(".resume-site");
     const bad = [];
     for (const el of root.querySelectorAll("a,button,summary,h1,h2,h3,p")) {
-      if (el.closest("[inert]") || !el.checkVisibility() || el.matches(".resume-skip")) continue;
+      if (el.closest("[inert]") || !el.checkVisibility() || el.matches(".air-page-skip")) continue;
       const rect = el.getBoundingClientRect(),
         style = getComputedStyle(el);
       if (rect.width < 1 || rect.height < 1) continue;

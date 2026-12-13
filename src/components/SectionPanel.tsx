@@ -62,7 +62,7 @@ export function SectionPanel({
           </button>
         )}
       </header>
-      <div key={active} className="air-scroll resume-section-body">
+      <div key={active} className="air-scroll resume-section-body air-editor-switch">
         <div className="resume-section-help">{meta.description}</div>
         {onReviewCorrections && (
           <button
