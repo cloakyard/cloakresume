@@ -71,7 +71,14 @@ export function SavedFileDrop({
         }}
       >
         <FolderOpen aria-hidden="true" />
-        {loading ? "Opening file…" : "Open backup"}
+        <span className="air-action-labels">
+          <span data-active={!loading || undefined} aria-hidden={loading}>
+            Open backup
+          </span>
+          <span data-active={loading || undefined} aria-hidden={!loading}>
+            Opening file…
+          </span>
+        </span>
       </button>
       <input
         ref={picker}
