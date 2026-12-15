@@ -165,56 +165,17 @@ export function Layout({
               aria-label={mobileSectionOpen ? "Résumé editor" : "Résumé section picker"}
               className="cr-editor-panel resume-editor-panel relative"
             >
-              <MobilePanelViews
-                sectionOpen={mobileSectionOpen}
-                active={activeSection}
-                onPick={handleMobileSectionPick}
-                panel={panel}
-                onCollapse={collapsePicker}
-              />
+              {mobileSectionOpen ? (
+                panel
+              ) : (
+                <SectionPicker
+                  active={activeSection}
+                  onChange={handleMobileSectionPick}
+                  onCollapse={collapsePicker}
+                />
+              )}
             </aside>
           )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function MobilePanelViews({
-  sectionOpen,
-  active,
-  onPick,
-  onCollapse,
-  panel,
-}: {
-  sectionOpen: boolean;
-  active: SectionId;
-  onPick: (id: SectionId) => void;
-  onCollapse: () => void;
-  panel: ReactNode;
-}) {
-  const section = useAirPresence(sectionOpen, "fade");
-  const picker = useAirPresence(!sectionOpen, "fade");
-  return (
-    <div className="resume-panel-views">
-      {section.mounted && (
-        <div
-          ref={section.ref}
-          className="resume-panel-view"
-          inert={section.closing}
-          aria-hidden={section.closing || undefined}
-        >
-          {panel}
-        </div>
-      )}
-      {picker.mounted && (
-        <div
-          ref={picker.ref}
-          className="resume-panel-view"
-          inert={picker.closing}
-          aria-hidden={picker.closing || undefined}
-        >
-          <SectionPicker active={active} onChange={onPick} onCollapse={onCollapse} />
         </div>
       )}
     </div>

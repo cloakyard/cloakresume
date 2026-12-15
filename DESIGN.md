@@ -1,19 +1,19 @@
 ---
 name: CloakResume — Cloakyard Air
-version: 1.11.3
+version: 1.11.4
 status: approved
 date: 2026-12-15
 scope: complete-web-product
 source-repository: https://github.com/cloakyard/cloakyard
 source-directory: design/air
-family-contract-sha256: a3c0e252879993f69c1223d792f8fd809523471526a363a98798dd2b9514ee4c
+family-contract-sha256: 446687b30876dfc23d6dba53430d9b9d33d13bc727e810bb8fb610ff641203de
 ---
 
 <!-- BEGIN CLOAKYARD AIR CONTRACT -->
 
 # Cloakyard Air design contract
 
-Version: **1.11.3 — Mobile editing and keyboard clearance** · Direction: **Air** · Updated: **2026-12-15**
+Version: **1.11.4 — Compact menus and drawer motion** · Direction: **Air** · Updated: **2026-12-15**
 
 The detailed Air system is **locked for implementation**. On 2026-10-13 the user
 authorized one final agent review followed by implementation; that review is
@@ -1562,7 +1562,16 @@ pages use the product artwork and chapter behaviour in section 5.
   entire panel transition. Only the incoming controls accept input. A
   persistent bar stays put when a tool changes. A newly selected inspector
   can fade from 70% opacity over 180ms without delaying input or moving focus.
-  Short landscape layouts reveal side panels from the side.
+  At widths from 536px through 1023px and heights below 500px, reveal
+  working panels from the inline edge. Keep the same bottom bar position
+  throughout the handoff, including the full home-indicator inset. Give the
+  controls and heading a single entrance. Only fade the contents separately
+  when changing tools in an open panel. On reversal, continue from the
+  current pose and shorten the return to the distance remaining.
+- Compact Actions menus share a fixed heading, close target and a single
+  scrollable list. Keep the final command clear of the bottom safe area.
+  Use sheet easing for movement on phones and ease-out for the scrim in
+  both directions. Forced colours and reduced motion settle immediately.
 - Animate transform/opacity; scale from 0.98, translate at most 4px for small
   surfaces (12px for in-flow working panels). Modal sheets enter from their edge.
   Only the in-flow navigation disclosures in section 5 animate layout. Avoid
@@ -1716,7 +1725,7 @@ an Apply transaction. Keep the existing accessible section-specific name.
   groups reflow at enlarged text; narrow headers retain the named mark link.
 - Portrait compact editing starts with equal preview/editor panes; enlarged text may
   give the writing panel up to 60% while preserving at least 40% preview. From 536–1023px on
-  screens at most 600px high, the two panes sit side by side. Both remain scrollable;
+  screens below 500px high, the two panes sit side by side. Both remain scrollable;
   expanded Preview and the skip-to-editor action remain available. No rotation lock.
 - The panel heading and Close action stay outside the independently scrolling body. Picker handoffs move
   focus to the selected section or back to its selected row; resizing does not steal

@@ -184,9 +184,6 @@ body:has(.resume-site) {
   gap: 48px;
   padding-block: 64px;
 }
-.resume-overlay {
-  background: var(--air-scrim);
-}
 .resume-dialog-heading {
   display: flex;
   align-items: start;

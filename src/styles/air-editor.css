@@ -201,10 +201,6 @@
   overscroll-behavior: contain;
   padding: 16px 16px max(24px, env(safe-area-inset-bottom));
 }
-/* Compact preview shortcuts and the section sheet share CloakPDF's bottom edge. */
-.resume-section-dock {
-  padding-bottom: max(3px, env(safe-area-inset-bottom));
-}
 .resume-section-picker {
   container: section-picker / size;
   display: flex;
@@ -420,7 +416,7 @@
   font-size: var(--air-text-body);
 }
 /* Short landscape keeps both tasks usable side by side; no orientation lock. */
-@media (min-width: 536px) and (max-width: 1023px) and (max-height: 600px) {
+@media (min-width: 536px) and (max-width: 1023px) and (max-height: 499px) {
   .resume-compact-split,
   [data-air-short-viewport] .resume-compact-split {
     --editor-panel-offset: translateX(12px);
@@ -1484,9 +1480,6 @@ button.resume-review-finding:focus-visible {
 }
 
 /* Options use the same Air frame, with a fixed heading and one scroll region. */
-.resume-options-viewport {
-  background: var(--air-scrim);
-}
 .resume-options {
   display: flex;
   flex-direction: column;
@@ -1500,21 +1493,18 @@ button.resume-review-finding:focus-visible {
   margin-block-start: 8px;
   padding-inline: 0;
 }
-.resume-options-body {
+.resume-options:has(> .air-editor-menu) {
+  padding: 0;
+}
+.resume-options:has(> .air-editor-menu) .resume-sheet-handle {
+  margin-top: 0;
+}
+.resume-options-body:not(.air-editor-menu) {
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
   padding: 6px;
   margin: -6px;
-}
-.resume-options-actions {
-  display: grid;
-  gap: 4px;
-}
-.resume-options-action {
-  inline-size: 100%;
-  justify-content: start;
-  text-align: start;
 }
 .resume-options-action .air-action-labels {
   flex: 1;
@@ -1543,11 +1533,6 @@ button.resume-review-finding:focus-visible {
   font-size: var(--air-text-meta);
   line-height: 1.5;
 }
-.resume-options-actions hr {
-  border: 0;
-  border-top: 1px solid var(--air-line);
-  margin: 8px 0;
-}
 .resume-options-swatch {
   display: block;
   width: 16px;
@@ -1564,13 +1549,6 @@ button.resume-review-finding:focus-visible {
   padding: 12px;
   font-size: var(--air-text-body);
 }
-.resume-options :is(button, button:active),
-.resume-options-viewport {
-  transition: none;
-  animation: none;
-  transform: none;
-}
-
 /* Keep the editor inside the viewport; update notices float independently. */
 .resume-app--editing {
   display: flex;
@@ -1600,24 +1578,6 @@ button.resume-review-finding:focus-visible {
 .resume-template-loading {
   color: var(--air-paper-ink);
   font: 400 var(--air-text-body)/1.5 var(--air-font);
-}
-
-/* Crossfade section/picker surfaces in one stable, scrollable working region. */
-.resume-panel-views {
-  display: grid;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-}
-.resume-panel-view {
-  grid-area: 1 / 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-}
-.resume-panel-view:not([inert]) {
-  z-index: 1;
 }
 
 .resume-section-body > .resume-section-help {

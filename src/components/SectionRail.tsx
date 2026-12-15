@@ -247,7 +247,7 @@ export function SectionPicker({
   };
   return (
     <div
-      className="resume-section-picker"
+      className="resume-section-picker air-editor-switch"
       onKeyDown={(event) => {
         if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229 || composing.current)
           return;
