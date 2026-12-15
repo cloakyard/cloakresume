@@ -391,9 +391,38 @@
     padding-inline: 12px;
   }
 }
+/* On a short visual viewport, leave room below Close for a full field. */
+[data-air-short-viewport] .resume-compact-split {
+  grid-template-rows: minmax(0, 1fr) minmax(min(100%, max(60%, 132px)), 1fr);
+}
+[data-air-short-viewport] .resume-editor--compact .resume-section-heading {
+  padding-block: 2px;
+  min-height: 52px;
+}
+[data-air-short-viewport] .resume-editor--compact .resume-section-close {
+  padding-block: 2px;
+}
+[data-air-short-viewport] .resume-library-viewport {
+  padding-block: env(safe-area-inset-top) 0;
+}
+[data-air-short-viewport] .resume-library {
+  padding-block: 8px;
+}
+[data-air-short-viewport] .resume-library .resume-sheet-handle {
+  margin-top: -8px;
+  height: 16px;
+}
+[data-air-short-viewport] .resume-library .resume-dialog-heading {
+  align-items: center;
+  margin-bottom: 8px;
+}
+[data-air-short-viewport] .resume-library .resume-dialog-heading h2 {
+  font-size: var(--air-text-body);
+}
 /* Short landscape keeps both tasks usable side by side; no orientation lock. */
 @media (min-width: 536px) and (max-width: 1023px) and (max-height: 600px) {
-  .resume-compact-split {
+  .resume-compact-split,
+  [data-air-short-viewport] .resume-compact-split {
     --editor-panel-offset: translateX(12px);
     grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(min(60%, 320px), 1fr);
     grid-template-areas: "preview panel";
@@ -1022,13 +1051,9 @@ textarea.resume-writing-field[data-resizable="false"] {
 }
 
 /* Library chrome stays separate from the real, inert document previews. */
-.resume-library-viewport {
-  background: var(--air-scrim);
-  padding: 24px;
-}
 .resume-library {
   inline-size: 1040px;
-  block-size: calc(100dvh - 32px);
+  block-size: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1095,6 +1120,11 @@ textarea.resume-writing-field[data-resizable="false"] {
   border-radius: 0 0 calc(var(--air-radius-panel) - 1px) calc(var(--air-radius-panel) - 1px);
   border-top: 1px solid var(--air-line);
 }
+/* The paper's fixed aspect ratio reserves its full height. Defer layout of
+   offscreen artwork without hiding the template names or selection buttons. */
+.resume-template-preview {
+  content-visibility: auto;
+}
 .resume-template-details {
   padding: 16px;
 }
@@ -1146,14 +1176,6 @@ textarea.resume-writing-field[data-resizable="false"] {
   outline: 2px solid var(--air-accent);
   outline-offset: 3px;
 }
-@media (max-width: 640px) {
-  .resume-library-viewport {
-    padding: 0;
-  }
-  .resume-library {
-    block-size: calc(100dvh - 16px);
-  }
-}
 @media (forced-colors: active) {
   .resume-template-selected svg {
     color: Highlight;
@@ -1164,13 +1186,9 @@ textarea.resume-writing-field[data-resizable="false"] {
 }
 
 /* Review uses one scrolling report; Close stays outside it at every text size. */
-.resume-review-viewport {
-  background: var(--air-scrim);
-  padding: 24px;
-}
 .resume-review {
   inline-size: 1040px;
-  block-size: calc(100dvh - 32px);
+  block-size: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1459,14 +1477,6 @@ button.resume-review-finding:focus-visible {
   font: 400 var(--air-text-body)/1.65 var(--air-font-mono);
   color: var(--air-ink);
 }
-@media (max-width: 640px) {
-  .resume-review-viewport {
-    padding: 0;
-  }
-  .resume-review {
-    block-size: calc(100dvh - 16px);
-  }
-}
 @media print {
   .resume-review-viewport {
     display: none;
@@ -1575,8 +1585,8 @@ button.resume-review-finding:focus-visible {
 @media screen {
   .resume-app--editing > .resume-editor--compact {
     position: fixed;
-    inset: var(--resume-visible-top, 0px) 0 auto;
-    height: var(--resume-visible-height, 100dvh);
+    inset: var(--air-visible-top, 0px) 0 auto;
+    height: var(--air-visible-height, 100dvh);
   }
 }
 @media print {

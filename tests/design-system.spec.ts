@@ -382,8 +382,17 @@ describe("CloakResume family contract", () => {
     expect(ats).toContain('className="air-modal resume-review"');
     expect(templates).toContain('className="air-modal resume-library"');
     expect(templates).toContain('className="air-scroll resume-library-body"');
-    expect(await source("src/styles/air.css")).toMatch(
-      /\.air-modal\s*\{[^}]*max-block-size: calc\(100dvh - 16px\);[^}]*padding-bottom: max\(24px, env\(safe-area-inset-bottom\)\);/,
+    const air = await source("src/styles/air.css");
+    expect(app).toContain("useAirVisibleViewport()");
+    expect(air).toMatch(
+      /\.air-modal-viewport\s*\{[^}]*inset: var\(--air-visible-top, 0px\)[^}]*block-size: var\(--air-visible-height, 100dvh\);/,
+    );
+    expect(air).toMatch(
+      /\.air-modal-viewport\s*\{[^}]*padding: max\(16px, env\(safe-area-inset-top\)\) env\(safe-area-inset-right\) 0\s+env\(safe-area-inset-left\);/,
+    );
+    expect(air).toMatch(/\.air-modal\s*\{[^}]*max-block-size: 100%;/);
+    expect(air).toMatch(
+      /\.air-modal\s*\{[^}]*padding-bottom: max\(24px, env\(safe-area-inset-bottom\)\);/,
     );
     expect(await source("src/styles/air-editor.css")).toMatch(
       /\.resume-library-body\s*\{[^}]*min-block-size: 0;[^}]*overflow: auto;[^}]*overscroll-behavior: contain;/,

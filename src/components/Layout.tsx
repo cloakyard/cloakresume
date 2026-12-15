@@ -64,44 +64,6 @@ export function Layout({
     if (target?.hasAttribute("aria-current")) target.scrollIntoView({ block: "nearest" });
   }, [isMobile, mobileSectionOpen, mobileView]);
 
-  // On iOS the keyboard shrinks the visual viewport while the layout viewport
-  // stays tall. Follow the visible area without overriding browser pinch zoom.
-  useLayoutEffect(() => {
-    const viewport = window.visualViewport;
-    const shell = shellRef.current;
-    if (!isMobile || !viewport || !shell) return;
-    const reset = () => {
-      shell.style.removeProperty("--resume-visible-height");
-      shell.style.removeProperty("--resume-visible-top");
-    };
-    const sync = () => {
-      if (Math.abs(viewport.scale - 1) > 0.01 || viewport.height >= window.innerHeight - 1) {
-        reset();
-        return;
-      }
-      const shrinking = viewport.height < shell.getBoundingClientRect().height - 1;
-      shell.style.setProperty("--resume-visible-height", viewport.height + "px");
-      shell.style.setProperty("--resume-visible-top", viewport.offsetTop + "px");
-      const field = document.activeElement;
-      if (
-        shrinking &&
-        field instanceof HTMLElement &&
-        shell.contains(field) &&
-        field.matches("input, textarea, [contenteditable=true]")
-      ) {
-        field.scrollIntoView({ block: "nearest", inline: "nearest" });
-      }
-    };
-    sync();
-    viewport.addEventListener("resize", sync);
-    viewport.addEventListener("scroll", sync);
-    return () => {
-      viewport.removeEventListener("resize", sync);
-      viewport.removeEventListener("scroll", sync);
-      reset();
-    };
-  }, [isMobile]);
-
   const handleMobileSectionPick = (id: SectionId) => {
     pendingFocus.current = "#editor-content";
     onSectionChange(id);

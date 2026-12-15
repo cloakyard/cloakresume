@@ -201,6 +201,15 @@ body:has(.resume-site) {
   line-height: 1.25;
   letter-spacing: -0.025em;
 }
+@media (max-height: 500px) {
+  .resume-dialog-heading {
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .resume-dialog-heading h2 {
+    font-size: 1.125rem;
+  }
+}
 .resume-overlay p {
   margin: 0 0 16px;
   color: var(--air-ink-secondary);
