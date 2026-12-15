@@ -184,9 +184,6 @@ body:has(.resume-site) {
   gap: 48px;
   padding-block: 64px;
 }
-.resume-overlay {
-  background: var(--air-scrim);
-}
 .resume-dialog-heading {
   display: flex;
   align-items: start;
@@ -200,6 +197,15 @@ body:has(.resume-site) {
   font-weight: 500;
   line-height: 1.25;
   letter-spacing: -0.025em;
+}
+@media (max-height: 500px) {
+  .resume-dialog-heading {
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .resume-dialog-heading h2 {
+    font-size: 1.125rem;
+  }
 }
 .resume-overlay p {
   margin: 0 0 16px;

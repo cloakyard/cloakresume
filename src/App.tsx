@@ -11,6 +11,7 @@
  * work. Nothing ever leaves the browser.
  */
 
+import { useAirVisibleViewport } from "../docs/air/visible-viewport.ts";
 import {
   lazy,
   Suspense,
@@ -87,6 +88,7 @@ interface AppNotice {
 }
 
 export function App() {
+  useAirVisibleViewport();
   useEffect(() => {
     // Missing the acquisition target must not replace the app with a dropped
     // file. Text/link dragging keeps its normal browser behaviour.

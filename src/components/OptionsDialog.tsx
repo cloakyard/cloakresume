@@ -11,6 +11,7 @@ export function OptionsDialog({
   instant = false,
   title = "Actions",
   wide = false,
+  actions = false,
   closeLabel = "Close actions",
   id,
   onClose,
@@ -22,6 +23,7 @@ export function OptionsDialog({
   instant?: boolean;
   title?: string;
   wide?: boolean;
+  actions?: boolean;
   closeLabel?: string;
   id: string;
   onClose: () => void;
@@ -56,7 +58,7 @@ export function OptionsDialog({
           event.stopPropagation();
         }
       }}
-      className="air-presence-viewport air-modal-viewport resume-options-viewport"
+      className="air-presence-viewport air-modal-viewport"
       role="presentation"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -82,7 +84,7 @@ export function OptionsDialog({
         >
           <span />
         </div>
-        <div className="resume-dialog-heading">
+        <div className={actions ? "air-editor-menu-heading" : "resume-dialog-heading"}>
           <h2 id={titleId}>{title}</h2>
           <button
             ref={closeRef}
@@ -94,7 +96,9 @@ export function OptionsDialog({
             <X size={18} strokeWidth={1.6} aria-hidden="true" />
           </button>
         </div>
-        <div className="air-scroll resume-options-body">{children}</div>
+        <div className={`air-scroll resume-options-body${actions ? " air-editor-menu" : ""}`}>
+          {children}
+        </div>
         {footer && <div className="air-editor-actions resume-options-footer">{footer}</div>}
       </div>
     </div>,

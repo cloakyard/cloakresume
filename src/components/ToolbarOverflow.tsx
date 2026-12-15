@@ -127,68 +127,66 @@ export function ToolbarOverflow({
         open={open}
         instant={handoff}
         id={optionsId}
-        title="Actions"
+        actions
         onClose={() => setOpen(false)}
       >
-        <div className="resume-options-actions air-editor-menu">
-          <OverflowItem
-            icon={<ScanSearch />}
-            label="Scan résumé"
-            onClick={() =>
-              closeThenOpen(() => {
-                window.dispatchEvent(new Event("cr:scan-ats"));
-              })
-            }
-          />
-          <hr />
-          <OverflowItem icon={<LayoutTemplate />} label="Template" onClick={openTemplate} />
-          <OverflowItem
-            icon={<Palette />}
-            label="Primary colour"
-            trailing={<span className="resume-options-swatch" style={{ background: primary }} />}
-            onClick={() =>
-              closeThenOpen(() => {
-                if (isMobile) setColorOpen(true);
-                else
-                  document
-                    .querySelector<HTMLButtonElement>('button[aria-label="Primary colour"]')
-                    ?.click();
-              })
-            }
-          />
-          {isMobile && <div ref={zoomHostRef} />}
-          <div className="resume-options-paper">
-            <span>
-              <FileText aria-hidden="true" />
-              Paper size
-            </span>
-            <PaperSizeToggle value={paperSize} onChange={onPaperSizeChange} />
-          </div>
-          <hr />
-          <OverflowItem
-            icon={<Folders />}
-            label="Local drafts"
-            onClick={() => closeThenOpen(onDrafts)}
-          />
-          <OverflowItem
-            icon={<FilePlus2 />}
-            label="New résumé"
-            onClick={() => closeThenOpen(onNewResume)}
-          />
-          <OverflowItem
-            icon={<Save />}
-            label="Save backup"
-            onClick={() => closeThenOpen(onSaveFile)}
-          />
-          <OverflowItem
-            icon={<FolderOpen />}
-            label="Open backup"
-            busyLabel="Opening file…"
-            busy={loadingFile}
-            onClick={() => fileRef.current?.click()}
-          />
-          <p className="resume-options-status">Backups are editable CloakResume JSON files.</p>
+        <OverflowItem
+          icon={<ScanSearch />}
+          label="Scan résumé"
+          onClick={() =>
+            closeThenOpen(() => {
+              window.dispatchEvent(new Event("cr:scan-ats"));
+            })
+          }
+        />
+        <hr />
+        <OverflowItem icon={<LayoutTemplate />} label="Template" onClick={openTemplate} />
+        <OverflowItem
+          icon={<Palette />}
+          label="Primary colour"
+          trailing={<span className="resume-options-swatch" style={{ background: primary }} />}
+          onClick={() =>
+            closeThenOpen(() => {
+              if (isMobile) setColorOpen(true);
+              else
+                document
+                  .querySelector<HTMLButtonElement>('button[aria-label="Primary colour"]')
+                  ?.click();
+            })
+          }
+        />
+        {isMobile && <div ref={zoomHostRef} />}
+        <div className="resume-options-paper">
+          <span>
+            <FileText aria-hidden="true" />
+            Paper size
+          </span>
+          <PaperSizeToggle value={paperSize} onChange={onPaperSizeChange} />
         </div>
+        <hr />
+        <OverflowItem
+          icon={<Folders />}
+          label="Local drafts"
+          onClick={() => closeThenOpen(onDrafts)}
+        />
+        <OverflowItem
+          icon={<FilePlus2 />}
+          label="New résumé"
+          onClick={() => closeThenOpen(onNewResume)}
+        />
+        <OverflowItem
+          icon={<Save />}
+          label="Save backup"
+          onClick={() => closeThenOpen(onSaveFile)}
+        />
+        <OverflowItem
+          icon={<FolderOpen />}
+          label="Open backup"
+          busyLabel="Opening file…"
+          busy={loadingFile}
+          onClick={() => fileRef.current?.click()}
+        />
+        <p className="resume-options-status">Backups are editable CloakResume JSON files.</p>
       </OptionsDialog>
 
       <ColorPickerPopover
