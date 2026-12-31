@@ -62,11 +62,11 @@ describe("CloakResume family contract", () => {
     };
     const workspace = await source("pnpm-workspace.yaml");
 
-    expect(pkg.devDependencies.typescript).toBe("^7.0.2");
+    expect(pkg.devDependencies.typescript).toBe("^7.1.2");
     expect(pkg.devDependencies["vite-plus"]).toBe("catalog:");
-    expect(pkg.packageManager).toBe("pnpm@12.29.0");
-    expect(workspace).toContain("vite-plus: 1.10.0");
-    expect(workspace).toContain("vite: npm:@voidzero-dev/vite-plus-core@8.4.2000");
+    expect(pkg.packageManager).toBe("pnpm@12.31.0");
+    expect(workspace).toContain("vite-plus: 1.12.0");
+    expect(workspace).toContain("vite: npm:@voidzero-dev/vite-plus-core@8.4.5000");
     expect(pkg.devDependencies).not.toHaveProperty("vitest");
   });
 
